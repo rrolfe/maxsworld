@@ -581,7 +581,7 @@ const SKEY='turboKartWorlds1';
 let SAVE;try{SAVE=JSON.parse(localStorage.getItem(SKEY))||{};}catch(e){SAVE={};}
 SAVE=Object.assign({name:'MAX',gas:1,snd:1,mus:1,cls:0,ch:0,ch2:1,tro:{},rec:{},lap:{},races:0,wins:0},SAVE);
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e){}}
-const CLS=[{n:'Easy',em:'🐢',top:31,ai:.86},{n:'Medium',em:'🐇',top:36,ai:.93},{n:'Fast',em:'🚀',top:41,ai:.99}];
+const CLS=[{n:'Easy',em:'🐢',top:31,ai:.82},{n:'Medium',em:'🐇',top:36,ai:.93},{n:'Fast',em:'🚀',top:41,ai:.99}];
 function unlockedWorlds(){let n=1;for(let w=0;w<WORLDS.length-1;w++){if([0,1,2].some(c=>SAVE.tro[w+'-'+c]))n=w+2;else break;}return Math.min(n,WORLDS.length);}
 
 /* ===== items ===== */
@@ -597,7 +597,7 @@ const G={T:null,karts:[],proj:[],t:0,phase:'none',count:0,mode:'demo',cfg:null,v
 function makeKart(ch,pl,cpu){const c=CH[ch];const st=c.st;
   return {ch,pl,cpu,name:pl>=0?(pl===0?SAVE.name:'PLAYER 2'):c.name,x:0,z:0,y:0,vy:0,h:0,vx:0,vz:0,spd:0,steer:0,drift:0,dch:0,boostT:0,spinT:0,spinA:0,starT:0,shieldT:0,zapT:0,inv:0,air:false,
     coins:0,item:null,icount:0,roul:0,total:0,last:0,hint:-1,finished:false,ft:0,place:1,lapT:[],lapStart:0,wrong:0,trick:0,tricked:false,ramp:null,wheel:0,bob:rand()*9,lean:0,
-    top:1,acc:10+3.5*st[1],turn:1.55+.17*st[2],wt:1+.25*st[3],stTop:.9+.035*st[0],
+    top:1,acc:10+3.5*st[1],turn:(1.55+.17*st[2])*(pl>=0?1.12:1),wt:1+.25*st[3],stTop:.9+.035*st[0],
     ai:{lane:rr(-.6,.6),laneT:rr(2,5),itemT:0,sc:-1,scLap:-1,skill:1,dr:0},inp:{l:0,r:0,gas:0,brk:0,drift:0,item:0,itemP:0,driftP:0},
     sound:{}};}
 function startRace(cfg){
@@ -642,7 +642,7 @@ function readInput(k){const i=k.inp,two=G.humans.length>1,p=k.pl;let l=0,r=0,gas
   if(gp){ax=gp.axes[0]||0;if(Math.abs(ax)<.2)ax=0;if(gp.buttons[14]&&gp.buttons[14].pressed)l=1;if(gp.buttons[15]&&gp.buttons[15].pressed)r=1;
     const b=n=>gp.buttons[n]&&gp.buttons[n].pressed?1:0;gas|=b(0)|b(7);brk|=b(1)|b(6);dr|=b(5)|b(2);it|=b(4)|b(3);
     if(b(9)&&!k._st&&(G.phase==='race'||G.phase==='count'))togglePause();k._st=b(9);}
-  let st=r-l;if(ax)st=ax;   // +1 = right
+  let st=l-r;if(ax)st=-ax;   // heading space: + turns left on screen
   if(SAVE.gas&&!brk)gas=1;
   i.itemP=it&&!i.item;i.driftP=dr&&!i.drift;i.l=st;i.gas=gas;i.brk=brk;i.drift=dr;i.item=it;}
 
@@ -688,6 +688,9 @@ function stepKart(k,dt){
       k._lv=lv;
       if(!i.drift||k.spd<10){if(lv)boost(k,[0,.6,1.05,1.5][lv]);if(lv&&k.pl>=0)say(k,['','MINI TURBO!','SUPER TURBO!','ULTRA TURBO!'][lv],'#ffd23f');k.drift=0;k.dch=0;}}
     else turn=steer*k.turn*clamp(Math.abs(k.spd)/10,0,1)*Math.sign(k.spd||1)*(k.air?.4:1);
+    // Easy mode steering help: when no steering is pressed, gently follow the road
+    if(k.pl>=0&&!k.finished&&(G.cfg.cls||0)===0&&!k.drift&&Math.abs(steer)<.15&&k.spd>5){const p=at(T,S.nm.s+15,S.nm.lat*.35);
+      turn+=clamp(angDiff(Math.atan2(p[0]-k.x,p[1]-k.z),k.h)*1.6,-1,1)*k.turn*.75;}
     k.h+=turn*dt;}
   // velocity
   const dx=Math.sin(k.h),dz=Math.cos(k.h);const gk=(k.drift?2.6:7.5)*(k.air?.25:1)*(k.drift?1:grip)*(k.spinT>0?.4:1);
@@ -993,7 +996,7 @@ function demo(){const uw=unlockedWorlds();const wi=(rand()*uw)|0,ti=(rand()*3)|0
 function toTitle(){paused=false;GARAGE=null;racing(false);engStop();$('hello').textContent='Racer: '+SAVE.name+' · '+(SAVE.wins?SAVE.wins+' win'+(SAVE.wins>1?'s':'')+' · ':'')+unlockedWorlds()+' of '+WORLDS.length+' worlds unlocked';show('scr-title');demo();}
 function panel(html){$('pickPanel').innerHTML=html;show('scr-pick');$('scr-pick').scrollTop=0;}
 const FLOW={};
-function pickClass(next){GARAGE=null;panel('<h2>How fast?</h2><div class="grid">'+CLS.map((c,i)=>`<div class="card ${SAVE.cls===i?'sel':''}" data-i="${i}"><span class="em">${c.em}</span>${c.n}<small>${['Great for learning','A real race','Super fast & tough'][i]}</small></div>`).join('')+
+function pickClass(next){GARAGE=null;panel('<h2>How fast?</h2><div class="grid">'+CLS.map((c,i)=>`<div class="card ${SAVE.cls===i?'sel':''}" data-i="${i}"><span class="em">${c.em}</span>${c.n}<small>${['Steering help on · great for learning','A real race','Super fast & tough'][i]}</small></div>`).join('')+
   '</div><button class="mid" id="pk-back">◀ Back</button>');
   document.querySelectorAll('#pickPanel .card').forEach(e=>e.onclick=()=>{SAVE.cls=+e.dataset.i;save();next();});$('pk-back').onclick=toTitle;}
 function pickChar(pl,next,back){let sel=pl===0?SAVE.ch:SAVE.ch2;if(pl===1&&sel===FLOW.ch1)sel=(sel+1)%CH.length;GARAGE=sel;

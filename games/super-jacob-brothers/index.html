@@ -120,19 +120,19 @@
 <div id="scr-shop" class="scr hidden"><div class="card shop">
   <h2>🛒 JACOB'S SHOP</h2>
   <div class="sub">You have <span class="cn" id="shopCoins">0</span> 🪙 and <span class="cn" id="shopLives">5</span> lives</div>
-  <div id="shop"></div>
+  <div id="shopMsg" class="sub" style="color:#dc2626;font-weight:700;min-height:22px;margin:0"></div><div id="shop"></div>
   <div class="btns"><button class="btn g" id="b-shop-done">✔ DONE</button></div>
 </div></div>
 
 <div id="scr-pause" class="scr hidden"><div class="card">
   <h2>PAUSED</h2>
-  <div class="btns col"><button class="btn g" id="b-resume">▶ KEEP PLAYING</button><button class="btn y" id="b-tomap">🗺️ WORLD MAP</button><a class="btn w" href="../">🕹️ MAX'S ARCADE</a></div>
+  <div class="btns col"><button class="btn g" id="b-resume">▶ KEEP PLAYING</button><button class="btn y" id="b-pshop">🛒 SHOP</button><button class="btn w" id="b-tomap">🗺️ WORLD MAP</button><a class="btn w" href="../">🕹️ MAX'S ARCADE</a></div>
 </div></div>
 
 <div id="scr-over" class="scr hidden"><div class="card">
   <div class="big" id="oT">GAME OVER</div>
   <p class="sub" id="oD"></p>
-  <div class="btns"><button class="btn y" id="b-o-shop">🛒 SHOP</button><button class="btn g" id="b-o-map">🗺️ KEEP GOING</button></div>
+  <div class="btns"><button class="btn g xl" id="b-o-again">▶ KEEP GOING</button></div><div class="btns"><button class="btn y" id="b-o-shop">🛒 SHOP</button><button class="btn w" id="b-o-map">🗺️ MAP</button></div>
 </div></div>
 
 <div id="scr-win" class="scr hidden"><div class="card">
@@ -157,20 +157,20 @@ try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&typeof s==='obj
 function store(){try{localStorage.setItem(SKEY,JSON.stringify(save));}catch(e){}}
 const up=id=>save.up[id]|0;
 const UPS=[
- {id:'super',ic:'🍓',name:'Super Start',d:'Start every level already BIG',cost:150},
- {id:'blaze',ic:'🌶️',name:'Blaze Start',d:'Start every level with fireballs (needs Super Start)',cost:350,need:'super'},
- {id:'shield',ic:'🫧',name:'Bubble Shield',d:'A bubble blocks the first hit in every level',cost:250},
- {id:'magnet',ic:'🧲',name:'Coin Magnet',d:'Coins near you fly into your pocket',cost:200},
- {id:'spring',ic:'👟',name:'Spring Shoes',d:'Jump a little higher',cost:180},
- {id:'clock',ic:'⏰',name:'Slow Clock',d:'+100 time in every level',cost:120},
+ {id:'super',ic:'🍓',name:'Super Start',d:'Start every level already BIG',cost:80},
+ {id:'blaze',ic:'🌶️',name:'Blaze Start',d:'Start every level with fireballs (needs Super Start)',cost:180,need:'super'},
+ {id:'shield',ic:'🫧',name:'Bubble Shield',d:'A bubble blocks the first hit in every level',cost:120},
+ {id:'magnet',ic:'🧲',name:'Coin Magnet',d:'Coins near you fly into your pocket',cost:100},
+ {id:'spring',ic:'👟',name:'Spring Shoes',d:'Jump a little higher',cost:90},
+ {id:'clock',ic:'⏰',name:'Slow Clock',d:'+100 time in every level',cost:60},
 ];
-const BUYS=[{id:'life',ic:'💚',name:'Extra Life',d:'+1 life',cost:60},{id:'life3',ic:'💚',name:'3 Extra Lives',d:'+3 lives (save 30 coins!)',cost:150}];
+const BUYS=[{id:'life',ic:'💚',name:'Extra Life',d:'+1 life',cost:30},{id:'life3',ic:'💚',name:'3 Extra Lives',d:'+3 lives (save 15 coins!)',cost:75}];
 const OUTFITS=[
  {id:'classic',name:'Classic Jacob',cost:0,hood:'#ff8a1f',hoodS:'#d9661a',pant:'#2f5bd3',hair:'#6b3b1f',shoe:'#ffffff'},
- {id:'ninja',name:'Ninja Jacob',cost:200,hood:'#2b2b3a',hoodS:'#16161f',pant:'#3d3d52',hair:'#1a1a1a',shoe:'#c0392b'},
- {id:'astro',name:'Astro Jacob',cost:300,hood:'#e8eef7',hoodS:'#b8c4d6',pant:'#5a6b85',hair:'#6b3b1f',shoe:'#ff6a3d'},
- {id:'dino',name:'Dino Jacob',cost:400,hood:'#3fbf5a',hoodS:'#2a8f40',pant:'#7a4a1f',hair:'#6b3b1f',shoe:'#ffd23f'},
- {id:'gold',name:'Golden Jacob',cost:800,hood:'#ffcf33',hoodS:'#d9a600',pant:'#b8860b',hair:'#6b3b1f',shoe:'#ffffff'},
+ {id:'ninja',name:'Ninja Jacob',cost:100,hood:'#2b2b3a',hoodS:'#16161f',pant:'#3d3d52',hair:'#1a1a1a',shoe:'#c0392b'},
+ {id:'astro',name:'Astro Jacob',cost:150,hood:'#e8eef7',hoodS:'#b8c4d6',pant:'#5a6b85',hair:'#6b3b1f',shoe:'#ff6a3d'},
+ {id:'dino',name:'Dino Jacob',cost:200,hood:'#3fbf5a',hoodS:'#2a8f40',pant:'#7a4a1f',hair:'#6b3b1f',shoe:'#ffd23f'},
+ {id:'gold',name:'Golden Jacob',cost:400,hood:'#ffcf33',hoodS:'#d9a600',pant:'#b8860b',hair:'#6b3b1f',shoe:'#ffffff'},
 ];
 const FIRE={hood:'#ff3b2e',hoodS:'#c41f14',pant:'#ffd23f'};
 
@@ -459,7 +459,7 @@ function moveBody(e){e.x+=e.vx;e.hw=0;const top=Math.floor(e.y/T),bot=Math.floor
  const pb=e.y+e.h;e.y+=e.vy;e.onG=false;const l=Math.floor(e.x/T),r=Math.floor((e.x+e.w-1)/T);
  if(e.vy>=0){const ty=Math.floor((e.y+e.h)/T);for(let tx=l;tx<=r;tx++){const id=tileAt(tx,ty);if(solid(tx,ty)||(id===14&&pb<=ty*T+.01)){e.y=ty*T-e.h;e.vy=0;e.onG=true;break;}}}
  else{const ty=Math.floor(e.y/T);for(let tx=l;tx<=r;tx++)if(solid(tx,ty)){e.y=(ty+1)*T;e.vy=0;break;}}}
-function addCoin(n){save.coins+=n||1;G.c100+=n||1;while(G.c100>=100){G.c100-=100;oneUp();}}
+function addCoin(n){save.coins+=n||1;G.dirty=1;G.c100+=n||1;while(G.c100>=100){G.c100-=100;oneUp();}}
 function oneUp(){save.lives=Math.min(99,save.lives+1);sfx('oneup');ftext(H.x,H.y-8,'1UP');}
 function ftext(x,y,s){G.L.fx.push({k:'txt',x,y,s,t:0});}
 function addScore(n,x,y){G.score+=n;if(x!==undefined)ftext(x,y,String(n));}
@@ -479,7 +479,7 @@ function setPower(p){const was=H.pw;if(was===0&&p>0){H.y-=8;H.h=23;H.state='grow
 function hurt(){if(H.inv>0||H.star>0||H.state!=='play')return;if(H.shield){H.shield=0;H.inv=90;sfx('shield');sparkle(H.x+6,H.y+8,14,'#9be7ff');return;}
  if(H.pw>0){const b=H.pw===1;setPower(H.pw-1);H.inv=150;sfx('shrink');if(b){H.state='shrink';H.gt=40;}}else die();}
 function die(pit){if(H.state==='dead')return;H.state='dead';H.dt=0;H.vy=pit?0:-5.5;H.pit=!!pit;H.vx=0;playSong(null);sfx('die');}
-function afterDeath(){save.lives--;store();if(save.lives<0){save.lives=5;store();G.scene='over';$('oT').textContent='GAME OVER';$('oD').textContent='No more lives, but you keep all your coins and worlds. Grab extra lives in the shop and try again!';sfx('gameover');showScr('scr-over');return;}
+function afterDeath(){save.lives--;store();if(save.lives<0){save.lives=5;store();G.scene='over';$('oT').textContent='GAME OVER';$('oD').textContent='You get 5 new lives! You keep all your coins and worlds. Tap KEEP GOING to try this level again.';sfx('gameover');showScr('scr-over');return;}
  if(G.main){G.L=G.main;G.main=null;}startLevel(G.node,G.cp);}
 function heroStep(){const L=G.L;
  if(H.inv>0)H.inv--;if(H.star>0){H.star--;if(H.star===90)playSong(L.boss?'boss':L.theme.song,G.hurry?1.3:1);}
@@ -675,13 +675,14 @@ function levelClear(){unlockAfter(NODES.indexOf(G.node));goMap();}
 function worldClear(){const i=NODES.indexOf(G.node);unlockAfter(i);
  if(i===NODES.length-1){goMap();$('winR').innerHTML=`<div><span>🪙 Coins in bank</span><b>${save.coins}</b></div><div><span>⭐ Score</span><b>${G.score}</b></div><div><span>💚 Lives</span><b>${save.lives}</b></div>`;showScr('scr-win');playSong(null);sfx('clear');return;}
  goMap();}
-function goMap(){G.scene='map';G.L=null;showScr(null);playSong('map');if(G.mapSel===undefined)G.mapSel=Math.max(0,save.unlocked-1);G.mapSel=Math.min(G.mapSel,save.unlocked-1);if(G.mapPos===undefined||G.mapPos>save.unlocked-1)G.mapPos=G.mapSel;}
+function goMap(){G.autoGo=0;G.scene='map';G.L=null;showScr(null);playSong('map');if(G.mapSel===undefined)G.mapSel=Math.max(0,save.unlocked-1);G.mapSel=Math.min(G.mapSel,save.unlocked-1);if(G.mapPos===undefined||G.mapPos>save.unlocked-1)G.mapPos=G.mapSel;}
 function nodePos(i){const w=Math.floor(i/3),k=i%3,bx=48+w*140;return[[bx,178],[bx+44,142],[bx+92,106]][k].map((v,j)=>j?v:v);}
 const MAPW=48+3*140+92+48;
 function mapStep(){if(G.revealI!==undefined){const p=G.revealT;G.revealT+=.09;if(Math.floor(G.revealT)!==Math.floor(p))sfx('tick');if(G.revealT>=8){G.mapSel=G.revealI+1;G.revealI=undefined;}return;}
- if(PI_.lr){G.mapSel=clamp(G.mapSel+PI_.lr,0,save.unlocked-1);sfx('select');}
- const d=G.mapSel-G.mapPos;if(Math.abs(d)>.001){G.mapPos+=Math.sign(d)*Math.min(Math.abs(d),.03);if(G.f%12===0)sfx('tick');return;}G.mapPos=G.mapSel;
- if(PI_.a||PI_.enter){showIntro(NODES[G.mapSel]);sfx('select');}}
+ if(PI_.lr){G.mapSel=clamp(G.mapSel+PI_.lr,0,save.unlocked-1);G.autoGo=0;sfx('select');}
+ if(PI_.a||PI_.enter)G.autoGo=1;
+ const d=G.mapSel-G.mapPos;if(Math.abs(d)>.001){G.mapPos+=Math.sign(d)*Math.min(Math.abs(d),.045);if(G.f%12===0)sfx('tick');return;}G.mapPos=G.mapSel;
+ if(G.autoGo){G.autoGo=0;showIntro(NODES[G.mapSel]);sfx('select');}}
 function mapHero(){const i0=Math.floor(G.mapPos),f=G.mapPos-i0,a=nodePos(i0),b=nodePos(Math.min(i0+1,NODES.length-1));return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];}
 
 /* ===== RENDER ===== */
@@ -784,20 +785,24 @@ const SCR=['scr-title','scr-how','scr-shop','scr-pause','scr-over','scr-win'];le
 function showScr(id){for(const s of SCR)$(s).classList.toggle('hidden',s!==id);const ctl=!id&&(G.scene==='play'||G.scene==='map'||G.scene==='intro');document.body.classList.toggle('ctl',ctl);
  $('b-pause').classList.toggle('hidden',!(!id&&G.scene==='play'));$('b-shopm').classList.toggle('hidden',!(!id&&G.scene==='map'));}
 function renderShop(){$('shopCoins').textContent=save.coins;$('shopLives').textContent=save.lives;let h='<h3>⚡ POWER-UPS (KEEP FOREVER)</h3>';
- for(const u of UPS){const own=up(u.id),need=u.need&&!up(u.need);h+=`<div class="it"><div class="ic">${u.ic}</div><div class="tx"><b>${u.name}</b><span>${u.d}</span></div>${own?'<button class="buy on" disabled>OWNED</button>':`<button class="buy" data-u="${u.id}" ${save.coins<u.cost||need?'disabled':''}>🪙${u.cost}</button>`}</div>`;}
- h+='<h3>💚 LIVES</h3>';for(const b of BUYS)h+=`<div class="it"><div class="ic">${b.ic}</div><div class="tx"><b>${b.name}</b><span>${b.d}</span></div><button class="buy" data-l="${b.id}" ${save.coins<b.cost?'disabled':''}>🪙${b.cost}</button></div>`;
- h+='<h3>👕 OUTFITS</h3>';for(const o of OUTFITS){const own=save.outfits[o.id],on=save.outfit===o.id;h+=`<div class="it"><canvas width="16" height="16" data-o="${o.id}"></canvas><div class="tx"><b>${o.name}</b></div>${on?'<button class="buy on" disabled>WEARING</button>':own?`<button class="buy wear" data-w="${o.id}">WEAR</button>`:`<button class="buy" data-o="${o.id}" ${save.coins<o.cost?'disabled':''}>🪙${o.cost}</button>`}</div>`;}
+ for(const u of UPS){const own=up(u.id),need=u.need&&!up(u.need);h+=`<div class="it"><div class="ic">${u.ic}</div><div class="tx"><b>${u.name}</b><span>${u.d}</span></div>${own?'<button class="buy on" disabled>OWNED</button>':`<button class="buy" data-u="${u.id}">🪙${u.cost}</button>`}</div>`;}
+ h+='<h3>💚 LIVES</h3>';for(const b of BUYS)h+=`<div class="it"><div class="ic">${b.ic}</div><div class="tx"><b>${b.name}</b><span>${b.d}</span></div><button class="buy" data-l="${b.id}">🪙${b.cost}</button></div>`;
+ h+='<h3>👕 OUTFITS</h3>';for(const o of OUTFITS){const own=save.outfits[o.id],on=save.outfit===o.id;h+=`<div class="it"><canvas width="16" height="16" data-o="${o.id}"></canvas><div class="tx"><b>${o.name}</b></div>${on?'<button class="buy on" disabled>WEARING</button>':own?`<button class="buy wear" data-w="${o.id}">WEAR</button>`:`<button class="buy" data-o="${o.id}">🪙${o.cost}</button>`}</div>`;}
  $('shop').innerHTML=h;const cur=save.outfit;for(const c of $('shop').querySelectorAll('canvas')){save.outfit=c.dataset.o;c.getContext('2d').drawImage(heroSprite('stand',false,false,1),0,0);}save.outfit=cur;}
-$('shop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;audio();
- if(b.dataset.u){const u=UPS.find(q=>q.id===b.dataset.u);if(save.coins<u.cost)return;save.coins-=u.cost;save.up[u.id]=1;}
- else if(b.dataset.l){const it=BUYS.find(q=>q.id===b.dataset.l);if(save.coins<it.cost)return;save.coins-=it.cost;save.lives=Math.min(99,save.lives+(it.id==='life3'?3:1));}
- else if(b.dataset.o&&b.tagName==='BUTTON'){const o=OUTFITS.find(q=>q.id===b.dataset.o);if(save.coins<o.cost)return;save.coins-=o.cost;save.outfits[o.id]=1;save.outfit=o.id;}
- else if(b.dataset.w)save.outfit=b.dataset.w;
- sfx('coin');store();renderShop();});
+function shopMsg(t,ok){const m=$('shopMsg');m.textContent=t;m.style.color=ok?'#16a34a':'#dc2626';clearTimeout(shopMsg.t);shopMsg.t=setTimeout(()=>{m.textContent='';},3500);}
+function canPay(c){if(save.coins>=c)return true;shopMsg(`You need ${c-save.coins} more coins! Collect coins in the levels. 🪙`);sfx('bump');return false;}
+$('shop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;audio();let msg='';
+ if(b.dataset.u){const u=UPS.find(q=>q.id===b.dataset.u);if(u.need&&!up(u.need)){shopMsg('Buy '+UPS.find(q=>q.id===u.need).name+' first!');sfx('bump');return;}if(!canPay(u.cost))return;save.coins-=u.cost;save.up[u.id]=1;msg='You got '+u.name+'!';}
+ else if(b.dataset.l){const it=BUYS.find(q=>q.id===b.dataset.l);if(!canPay(it.cost))return;save.coins-=it.cost;save.lives=Math.min(99,save.lives+(it.id==='life3'?3:1));msg='+'+(it.id==='life3'?3:1)+' lives!';}
+ else if(b.dataset.o&&b.tagName==='BUTTON'){const o=OUTFITS.find(q=>q.id===b.dataset.o);if(!canPay(o.cost))return;save.coins-=o.cost;save.outfits[o.id]=1;save.outfit=o.id;msg='Looking good!';}
+ else if(b.dataset.w){save.outfit=b.dataset.w;msg='Looking good!';}
+ sfx('coin');store();renderShop();if(msg)shopMsg(msg,1);});
 function openShop(back){shopBack=back;renderShop();showScr('scr-shop');}
 const clk=(id,f)=>$(id).addEventListener('click',()=>{audio();f();});
 clk('b-start',()=>{G.mapSel=Math.max(0,save.unlocked-1);goMap();});clk('b-shop1',()=>openShop('title'));clk('b-how1',()=>showScr('scr-how'));clk('b-how-ok',()=>showScr('scr-title'));
-clk('b-shop-done',()=>{if(shopBack==='title')showScr('scr-title');else if(shopBack==='over')showScr('scr-over');else goMap();});
+clk('b-shop-done',()=>{if(shopBack==='title')showScr('scr-title');else if(shopBack==='over')showScr('scr-over');else if(shopBack==='pause'){showScr('scr-pause');}else goMap();});
+clk('b-pshop',()=>openShop('pause'));
+clk('b-o-again',()=>{showIntro(G.node);showScr(null);});
 clk('b-shopm',()=>openShop('map'));clk('b-pause',pause);clk('b-resume',resume);clk('b-tomap',()=>{goMap();});
 clk('b-o-shop',()=>openShop('over'));clk('b-o-map',()=>goMap());clk('b-win-map',()=>goMap());
 function pause(){if(G.scene!=='play')return;G.scene='pause';sfx('select');showScr('scr-pause');}
@@ -824,13 +829,13 @@ document.addEventListener('pointerdown',e=>{audio();if(G.scene==='map'&&e.target
  if(!document.body.classList.contains('ctl')||e.target.closest('.scr,#topb'))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});updTouch();},{passive:true});
 document.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});updTouch();},{passive:true});
 const pend=e=>{if(ptrs.delete(e.pointerId))updTouch();};document.addEventListener('pointerup',pend);document.addEventListener('pointercancel',pend);
-function mapTap(e){const bx=e.clientX/S+(G.mcam||0),by=(e.clientY-OY)/S;for(let i=0;i<save.unlocked;i++){const[x,y]=nodePos(i);if(Math.abs(bx-x)<14&&Math.abs(by-y)<16){if(G.revealI!==undefined)return;if(Math.abs(G.mapPos-i)<.001){G.mapSel=i;showIntro(NODES[i]);sfx('select');}else{G.mapSel=i;sfx('select');}return;}}}
+function mapTap(e){const bx=e.clientX/S+(G.mcam||0),by=(e.clientY-OY)/S;for(let i=0;i<save.unlocked;i++){const[x,y]=nodePos(i);if(Math.abs(bx-x)<14&&Math.abs(by-y)<16){if(G.revealI!==undefined)return;G.mapSel=i;G.autoGo=1;sfx('select');return;}}}
 
 /* ===== LOOP ===== */
 function camUpdate(){const L=G.L,VW=G.VW,lw=L.w*T;if(lw<=VW){G.cam=-(VW-lw)/2;return;}if(L.boss){G.cam=clamp(H.x+6-VW/2,0,lw-VW);return;}
  const hx=H.x+6;let c=G.cam;if(hx-c>VW*.45)c=hx-VW*.45;if(hx-c<VW*.3)c=hx-VW*.3;G.cam=clamp(c,0,lw-VW);}
 function timeStep(){if(H.state!=='play'||G.L.room||(G.boss&&G.boss.st==='intro'))return;if(++G.tt>=24){G.tt=0;G.time--;if(G.time===100&&!G.hurry){G.hurry=true;if(!H.star)playSong(G.L.boss?'boss':G.L.theme.song,1.3);sfx('tick');}if(G.time<=0){G.time=0;die();}}}
-function step(){G.t+=1/60;G.f=(G.f||0)+1;PI_.a=pA;PI_.b=pB;PI_.lr=pLR;PI_.enter=pEnter;pA=pB=pLR=pEnter=0;
+function step(){G.t+=1/60;G.f=(G.f||0)+1;if(G.dirty&&G.f%90===0){G.dirty=0;store();}PI_.a=pA;PI_.b=pB;PI_.lr=pLR;PI_.enter=pEnter;pA=pB=pLR=pEnter=0;
  if(G.fadeT>0){G.fadeT++;if(G.fadeT===15&&G.fadeCb){const c=G.fadeCb;G.fadeCb=null;c();}if(G.fadeT>=30)G.fadeT=0;else if(G.fadeT<15)return;}
  if(G.hs>0){G.hs--;return;}
  if(G.bannerT>0)G.bannerT--;if(G.shake>0)G.shake--;

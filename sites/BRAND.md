@@ -1,8 +1,8 @@
-# Max's Websites: brand guide
+# Max's World: brand guide
 
 Read this before building or changing anything in `sites/`.
 
-Max's **games** (`games/`, the Max's World arcade) use a pixel/arcade look. Max's **websites** (`sites/`) do not. They should feel professionally made, and still friendly and fun for a kid.
+Max's World (`index.html` at the repo root) is Max's one home page. It lists his websites and games together in the Max brand: clean, professional and kid-friendly, **not pixelated**. The individual **games** keep their own arcade/pixel look, because that's their topic, and so does the optional arcade screen at `games/`. Max's **websites** (`sites/`) should feel professionally made, and still friendly and fun for a kid.
 
 ## 1. Every website looks like its topic
 
@@ -21,11 +21,11 @@ Evoke the topic with **original** graphics, colors and layouts. Never copy offic
 ## 2. Shared pieces on every site (the "Max" brand)
 
 - **Logo:** `sites/brand/max-logo.svg` (a blue rounded "M" badge with a yellow spark).
-- **Top link:** `◀ Max's Websites` back to `sites/` (`../`).
-- **Footer badge:** the logo plus "Made by Max · Max's Websites", linking to `../`.
+- **Top link:** `◀ Max's World` back to the home page (`../../` from `sites/<slug>/`).
+- **Footer badge:** the logo plus "Made by Max · Max's World", linking to the home page.
 - Everything else (colors, fonts, layout) belongs to the topic.
 
-## 3. Hub page (`sites/index.html`)
+## 3. Home page (`index.html`)
 
 - **Colors:** ink `#18213d`, cream background `#fff9f0`, blue `#2f6bff`, yellow `#ffc83d`, coral `#ff6b5b`, mint `#19b394`.
 - **Fonts:** Fredoka for headings and Nunito for body text (Google Fonts).
@@ -34,7 +34,8 @@ Evoke the topic with **original** graphics, colors and layouts. Never copy offic
 
 ## 4. Quality bar
 
-- Build for phones first. Test at 390 px and 1280 px wide with no sideways scrolling.
+- Build for phones first. Test at 390 px, 768 px (iPad) and 1280 px wide with no sideways scrolling.
+- **Max uses an older iPad.** Don't rely on flex `gap`, `aspect-ratio`, `inset`, or `clamp()` without a fallback. Use margins, the padding-top trick for image ratios, `top/right/bottom/left`, and a plain size before any `clamp()`.
 - Use readable contrast, real buttons and links, and alt text on images.
 - Keep images small: crop and compress photos (aim for about 100 KB or less).
 - Give each site its own `og:` preview image and a favicon.
@@ -42,7 +43,8 @@ Evoke the topic with **original** graphics, colors and layouts. Never copy offic
 ## 5. Adding a new website
 
 1. Build it in `sites/<slug>/`.
-2. Add a card for it to the hub page. Use the `.feature` layout for the newest site and update the counts.
+2. Add it to the "My websites" section of the home page (`index.html`). Use the `.feature` layout for the newest site and update the counts in the hero.
 3. Make a preview image in `previews/` and `previews/og/`.
-4. Add it to the Max's World home page ("Websites" zone and the "Everything Max made" list).
-5. Update Dad's gallery at `rrolfe/Websites` (preview image and card).
+4. Update Dad's gallery at `rrolfe/Websites` (preview image and card).
+
+New **games** go in `games/<slug>/`. Add them to the top of "My games" on the home page (with a "New" badge) and to the arcade screen at `games/index.html`.

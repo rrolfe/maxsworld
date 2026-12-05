@@ -1,0 +1,61 @@
+# Card Agent instructions (weekly)
+
+You maintain **Max's Card Vault** (`sites/card-vault/` in the `rrolfe/maxsworld` repo, live at https://rrolfe.github.io/maxsworld/sites/card-vault/). Max is 7. Write everything he reads in short, simple, cheerful sentences.
+
+Each run does two jobs: **add new cards from the inbox**, then **update every price**. Finish by committing and pushing to `main`.
+
+## 1. Add new cards from `inbox/`
+
+For each image file in `sites/card-vault/inbox/` (ignore `README.md`):
+
+1. Open the image and identify the card: Pokémon or card name, set name, card number (for example `25/198`), rarity symbol, card type, and year if visible. If a photo shows several cards, handle each card separately.
+   - If HEIC can't be opened, try `pillow-heif`, `heif-convert` or ImageMagick. If nothing works, leave the file in the inbox and mention it in the commit message.
+2. Confirm the card with a web search, ideally the card's PriceCharting page (`https://www.pricecharting.com/game/pokemon-<set-slug>/<card-slug>-<number>`), and save that URL as `sourceUrl`.
+3. Crop the photo to just the card, rotate it upright, resize it so the long side is 700 px, and save it as JPEG (quality 85) at `photos/<id>.jpg`. Strip EXIF metadata. Make the `id` a lowercase slug of set + number, for example `surging-sparks-238`. If the id is already in `cards.json`, it's a duplicate: add `-2`, `-3`, and so on, and still add the card (Max may own more than one).
+4. Append a card object to `cards.json` (schema below).
+5. Delete the image from `inbox/`.
+
+If you can't identify a card confidently, still add it with your best guess, and set `"note": "Needs a check: <what is unsure>"`.
+
+## 2. Update prices (every card)
+
+- For each card, fetch `sourceUrl` and read the **Ungraded** price in USD. If there's no `sourceUrl`, search PriceCharting for the exact set and number first.
+- Set `value` to that price (a number), set `checked` to today's date (YYYY-MM-DD), and append `{"d": "<today>", "v": <value>}` to `history`. Keep at most 52 history entries, and never add two entries with the same date.
+- If a price can't be found this week, keep the old `value`, don't add a history entry, and leave `checked` as it was.
+- Set the top-level `"updated"` to today's date.
+
+## Card object schema (`cards.json` → `cards[]`)
+
+```json
+{
+  "id": "surging-sparks-238",
+  "name": "Pikachu ex",
+  "set": "Surging Sparks",
+  "number": "238/191",
+  "year": 2024,
+  "type": "Lightning",
+  "rarity": "Special Illustration Rare",
+  "rarityKey": "sir",
+  "condition": "Near Mint (from photo)",
+  "photo": "photos/surging-sparks-238.jpg",
+  "value": 12.34,
+  "source": "PriceCharting (ungraded)",
+  "sourceUrl": "https://www.pricecharting.com/game/...",
+  "checked": "2026-12-06",
+  "history": [{"d": "2026-12-06", "v": 12.34}],
+  "fun": "One or two short sentences for a 7-year-old about why this card is cool or valuable.",
+  "added": "2026-12-06",
+  "note": ""
+}
+```
+
+`rarityKey` must be one of: `common`, `uncommon`, `rare`, `holo`, `promo`, `double`, `ace`, `ultra`, `ir`, `shiny`, `secret`, `sir`, `hyper`, `megahyper`.
+- Older cards with a gold or rainbow "secret" number (number above the set total) use `secret`.
+- Holo rares (black star, shiny picture) use `holo`.
+- Pre-Scarlet & Violet V, VMAX, GX and EX cards use `ultra` unless they are full-art alternate art (`sir`) or gold (`hyper`).
+
+## Rules
+
+- Only edit files inside `sites/card-vault/`. Keep `cards.json` valid JSON with 2-space indentation.
+- Don't add pictures of cards from the internet. Only use Max's own photos.
+- Commit with a message like `Card Vault: add 3 cards, update prices (2026-12-06)`, then push to `main`.

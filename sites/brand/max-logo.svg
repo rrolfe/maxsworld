@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Max's Websites logo">
+  <rect x="2" y="6" width="54" height="54" rx="16" fill="#18213d"/>
+  <rect x="4" y="4" width="54" height="54" rx="16" fill="#2f6bff"/>
+  <path d="M17 44V21l14 15 14-15v23" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M54 3l2.6 6.4L63 12l-6.4 2.6L54 21l-2.6-6.4L45 12l6.4-2.6z" fill="#ffc83d" stroke="#18213d" stroke-width="2" stroke-linejoin="round"/>
+</svg>

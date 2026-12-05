@@ -17,9 +17,17 @@ For each image file in `sites/card-vault/inbox/` (ignore `README.md`):
 
 If you can't identify a card confidently, still add it with your best guess, and set `"note": "Needs a check: <what is unsure>"`.
 
+**Fake check.** Look closely at every card. If it has spelling mistakes, squished-together words, words from another language on an English card (like "Futuro" or "Pasado"), or a set code that doesn't match its number, it is probably a counterfeit. Add it anyway with `"fake": true`, `"rarityKey": "fake"`, `"rarity": "Looks fake"`, `"value": 0`, an empty `history`, and `"fakeWhy"` explaining the clues in one or two simple sentences. Point `sourceUrl` at the real card's page, if one exists.
+
+**Language.** For non-English cards add `"lang": "Japanese"` (or `"Spanish"`, etc.). Use the matching PriceCharting Japanese set page for Japanese cards. For other languages, use the English card's price and say so in `note`. If the card shows a non-English name, put it in `"localName"`.
+
+**Basic Energy** cards get `"noPrice": true`, `"value": null` and an empty `history`.
+
 ## 2. Update prices (every card)
 
-- For each card, fetch `sourceUrl` and read the **Ungraded** price in USD. If there's no `sourceUrl`, search PriceCharting for the exact set and number first.
+- Skip cards with `"fake": true` or `"noPrice": true`.
+- For each other card, fetch `sourceUrl` and read the **Ungraded** price in USD. If there's no `sourceUrl`, or it is a `search-products` link, find the exact product page for that set and number and replace `sourceUrl` with it. A fast way is the set's list page, `https://www.pricecharting.com/console/<set-slug>`, which is sorted by price; add `?cursor=150` or `?cursor=300` for cheaper cards. If the page 404s, search and fix the URL.
+- If `value` is `null` and you find a price, set it and remove the "No price found yet" sentence from `note`. If a card has a "Needs a check" note and you can confirm it, fix the card and clear that note.
 - Set `value` to that price (a number), set `checked` to today's date (YYYY-MM-DD), and append `{"d": "<today>", "v": <value>}` to `history`. Keep at most 52 history entries, and never add two entries with the same date.
 - If a price can't be found this week, keep the old `value`, don't add a history entry, and leave `checked` as it was.
 - Set the top-level `"updated"` to today's date.
@@ -49,7 +57,9 @@ If you can't identify a card confidently, still add it with your best guess, and
 }
 ```
 
-`rarityKey` must be one of: `common`, `uncommon`, `rare`, `holo`, `promo`, `double`, `ace`, `ultra`, `ir`, `shiny`, `secret`, `sir`, `hyper`, `megahyper`.
+`rarityKey` must be one of: `common`, `uncommon`, `rare`, `holo`, `promo`, `double`, `ace`, `ultra`, `ir`, `shiny`, `secret`, `sir`, `hyper`, `megahyper`, `fake`.
+
+Optional fields: `lang`, `localName`, `fake`, `fakeWhy`, `noPrice`. `type` can also be `Trainer` or `Energy`.
 - Older cards with a gold or rainbow "secret" number (number above the set total) use `secret`.
 - Holo rares (black star, shiny picture) use `holo`.
 - Pre-Scarlet & Violet V, VMAX, GX and EX cards use `ultra` unless they are full-art alternate art (`sir`) or gold (`hyper`).

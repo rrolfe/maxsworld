@@ -117,6 +117,15 @@
   .spark{width:100%;height:64px;display:block;margin-top:8px}
   @media(max-width:640px){.pocket .val{font-size:17px}.pocket .top{padding:3px 8px;flex-direction:column;align-items:flex-start;gap:0}.pocket .nm{white-space:normal;font-size:17px!important}.tag{font-size:16px}.dlg{grid-template-columns:1fr}.dlg .big{max-width:300px;margin:0 auto;width:100%}.grid{grid-template-columns:repeat(2,1fr);gap:14px}.binder{padding:14px 12px 14px 40px}.binder:before{left:8px;width:20px}.pocket .nm,.pocket .val{font-size:17px}}
 </style>
+<style>
+.pocket.fake{background:repeating-linear-gradient(135deg,#fff 0 14px,#fee2e2 14px 28px)}
+.pocket.fake .ph img{filter:saturate(.75)}
+.pocket.fake .ph::after{content:'FAKE';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-24deg);font:400 44px 'Lilita One',var(--f);color:#fff;background:rgba(239,68,68,.88);border:4px solid #fff;border-radius:12px;padding:2px 16px;letter-spacing:2px;box-shadow:0 4px 0 rgba(22,33,62,.5);pointer-events:none}
+.pocket.fake .ph{position:relative}
+.fakeTag{position:absolute;top:46px;left:-6px;z-index:2;background:#ef4444;color:#fff;font:400 22px 'Lilita One',var(--f);letter-spacing:1px;padding:4px 14px;border-radius:10px;border:3px solid #16213e;transform:rotate(-8deg);box-shadow:0 3px 0 #16213e}
+.fakebox{background:#fee2e2;border-color:#ef4444}
+html,body{overflow-x:clip}
+</style>
 </head>
 <body>
 <main>
@@ -196,6 +205,18 @@
       </ul>
     </div>
     <div class="lesson">
+      <h3><span class="ic">🚩</span>How to spot a fake card</h3>
+      <p>Some cards are copies made by someone who isn't the real Pokémon card company. They're worth <b>$0</b>. Be a detective and check for:</p>
+      <ul>
+        <li><b>Spelling mistakes:</b> real cards don't have typos like “Toxtrcity” or “shufle.”</li>
+        <li><b>Wrong language:</b> a Spanish word like “Futuro” on an English card.</li>
+        <li><b>Squished words:</b> like “Pokémoniginthg” with no spaces.</li>
+        <li><b>Set code and number don't match:</b> each set has its own code, like <span class="num">PAR</span>, and its own total.</li>
+        <li><b>Too bright or too pink:</b> some fakes use colors that look a little off.</li>
+      </ul>
+      <p>Tap <b>🚩 Fake check</b> above your binder to see the cards that look fake.</p>
+    </div>
+    <div class="lesson">
       <h3><span class="ic">🤖</span>Where do the prices come from?</h3>
       <p>Every Sunday the <b>Card Agent</b>, a helper robot, looks up what each card has really sold for online and updates the prices here.</p>
       <p>Prices are for cards that are <b>not graded</b>, in very good shape. They're good guesses, not promises. Prices go up and down every week!</p>
@@ -236,9 +257,10 @@ const RAR={
  secret:{n:'Secret Rare',sym:'★',lvl:8,c:'#facc15',d:'Its number is bigger than the set total, like 108/102.'},
  sir:{n:'Special Illustration Rare',sym:'★★',lvl:8,c:'#fbbf24',d:'Two gold stars. Amazing full-art scenes. Often the most wanted cards in a set!'},
  hyper:{n:'Hyper Rare',sym:'★★★',lvl:9,c:'#fbbf24',d:'Three gold stars. Covered in shiny gold. Very hard to pull.'},
+ fake:{n:'Looks fake',sym:'🚩',lvl:-1,c:'#ef4444',d:'This card looks like a fake: a copy that was NOT made by the real Pokémon card company. Fakes are worth $0.'},
  megahyper:{n:'Mega Hyper Rare',sym:'★★★',lvl:10,c:'#fde047',d:'The newest super-rare kind: Mega Evolution cards covered in gold. Some of the hardest cards ever to pull!'},
 };
-const TYPES={Lightning:['⚡','#f5b800'],Fire:['🔥','#ef5a2f'],Water:['💧','#2f8fe8'],Grass:['🌿','#3fae55'],Psychic:['🔮','#9b51d6'],Fighting:['👊','#b8642e'],Darkness:['🌙','#3d3f55'],Metal:['⚙️','#7f8fa6'],Dragon:['🐉','#c9a227'],Fairy:['✨','#ef6fb0'],Colorless:['⭐','#9aa3b5']};
+const TYPES={Lightning:['⚡','#f5b800'],Fire:['🔥','#ef5a2f'],Water:['💧','#2f8fe8'],Grass:['🌿','#3fae55'],Psychic:['🔮','#9b51d6'],Fighting:['👊','#b8642e'],Darkness:['🌙','#3d3f55'],Metal:['⚙️','#7f8fa6'],Dragon:['🐉','#c9a227'],Fairy:['✨','#ef6fb0'],Colorless:['⭐','#9aa3b5'],Trainer:['🎒','#64748b'],Energy:['🔋','#0ea5e9']};
 const tinfo=t=>TYPES[t]||['❔','#9aa3b5'];
 const ORDER=['common','uncommon','rare','holo','double','ultra','ir','sir','hyper','megahyper'];
 const money=v=>v==null?'?':'$'+(v<10?v.toFixed(2):v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}));
@@ -251,25 +273,28 @@ function change(c){const h=c.history||[];if(h.length<2)return null;const a=h[h.l
 function chgHtml(d){if(d==null||Math.abs(d)<.005)return'';return `<span class="chg ${d>0?'up':'dn'}">${d>0?'▲':'▼'} ${money(Math.abs(d))}</span>`;}
 let DATA={cards:[]},sortK='value',query='',typeF='';
 function sorted(){let a=DATA.cards.slice();const q=query.trim().toLowerCase();
- if(q)a=a.filter(c=>(c.name+' '+c.set+' '+(c.rarity||'')+' '+(c.type||'')).toLowerCase().includes(q));
- if(typeF)a=a.filter(c=>c.type===typeF);
+ if(q)a=a.filter(c=>(c.name+' '+c.set+' '+(c.rarity||'')+' '+(c.type||'')+' '+(c.lang||'')+' '+(c.localName||'')+(c.fake?' fake':'')).toLowerCase().includes(q));
+ if(typeF==='x:fake')a=a.filter(c=>c.fake);else if(typeF==='x:ja')a=a.filter(c=>c.lang==='Japanese');else if(typeF==='x:es')a=a.filter(c=>c.lang==='Spanish');else if(typeF)a=a.filter(c=>c.type===typeF);
  if(sortK==='value')a.sort((x,y)=>(y.value||0)-(x.value||0));
  else if(sortK==='rare')a.sort((x,y)=>rar(y).lvl-rar(x).lvl||(y.value||0)-(x.value||0));
  else if(sortK==='new')a.sort((x,y)=>String(y.added||'').localeCompare(String(x.added||'')));
- else a.sort((x,y)=>x.name.localeCompare(y.name));return a;}
+ else a.sort((x,y)=>x.name.localeCompare(y.name));
+ a.sort((x,y)=>(x.fake?1:0)-(y.fake?1:0));return a;}
+const flag=c=>c.lang==='Japanese'?'🇯🇵 ':c.lang==='Spanish'?'🇪🇸 ':'';
 function photo(c,cls){return c.photo?`<img src="${esc(c.photo)}" alt="Max's ${esc(c.name)} card" loading="lazy">`:`<div class="back-art">★<small>Photo coming</small></div>`;}
 function render(){const all=DATA.cards,byVal=all.slice().sort((x,y)=>(y.value||0)-(x.value||0)),rank=new Map(byVal.map((c,i)=>[c,i+1]));
  const total=all.reduce((s,c)=>s+(c.value||0),0);$('sTotal').textContent=money(total);
  const tchg=all.reduce((s,c)=>s+(change(c)||0),0);$('sTotalChg').innerHTML=all.length?(Math.abs(tchg)>=.01?`${tchg>0?'▲ Up':'▼ Down'} ${money(Math.abs(tchg))} since last week`:'Same as last week'):'';
- $('sCount').textContent=all.length;const rare=all.filter(c=>rar(c).lvl>=4).length;$('sRare').textContent=all.length?`${rare} shiny or rarer`:'';
+ $('sCount').textContent=all.length;const rare=all.filter(c=>rar(c).lvl>=4).length;const fk=all.filter(c=>c.fake).length;$('sRare').textContent=all.length?`${rare} shiny or rarer`+(fk?` · 🚩 ${fk} look fake`:''):'';
  if(byVal[0]){$('sTopN').textContent=byVal[0].name;$('sTopV').textContent=money(byVal[0].value)+' · '+(byVal[0].set||'');}
  $('sDate').textContent=fmtDate(DATA.updated);
  renderTypes();const list=sorted();$('empty').classList.toggle('hidden',all.length>0);
- $('grid').innerHTML=list.map(c=>{const r=rank.get(c);return `<button class="pocket" style="--tc:${tinfo(c.type)[1]}" data-id="${esc(c.id)}"><span class="rank${r<=3?' r'+r:''}">#${r}</span>
+ $('grid').innerHTML=list.map(c=>{const r=rank.get(c);return `<button class="pocket${c.fake?' fake':''}" style="--tc:${c.fake?'#ef4444':tinfo(c.type)[1]}" data-id="${esc(c.id)}">${c.fake?'':`<span class="rank${r<=3?' r'+r:''}">#${r}</span>`}
   <span class="top"><span class="nm">${esc(c.name)}</span><span class="val">${money(c.value)}</span></span><span class="ph">${photo(c)}</span>
-  <span class="bot"><span class="st">${esc(c.set||'')}${c.number?' · '+esc(c.number):''}</span><span class="row">${tbadge(c)}${chgHtml(change(c))}</span>${badge(c)}</span></button>`;}).join('')||(all.length?'<p style="color:var(--soft)">No cards match that search.</p>':'');}
+  <span class="bot"><span class="st">${flag(c)}${esc(c.set||'')}${c.number?' · '+esc(c.number):''}</span><span class="row">${tbadge(c)}${chgHtml(change(c))}</span>${badge(c)}</span></button>`;}).join('')||(all.length?'<p style="color:var(--soft)">No cards match that search.</p>':'');}
 function renderTypes(){const ts=[...new Set(DATA.cards.map(c=>c.type).filter(Boolean))].sort();if(ts.length<2){$('types').innerHTML='';return;}
- $('types').innerHTML=`<button class="tchip${typeF?' off':''}" style="--tc:#16213e" data-t="">All types</button>`+ts.map(t=>{const[i,col]=tinfo(t);const n=DATA.cards.filter(c=>c.type===t).length;return `<button class="tchip${typeF&&typeF!==t?' off':''}" style="--tc:${col}" data-t="${esc(t)}">${i} ${esc(t)} (${n})</button>`;}).join('');}
+ $('types').innerHTML=`<button class="tchip${typeF?' off':''}" style="--tc:#16213e" data-t="">All types</button>`+ts.map(t=>{const[i,col]=tinfo(t);const n=DATA.cards.filter(c=>c.type===t).length;return `<button class="tchip${typeF&&typeF!==t?' off':''}" style="--tc:${col}" data-t="${esc(t)}">${i} ${esc(t)} (${n})</button>`;}).join('')
+ +[['x:ja','🇯🇵 Japanese','#be123c',c=>c.lang==='Japanese'],['x:es','🇪🇸 Spanish','#c2410c',c=>c.lang==='Spanish'],['x:fake','🚩 Fake check','#ef4444',c=>c.fake]].map(([k,l,col,f])=>{const n=DATA.cards.filter(f).length;return n?`<button class="tchip${typeF&&typeF!==k?' off':''}" style="--tc:${col}" data-t="${k}">${l} (${n})</button>`:'';}).join('');}
 function spark(h){const pts=(h||[]).filter(p=>p.v!=null);if(pts.length<2)return'<p style="margin:8px 0 0;color:var(--soft);font-weight:700">📈 A price chart shows up here after the Card Agent checks again next Sunday.</p>';
  const vs=pts.map(p=>p.v),mn=Math.min(...vs),mx=Math.max(...vs),w=300,hh=60;const xy=pts.map((p,i)=>[i/(pts.length-1)*w,hh-6-((p.v-mn)/((mx-mn)||1))*(hh-12)]);
  return `<svg class="spark" viewBox="0 0 ${w} ${hh}" preserveAspectRatio="none" aria-label="Price over the last ${pts.length} weeks"><polyline fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round" points="${xy.map(p=>p.join(',')).join(' ')}"/>${xy.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#ffcb05" stroke="#16213e" stroke-width="2"/>`).join('')}</svg>
@@ -277,14 +302,14 @@ function spark(h){const pts=(h||[]).filter(p=>p.v!=null);if(pts.length<2)return'
 function open(id){const c=DATA.cards.find(x=>x.id===id);if(!c)return;const r=rar(c),d=change(c),rank=DATA.cards.slice().sort((x,y)=>(y.value||0)-(x.value||0)).indexOf(c)+1;
  $('dlg').style.setProperty('--tc',tinfo(c.type)[1]);
  $('dlg').innerHTML=`<button class="x" id="dx" aria-label="Close">✕</button><div class="big">${c.photo?`<img src="${esc(c.photo)}" alt="Max's ${esc(c.name)} card">`:'<div class="back-art">★<small>Photo coming</small></div>'}</div>
- <div class="info"><span class="rb">🏆 #${rank} most valuable</span> ${tbadge(c)}<h3 id="dName">${esc(c.name)}</h3>
- <div class="meta">${esc(c.set||'')}${c.number?' · Card '+esc(c.number):''}${c.year?' · '+esc(c.year):''}</div>
- <div class="price">${money(c.value)}</div><div>${chgHtml(d)||'<span class="chg" style="color:var(--soft)">No change yet</span>'} <span style="color:var(--soft);font:700 14px var(--f)">this week</span></div>
- ${spark(c.history)}
- <div class="box">${badge(c)}<br>${esc(r.d)}</div>
- ${c.fun?`<div class="box">✨ <b>Why it's special:</b> ${esc(c.fun)}</div>`:''}
+ <div class="info">${c.fake?'<span class="rb" style="color:#b91c1c">🚩 Probably a fake card</span>':`<span class="rb">🏆 #${rank} most valuable</span>`} ${tbadge(c)}<h3 id="dName">${esc(c.name)}</h3>
+ <div class="meta">${flag(c)}${esc(c.set||'')}${c.number?' · Card '+esc(c.number):''}${c.year?' · '+esc(c.year):''}${c.localName?'<br>The card says: <b>'+esc(c.localName)+'</b>':''}</div>
+ ${c.fake?`<div class="price">$0</div><div class="box fakebox">🚩 <b>Why it looks fake:</b> ${esc(c.fakeWhy||'')}</div>`:c.value==null?`<div class="price" style="font-size:30px">${c.noPrice?'Just a few cents':'No price yet'}</div>`:`<div class="price">${money(c.value)}</div><div>${chgHtml(d)||'<span class="chg" style="color:var(--soft)">No change yet</span>'} <span style="color:var(--soft);font:700 14px var(--f)">this week</span></div>
+ ${spark(c.history)}`}
+ ${c.fake?`<div class="box">📁 <b>What to do:</b> Move it to your fakes folder. It's fun to keep, but it's worth $0 and can't be used in real tournaments.</div>`:`<div class="box">${badge(c)}<br>${esc(r.d)}</div>
+ ${c.fun?`<div class="box">✨ <b>Why it's special:</b> ${esc(c.fun)}</div>`:''}`}
  <div class="box">🔍 <b>Condition:</b> ${esc(c.condition||'Not checked yet')}<br>💵 <b>Price from:</b> ${esc(c.source||'Not checked yet')}${c.checked?' on '+fmtDate(c.checked):''}${c.note?'<br>📝 '+esc(c.note):''}</div>
- ${c.sourceUrl?`<p style="margin:14px 0 0"><a class="btn blue" href="${esc(c.sourceUrl)}" target="_blank" rel="noopener">🔎 See this card online</a></p>`:''}</div>`;
+ ${c.sourceUrl?`<p style="margin:14px 0 0"><a class="btn blue" href="${esc(c.sourceUrl)}" target="_blank" rel="noopener">🔎 ${c.fake?'See the REAL card online':'See this card online'}</a></p>`:''}</div>`;
  $('ov').classList.remove('hidden');document.body.style.overflow='hidden';$('dx').onclick=close;$('dx').focus();}
 function close(){$('ov').classList.add('hidden');document.body.style.overflow='';}
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))close();});addEventListener('keydown',e=>{if(e.key==='Escape')close();});
@@ -293,7 +318,7 @@ $('sTop').addEventListener('click',()=>{const t=DATA.cards.slice().sort((x,y)=>(
 document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));sortK=b.dataset.s;render();}));
 $('q').addEventListener('input',e=>{query=e.target.value;render();});
 $('types').addEventListener('click',e=>{const b=e.target.closest('.tchip');if(!b)return;typeF=b.dataset.t===typeF?'':b.dataset.t;render();});
-$('rarityTable').innerHTML=Object.entries(RAR).filter(([k])=>!['secret','shiny','promo','ace'].includes(k)).map(([k,r])=>`<tr><td><span class="rb"><span style="color:${r.c}">${r.sym}</span> ${r.n}</span></td><td>${r.d}</td></tr>`).join('')+
+$('rarityTable').innerHTML=Object.entries(RAR).filter(([k])=>!['secret','shiny','promo','ace','fake'].includes(k)).map(([k,r])=>`<tr><td><span class="rb"><span style="color:${r.c}">${r.sym}</span> ${r.n}</span></td><td>${r.d}</td></tr>`).join('')+
  `<tr><td><span class="rb"><span style="color:#fb7185">ACE</span></span></td><td>${RAR.ace.d}</td></tr><tr><td><span class="rb"><span style="color:#f472b6">PROMO</span></span></td><td>${RAR.promo.d}</td></tr>`;
 fetch('cards.json?t='+Date.now()).then(r=>r.json()).then(d=>{DATA=d&&Array.isArray(d.cards)?d:{cards:[]};render();}).catch(()=>render());
 fetch('https://api.github.com/repos/rrolfe/maxsworld/contents/sites/card-vault/inbox').then(r=>r.ok?r.json():[]).then(a=>{const n=(Array.isArray(a)?a:[]).filter(f=>f.type==='file'&&/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name)).length;

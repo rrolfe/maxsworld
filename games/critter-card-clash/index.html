@@ -504,7 +504,7 @@ function creature(c){
   o+='<circle cx="'+r1(exl+0.6)+'" cy="'+r1(ey2+0.4)+'" r="2.6" fill="#1f2937"/><circle cx="'+r1(exr+0.6)+'" cy="'+r1(ey2+0.4)+'" r="2.6" fill="#1f2937"/>';
   o+='<circle cx="'+r1(exl+1.5)+'" cy="'+r1(ey2-0.8)+'" r="0.9" fill="#fff"/><circle cx="'+r1(exr+1.5)+'" cy="'+r1(ey2-0.8)+'" r="0.9" fill="#fff"/>';
   if(c.r>=2){ o+='<path d="M'+r1(exl-5)+' '+r1(ey2-6.5)+' L'+r1(exl+4)+' '+r1(ey2-4.5)+' M'+r1(exr+5)+' '+r1(ey2-6.5)+' L'+r1(exr-4)+' '+r1(ey2-4.5)+'" stroke="'+D+'" stroke-width="1.6" stroke-linecap="round"/>'; }
-  o+='<circle cx="'+r1(cx-rx*0.68)+'" cy="'+r1(cy+ry*0.12)+'" r="2.8" fill="'+(c.t==='lightning'?'#ff5a5a':'#ff8aa0')+'" opacity=".75"/><circle cx="'+r1(cx+rx*0.68)+'" cy="'+r1(cy+ry*0.12)+'" r="2.8" fill="'+(c.t==='lightning'?'#ff5a5a':'#ff8aa0')+'" opacity=".75"/>';
+  o+='<circle cx="'+r1(cx-rx*0.68)+'" cy="'+r1(cy+ry*0.12)+'" r="2.8" fill="'+D+'" opacity=".28"/><circle cx="'+r1(cx+rx*0.68)+'" cy="'+r1(cy+ry*0.12)+'" r="2.8" fill="'+D+'" opacity=".28"/>';
   o+='<path d="M'+r1(cx-4)+' '+r1(cy+ry*0.14)+' Q'+cx+' '+r1(cy+ry*0.4)+' '+r1(cx+4)+' '+r1(cy+ry*0.14)+'" stroke="'+D+'" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
   if(c.r>=1 && c.b!==3){ o+='<polygon points="'+r1(cx-3.2)+','+r1(cy+ry*0.19)+' '+r1(cx-1.2)+','+r1(cy+ry*0.19)+' '+r1(cx-2.2)+','+r1(cy+ry*0.19+3)+'" fill="#fff"/>'; }
   return '<svg viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+c.n+', a '+T.n+' critter">'+o+'</svg>';

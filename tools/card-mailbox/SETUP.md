@@ -46,7 +46,7 @@ Claude will then:
 
 **Limits built in:**
 
-- up to 40 photos per upload;
+- up to 300 photos per upload (GitHub saves about 500 files an hour, so a few very big uploads in the same hour may need to keep sending a bit later);
 - the mailbox says "full" when 30 uploads are waiting;
 - only JPEG photos are accepted.
 

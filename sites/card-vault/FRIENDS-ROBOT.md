@@ -4,7 +4,7 @@ The robot runs every hour, 7 AM to 9 PM Pacific. Friends upload binder photos on
 
 ```
 inbox/<slug>__<uploadId>/info.json   {"name":"Liam B.","slug":"liam-b","upload":"…","photos":12,"at":"ISO time"}
-inbox/<slug>__<uploadId>/01.jpg, 02.jpg, …   (about 1800 px; one binder page each)
+inbox/<slug>__<uploadId>/001.jpg, 002.jpg, …   (about 1800 px; one binder page each; up to 300 per upload)
 ```
 
 Your job is to turn them into binder pages on Max's public site, `rrolfe/maxsworld`, under `sites/card-vault/friends/`.
@@ -31,7 +31,7 @@ Your job is to turn them into binder pages on Max's public site, `rrolfe/maxswor
    - **Never** use card images from the internet. Each card's `sourceUrl` points to its PriceCharting page.
    - If the friend already has a `cards.json` (they sent more pages), **add** to it. A card that appears twice gets `-2`, `-3` ids, like Max's three Raticates.
    - Mark unsure cards with `"note": "Needs a check: …"` and keep going.
-   - Every 40–60 cards, update `done` in `index.json` and push, so the friend's progress bar moves.
+   - Every 40–60 cards, push the cards finished so far (`cards.json` and their photos) and update `done` in `index.json`. That way the friend's cards show up as you go and the progress bar moves.
 7. **Finish.**
    - Set the entry to `"status":"ready"`, with `cards` (count), `value` (sum, not counting fakes, rounded to cents), `top` (name of the most valuable real card) and `updated` (ISO time). Remove `done` and `total`.
    - Delete the processed upload folder from maxsworld-inbox, then commit and push there.

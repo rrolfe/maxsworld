@@ -10,7 +10,7 @@
 //   INBOX_REPO     (Text, optional) default "rrolfe/maxsworld-inbox"
 //   ALLOWED_ORIGINS(Text, optional) default "https://rrolfe.github.io"
 
-const MAX_PHOTOS = 40;              // photos per upload
+const MAX_PHOTOS = 300;             // photos per upload (GitHub allows about 500 saves an hour)
 const MAX_CHARS = 8 * 1024 * 1024;  // per photo, as base64 text (the page shrinks photos to well under 1 MB first)
 const MAX_WAITING = 30;             // uploads waiting for the robot before the mailbox says "full"
 
@@ -92,9 +92,10 @@ export default {
         await putFile(`${folder}/info.json`, btoa(unescape(encodeURIComponent(JSON.stringify(info, null, 2)))), `Upload from ${name}: ${n} photos`);
       }
 
-      await putFile(`${folder}/${String(i + 1).padStart(2, '0')}.jpg`, photo, `Photo ${i + 1} of ${n} from ${name}`);
+      await putFile(`${folder}/${String(i + 1).padStart(3, '0')}.jpg`, photo, `Photo ${i + 1} of ${n} from ${name}`);
       return json({ ok: true, saved: i + 1, of: n });
     } catch (e) {
+      if (e && e.message === 'busy') return json({ ok: false, busy: true, error: 'The mailbox needs a short break because lots of photos came in this hour. The photos already sent are saved. Tap "Keep sending" in a little while.' }, 429);
       return json({ ok: false, error: 'The mailbox had a hiccup. Please try again.' }, 502);
     }
 
@@ -104,6 +105,7 @@ export default {
         if (r.ok) return;
         if (r.status === 422) return; // already there (a retry of the same photo)
         if (r.status === 409 && attempt < 2) { await new Promise(res => setTimeout(res, 600 * (attempt + 1))); continue; }
+        if (r.status === 403 || r.status === 429) throw new Error('busy');
         throw new Error('github ' + r.status);
       }
     }

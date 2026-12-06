@@ -6,7 +6,8 @@ window.VAULT_CFG = {
   robotMinute: 0,
   robotFirstHour: 7,
   robotLastHour: 21,
-  maxPhotos: 40
+  maxPhotos: 300,     // per send (friends can always send more pages later)
+  pagesPerHour: 40    // about how many photos the Card Robot finishes per hourly run
 };
 
 /* Milliseconds until the Card Robot's next check. */

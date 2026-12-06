@@ -16,7 +16,7 @@ Friends upload binder photos on Max's Card Vault ("Add your binder"). A website 
 2. **Token name:** `Card Mailbox`
 3. **Expiration:** pick the longest choice (about a year). Put a reminder on your calendar to renew it.
 4. **Repository access:** choose **Only select repositories** and pick `maxsworld-inbox`.
-5. **Permissions → Repository permissions → Contents:** **Read and write**.
+5. **Permissions:** click **+ Add permissions**, choose **Contents**, and set it to **Access: Read and write**. GitHub adds **Metadata: Read-only** by itself, which is fine.
 6. Click **Generate token** and copy it. It starts with `github_pat_`. You won't see it again.
 
 ## 3. Make the mailbox on Cloudflare (5 min)

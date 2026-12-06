@@ -96,8 +96,8 @@
       <button class="btn sm ghost" id="aL" aria-label="Aim left">◀ Aim</button>
       <button class="btn sm ghost" id="aH">🎯 Aim at hole</button>
       <button class="btn sm ghost" id="aR" aria-label="Aim right">Aim ▶</button>
-      <button class="btn sm" id="shop">🛒 Club Shop</button>
     </div>
+    <div class="row"><button class="btn sm" id="shop">🛒 Club Shop</button><button class="btn sm ghost" id="menu">☰ Menu</button></div>
     <div class="pw"><span id="clubName">Speed</span><input type="range" id="pw" min="10" max="100" value="65" aria-label="Hit speed"><b id="pwv">65</b></div>
     <div class="row"><button class="btn hit" id="hit">⛳ HIT!</button></div>
     <p class="tip">Drag on the course to aim. The dotted line shows where your ball will go. Keep it out of the water!</p>
@@ -124,12 +124,13 @@ var CLUBS=[
 var SHOP_KEY='holeInOneGolf.shop';
 var SH={coins:60,owned:{iron:1},club:'iron'};
 try{ var _s=JSON.parse(localStorage.getItem(SHOP_KEY)); if(_s&&_s.owned){ SH=_s; } }catch(e){}
+if(!SH.ch) SH.ch={};
 function saveShop(){ try{ localStorage.setItem(SHOP_KEY,JSON.stringify(SH)); }catch(e){} }
 var CLUB=CLUBS[0];
 function pickClub(id){ var i; for(i=0;i<CLUBS.length;i++){ if(CLUBS[i].id===id){ CLUB=CLUBS[i]; return; } } CLUB=CLUBS[0]; }
 pickClub(SH.club);
 
-/* ================= HOLES ================= */
+/* ================= COURSES ================= */
 var LEVELS=[
  {n:'Warm-Up',        par:2, tee:[200,560], hole:[200,130]},
  {n:'Pond Bridge',    par:2, tee:[90,560],  hole:[310,130], water:[{x:14,y:300,w:372,h:60}], bridges:[{x:190,y:294,w:56,h:72}]},
@@ -141,20 +142,58 @@ var LEVELS=[
  {n:'Splash & Sand',  par:2, tee:[80,560],  hole:[330,100], water:[{x:14,y:330,w:140,h:70}], sand:[{x:300,y:380,rx:60,ry:70}], walls:[{x:320,y:220,w:20,h:90}]},
  {n:'Grand Finale',   par:2, tee:[200,570], hole:[200,90],  water:[{x:14,y:180,w:166,h:60},{x:220,y:180,w:166,h:60}], walls:[{x:60,y:340,w:100,h:18}], sand:[{x:200,y:470,rx:110,ry:30}]}
 ];
+// Pro course: moving walls, windmills, moving bridges. Obstacles only move while the ball rolls, so the dotted line is always right.
+var PRO=[
+ {n:'Moving Wall',    par:2, tee:[200,570], hole:[200,100], walls:[{x:136,y:300,w:140,h:22,move:{ax:110,sp:1.6}}]},
+ {n:'Windmill',       par:2, tee:[200,570], hole:[200,100], spin:[{x:200,y:300,len:170,w:14,sp:2.4}], water:[{x:14,y:430,w:90,h:60},{x:296,y:430,w:90,h:60}]},
+ {n:'Double Gate',    par:2, tee:[200,570], hole:[200,90],  walls:[{x:145,y:430,w:110,h:18,move:{ax:125,sp:1.3}},{x:145,y:250,w:110,h:18,move:{ax:125,sp:1.9,ph0:3.1}}]},
+ {n:'Pinball',        par:2, tee:[60,570],  hole:[340,90],  walls:[{x:150,y:470,w:36,h:36},{x:250,y:380,w:36,h:36},{x:110,y:300,w:36,h:36},{x:220,y:220,w:36,h:36},{x:300,y:140,w:36,h:36}]},
+ {n:'Lake Crossing',  par:2, tee:[230,570], hole:[130,100], water:[{x:14,y:230,w:372,h:170}], bridges:[{x:160,y:224,w:40,h:182}], walls:[{x:60,y:150,w:70,h:16}]},
+ {n:'Spinner Bridge', par:2, tee:[200,570], hole:[200,100], water:[{x:14,y:260,w:372,h:120}], bridges:[{x:176,y:254,w:48,h:132}], spin:[{x:260,y:460,len:90,w:14,sp:1.3}]},
+ {n:'Sand Maze',      par:2, tee:[200,570], hole:[200,100], walls:[{x:80,y:300,w:240,h:20}], sand:[{x:320,y:430,rx:40,ry:25},{x:80,y:200,rx:40,ry:25}]},
+ {n:'Moving Bridge',  par:2, tee:[120,570], hole:[120,100], water:[{x:14,y:170,w:372,h:300}], bridges:[{x:60,y:164,w:120,h:312,move:{ax:30,sp:0.9}}]},
+ {n:'Championship',   par:2, tee:[200,575], hole:[200,90],  water:[{x:14,y:200,w:160,h:50}], walls:[{x:226,y:330,w:90,h:18,move:{ax:30,sp:1.0}}], spin:[{x:100,y:430,len:50,w:12,sp:-1.5}], sand:[{x:300,y:200,rx:45,ry:26}]}
+];
+var CHALLENGES=[
+ {n:'Putter Only',     rule:{max:1,club:'putter',reward:40, text:'Hole in one with the Super Putter'}, tee:[200,500], hole:[200,150], water:[{x:14,y:290,w:372,h:60}], bridges:[{x:180,y:284,w:40,h:72}]},
+ {n:'Skip It!',        rule:{max:1,club:'skip',  reward:60, text:'Hole in one. Skip across the pond!'}, tee:[200,570], hole:[200,110], water:[{x:14,y:280,w:372,h:100}]},
+ {n:'Sand Storm',      rule:{max:1,club:'wedge', reward:50, text:'Hole in one with the Sand Wedge'}, tee:[200,570], hole:[200,100], sand:[{x:200,y:420,rx:160,ry:70},{x:200,y:250,rx:150,ry:50}]},
+ {n:'Long Drive',      rule:{max:1,club:'driver',reward:60, text:'Hole in one with the Mega Driver'}, tee:[60,590], hole:[340,60], water:[{x:14,y:330,w:372,h:50}], bridges:[{x:170,y:324,w:70,h:62}]},
+ {n:'Three Strikes',   rule:{max:3,club:null,    reward:30, text:'Sink it in 3 hits or less'}, tee:[200,570], hole:[200,100], walls:[{x:80,y:300,w:240,h:20}], sand:[{x:320,y:430,rx:40,ry:25},{x:80,y:200,rx:40,ry:25}]},
+ {n:'Windmill Master', rule:{max:1,club:null,    reward:80, text:'Hole in one past two windmills'}, tee:[200,570], hole:[200,100], spin:[{x:120,y:380,len:140,w:12,sp:2.2},{x:280,y:240,len:140,w:12,sp:-2.6}]},
+ {n:'Moving Bridge',   rule:{max:1,club:null,    reward:90, text:'Hole in one across the moving bridge'}, tee:[120,570], hole:[120,100], water:[{x:14,y:170,w:372,h:300}], bridges:[{x:60,y:164,w:120,h:312,move:{ax:30,sp:0.9}}]},
+ {n:'Golden Finale',   rule:{max:1,club:'gold',  reward:150,text:'Hole in one with the Golden Club'}, tee:[200,575], hole:[330,90], water:[{x:14,y:200,w:200,h:60}], walls:[{x:226,y:330,w:100,h:18,move:{ax:60,sp:1.2}}], spin:[{x:100,y:420,len:90,w:12,sp:-1.8}], sand:[{x:300,y:200,rx:50,ry:30}]}
+];
+var COURSES={c1:{name:'Course 1',list:LEVELS},pro:{name:'Pro Course',list:PRO},ch:{name:'Challenge',list:CHALLENGES}};
 
 /* ================= PHYSICS (shared by the game and the dotted preview) ================= */
+function off(o,ph){ if(!o.move) return [0,0]; var v=Math.sin(ph*o.move.sp+(o.move.ph0||0)); return [(o.move.ax||0)*v,(o.move.ay||0)*v]; }
+function rectOf(o,ph){ var d=off(o,ph); return {x:o.x+d[0],y:o.y+d[1],w:o.w,h:o.h}; }
 function inRect(x,y,r,m){ m=m||0; return x>r.x+m && x<r.x+r.w-m && y>r.y+m && y<r.y+r.h-m; }
-function onBridge(L,x,y){ var i,b=L.bridges||[]; for(i=0;i<b.length;i++){ if(inRect(x,y,b[i],-2)) return true; } return false; }
-function inWater(L,x,y){ var i,w=L.water||[]; for(i=0;i<w.length;i++){ if(inRect(x,y,w[i],4) && !onBridge(L,x,y)) return true; } return false; }
+function onBridge(L,x,y,ph){ var i,b=L.bridges||[]; for(i=0;i<b.length;i++){ if(inRect(x,y,rectOf(b[i],ph),-2)) return true; } return false; }
+function inWater(L,x,y,ph){ var i,w=L.water||[]; for(i=0;i<w.length;i++){ if(inRect(x,y,w[i],4) && !onBridge(L,x,y,ph)) return true; } return false; }
 function inSand(L,x,y){ var i,s=L.sand||[],dx,dy; for(i=0;i<s.length;i++){ dx=(x-s[i].x)/s[i].rx; dy=(y-s[i].y)/s[i].ry; if(dx*dx+dy*dy<1) return true; } return false; }
+function bounceSpin(sp,b,ph){
+  var a=(sp.a0||0)+sp.sp*ph, ca=Math.cos(a), sa=Math.sin(a), dx=b.x-sp.x, dy=b.y-sp.y;
+  var lx=dx*ca+dy*sa, ly=-dx*sa+dy*ca, hx=sp.len/2, hy=sp.w/2;
+  var cx=Math.max(-hx,Math.min(lx,hx)), cy=Math.max(-hy,Math.min(ly,hy)), ex=lx-cx, ey=ly-cy, d=Math.sqrt(ex*ex+ey*ey), nx, ny;
+  if(d<BR){
+    if(d<0.001){ nx=0; ny=-1; } else { nx=ex/d; ny=ey/d; }
+    var plx=cx+nx*BR, ply=cy+ny*BR; b.x=sp.x+plx*ca-ply*sa; b.y=sp.y+plx*sa+ply*ca;
+    var wnx=nx*ca-ny*sa, wny=nx*sa+ny*ca, rx=b.x-sp.x, ry=b.y-sp.y, vbx=-sp.sp*ry, vby=sp.sp*rx;
+    var rvx=b.vx-vbx, rvy=b.vy-vby, dot=rvx*wnx+rvy*wny;
+    if(dot<0){ rvx-=1.82*dot*wnx; rvy-=1.82*dot*wny; b.vx=rvx+vbx; b.vy=rvy+vby; }
+  }
+}
 function bounceWalls(L,b){
-  var i,w=L.walls||[],cx,cy,dx,dy,d,nx,ny,dot;
+  var i,w=L.walls||[],r,cx,cy,dx,dy,d,nx,ny,dot;
   if(b.x<18+BR){ b.x=18+BR; b.vx=Math.abs(b.vx)*0.82; }
   if(b.x>W-18-BR){ b.x=W-18-BR; b.vx=-Math.abs(b.vx)*0.82; }
   if(b.y<18+BR){ b.y=18+BR; b.vy=Math.abs(b.vy)*0.82; }
   if(b.y>H-18-BR){ b.y=H-18-BR; b.vy=-Math.abs(b.vy)*0.82; }
   for(i=0;i<w.length;i++){
-    cx=Math.max(w[i].x,Math.min(b.x,w[i].x+w[i].w)); cy=Math.max(w[i].y,Math.min(b.y,w[i].y+w[i].h));
+    r=rectOf(w[i],b.ph);
+    cx=Math.max(r.x,Math.min(b.x,r.x+r.w)); cy=Math.max(r.y,Math.min(b.y,r.y+r.h));
     dx=b.x-cx; dy=b.y-cy; d=Math.sqrt(dx*dx+dy*dy);
     if(d<BR){
       if(d<0.001){ dx=0; dy=-1; d=1; }
@@ -162,21 +201,23 @@ function bounceWalls(L,b){
       dot=b.vx*nx+b.vy*ny; if(dot<0){ b.vx-=1.82*dot*nx; b.vy-=1.82*dot*ny; }
     }
   }
+  var sp=L.spin||[]; for(i=0;i<sp.length;i++){ bounceSpin(sp[i],b,b.ph); }
 }
 // returns null while rolling, or 'hole' / 'water' / 'stop'
 function step(L,b,dt){
+  b.ph+=dt;
   var f=Math.exp(-((inSand(L,b.x,b.y)&&!CLUB.sand)?SANDF:FRIC)*dt), sp, dx, dy;
   b.vx*=f; b.vy*=f; b.x+=b.vx*dt; b.y+=b.vy*dt;
   bounceWalls(L,b);
   sp=Math.sqrt(b.vx*b.vx+b.vy*b.vy);
-  if(sp<CLUB.skim && inWater(L,b.x,b.y)) return 'water';
+  if(sp<CLUB.skim && inWater(L,b.x,b.y,b.ph)) return 'water';
   dx=b.x-L.hole[0]; dy=b.y-L.hole[1];
   if(dx*dx+dy*dy<HR*HR && sp<CLUB.cap) return 'hole';
   if(sp<9){ b.vx=0; b.vy=0; return 'stop'; }
   return null;
 }
-function simulate(L,x,y,ang,power){
-  var b={x:x,y:y,vx:Math.cos(ang)*power/100*CLUB.max,vy:Math.sin(ang)*power/100*CLUB.max}, pts=[], acc=0, px=x, py=y, i, r=null;
+function simulate(L,x,y,ang,power,ph){
+  var b={x:x,y:y,ph:ph||0,vx:Math.cos(ang)*power/100*CLUB.max,vy:Math.sin(ang)*power/100*CLUB.max}, pts=[], acc=0, px=x, py=y, i, r=null;
   for(i=0;i<4000 && !r;i++){
     r=step(L,b,STEP);
     acc+=Math.sqrt((b.x-px)*(b.x-px)+(b.y-py)*(b.y-py)); px=b.x; py=b.y;
@@ -187,41 +228,57 @@ function simulate(L,x,y,ang,power){
 
 /* ================= GAME STATE ================= */
 var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
-var G={lv:0,strokes:0,scores:[],ball:{x:0,y:0,vx:0,vy:0},last:[0,0],state:'aim',ang:0,power:65,prev:null,fx:null,t:0,acc:0};
-var BEST_KEY='holeInOneGolf.best';
+var G={mode:'c1',list:LEVELS,lv:0,strokes:0,scores:[],ball:{x:0,y:0,vx:0,vy:0,ph:0},ph:0,last:[0,0],state:'menu',ang:0,power:65,prev:null,fx:null,t:0,acc:0,forced:null};
 function $(id){ return document.getElementById(id); }
-function L(){ return LEVELS[G.lv]; }
+function L(){ return G.list[G.lv]; }
 function aimAtHole(){ var l=L(); G.ang=Math.atan2(l.hole[1]-G.ball.y,l.hole[0]-G.ball.x); refresh(); }
-function refresh(){ if(G.state==='aim'){ G.prev=simulate(L(),G.ball.x,G.ball.y,G.ang,G.power); } else G.prev=null; }
-function hud(){ $('hCoin').innerHTML='🪙 '+SH.coins; $('clubName').innerHTML=CLUB.n+' · Speed'; $('hHole').innerHTML='Hole '+(G.lv+1)+'/'+LEVELS.length; $('hPar').innerHTML='Par '+L().par; $('hStr').innerHTML='Hits '+G.strokes; }
+function refresh(){ if(G.state==='aim'){ G.prev=simulate(L(),G.ball.x,G.ball.y,G.ang,G.power,G.ph); } else G.prev=null; }
+function hud(){
+  var l=L(), ch=(G.mode==='ch');
+  $('hCoin').innerHTML='🪙 '+SH.coins; $('clubName').innerHTML=CLUB.n+' · Speed';
+  $('hHole').innerHTML=(ch?'Challenge ':'Hole ')+(G.lv+1)+'/'+G.list.length;
+  $('hPar').innerHTML=ch?('Max '+l.rule.max+' hit'+(l.rule.max>1?'s':'')):('Par '+l.par);
+  $('hStr').innerHTML='Hits '+G.strokes;
+}
 function startHole(i){
   G.lv=i; G.strokes=0; var l=L();
-  G.ball={x:l.tee[0],y:l.tee[1],vx:0,vy:0}; G.last=[l.tee[0],l.tee[1]]; G.state='aim'; G.fx=null;
-  hud(); aimAtHole(); toast('Hole '+(i+1)+': '+l.n,1400); setCtl(true);
+  if(G.mode==='ch'){ G.forced=l.rule.club; if(G.forced){ pickClub(G.forced); } else { pickClub(SH.club); } } else { G.forced=null; pickClub(SH.club); }
+  G.ball={x:l.tee[0],y:l.tee[1],vx:0,vy:0,ph:G.ph}; G.last=[l.tee[0],l.tee[1]]; G.state='aim'; G.fx=null;
+  hud(); aimAtHole(); toast(G.mode==='ch'?(l.n+'<br><small style="font-size:18px">'+l.rule.text+'</small>'):('Hole '+(i+1)+': '+l.n),G.mode==='ch'?2400:1400); setCtl(true);
 }
-function setCtl(on){ var ids=['hit','aL','aR','aH','shop'],i; for(i=0;i<ids.length;i++){ $(ids[i]).disabled=!on; } }
+function startCourse(key){ closeModal(); G.mode=key; G.list=COURSES[key].list; G.scores=[]; startHole(0); }
+function setCtl(on){ var ids=['hit','aL','aR','aH','shop','menu'],i; for(i=0;i<ids.length;i++){ $(ids[i]).disabled=!on; } if(on&&G.forced){ $('shop').disabled=true; } }
 var toastT=null;
 function toast(t,ms){ var e=$('toast'); e.innerHTML=t; e.className='on'; clearTimeout(toastT); toastT=setTimeout(function(){ e.className=''; },ms||1200); }
 
 function hit(){
   if(G.state!=='aim') return;
   G.strokes++; hud(); G.last=[G.ball.x,G.ball.y];
-  G.ball.vx=Math.cos(G.ang)*G.power/100*CLUB.max; G.ball.vy=Math.sin(G.ang)*G.power/100*CLUB.max;
+  G.ball.ph=G.ph; G.ball.vx=Math.cos(G.ang)*G.power/100*CLUB.max; G.ball.vy=Math.sin(G.ang)*G.power/100*CLUB.max;
   G.state='roll'; G.prev=null; G.acc=0; setCtl(false);
+}
+function afterShot(){
+  // challenge: out of hits?
+  if(G.mode==='ch' && G.strokes>=L().rule.max){ failChallenge(); return true; }
+  return false;
 }
 function update(dt){
   G.t+=dt;
   if(G.state==='roll'){
     G.acc+=dt; var r=null;
     while(G.acc>=STEP && !r){ G.acc-=STEP; r=step(L(),G.ball,STEP); }
-    if(r==='stop'){ G.state='aim'; setCtl(true); aimAtHole(); }
+    G.ph=G.ball.ph;
+    if(r==='stop'){ if(!afterShot()){ G.state='aim'; setCtl(true); aimAtHole(); } }
     else if(r==='water'){
       G.state='splash'; G.fx={t:0,x:G.ball.x,y:G.ball.y}; G.strokes++; hud(); toast('Splash! 💦 +1 hit',1300);
     }
     else if(r==='hole'){ G.state='sink'; G.fx={t:0,x:G.ball.x,y:G.ball.y}; }
   } else if(G.state==='splash'){
     G.fx.t+=dt;
-    if(G.fx.t>1.1){ G.ball={x:G.last[0],y:G.last[1],vx:0,vy:0}; G.state='aim'; setCtl(true); aimAtHole(); }
+    if(G.fx.t>1.1){
+      G.ball={x:G.last[0],y:G.last[1],vx:0,vy:0,ph:G.ph};
+      if(!afterShot()){ G.state='aim'; setCtl(true); aimAtHole(); }
+    }
   } else if(G.state==='sink'){
     G.fx.t+=dt;
     if(G.fx.t>0.7){ G.state='done'; finishHole(); }
@@ -236,36 +293,74 @@ function confetti(n){
 }
 function modal(h){ $('modal').innerHTML='<div class="mbox">'+h+'</div>'; $('modal').className='on'; }
 function closeModal(){ $('modal').className=''; $('modal').innerHTML=''; }
+function bind(id,fn){ var e=$(id); if(e) e.onclick=fn; }
 function finishHole(){
-  var s=G.strokes, last=(G.lv===LEVELS.length-1), title, emoji;
+  if(G.mode==='ch'){ finishChallenge(); return; }
+  var s=G.strokes, last=(G.lv===G.list.length-1), title, emoji;
   G.scores.push(s);
   if(s===1){ title='HOLE IN ONE!'; emoji='🎉'; confetti(90); }
   else if(s===2){ title='Great shot!'; emoji='⛳'; confetti(25); }
   else { title='In the hole!'; emoji='👏'; }
-  var earn=(s===1?30:s===2?15:8); SH.coins+=earn; saveShop(); hud();
+  var earn=(s===1?30:s===2?15:8)+(G.mode==='pro'?(s===1?20:0):0); SH.coins+=earn; saveShop(); hud();
   var btn=last?'<button class="btn mint" id="mNext">See my score</button>':'<button class="btn mint" id="mNext">Next hole ▶</button>';
   modal('<div class="big">'+emoji+'</div><h2>'+title+'</h2><p>'+(s===1?'You sank it in <b>1 hit</b>!':'You took <b>'+s+'</b> hits.')+'</p><p class="coins">+'+earn+' 🪙</p>'+btn);
-  $('mNext').onclick=function(){ closeModal(); if(last) summary(); else startHole(G.lv+1); };
+  bind('mNext',function(){ closeModal(); if(last) summary(); else startHole(G.lv+1); });
 }
 function summary(){
-  var i, tot=0, hio=0, rows='';
-  for(i=0;i<G.scores.length;i++){ tot+=G.scores[i]; if(G.scores[i]===1) hio++; rows+='<tr><td>'+(i+1)+'. '+LEVELS[i].n+'</td><td>'+(G.scores[i]===1?'⭐ 1':G.scores[i])+'</td></tr>'; }
-  var best=null; try{ best=parseInt(localStorage.getItem(BEST_KEY),10); }catch(e){}
-  var newBest=false; if(!best || tot<best){ best=tot; newBest=true; try{ localStorage.setItem(BEST_KEY,String(tot)); }catch(e){} }
+  var i, tot=0, hio=0, rows='', key='holeInOneGolf.best.'+G.mode;
+  for(i=0;i<G.scores.length;i++){ tot+=G.scores[i]; if(G.scores[i]===1) hio++; rows+='<tr><td>'+(i+1)+'. '+G.list[i].n+'</td><td>'+(G.scores[i]===1?'⭐ 1':G.scores[i])+'</td></tr>'; }
+  var best=null; try{ best=parseInt(localStorage.getItem(key),10); }catch(e){}
+  var newBest=false; if(!best || tot<best){ best=tot; newBest=true; try{ localStorage.setItem(key,String(tot)); }catch(e){} }
   var stars=hio>=8?'⭐⭐⭐':hio>=5?'⭐⭐':'⭐';
   confetti(60);
-  modal('<div class="big">🏆</div><h2>Round done!</h2><p>'+stars+'<br><b>'+hio+'</b> hole'+(hio===1?'':'s')+' in one · <b>'+tot+'</b> hits total</p>'+
-        (newBest?'<p>🎉 New best score!</p>':'<p>Best score: <b>'+best+'</b> hits</p>')+'<table>'+rows+'</table><button class="btn mint" id="mAgain">Play again</button>');
-  $('mAgain').onclick=function(){ closeModal(); G.scores=[]; startHole(0); };
+  modal('<div class="big">🏆</div><h2>'+COURSES[G.mode].name+' done!</h2><p>'+stars+'<br><b>'+hio+'</b> hole'+(hio===1?'':'s')+' in one · <b>'+tot+'</b> hits total</p>'+
+        (newBest?'<p>🎉 New best score!</p>':'<p>Best score: <b>'+best+'</b> hits</p>')+'<table>'+rows+'</table><button class="btn mint" id="mAgain">Play again</button><button class="btn ghost" id="mMenu">☰ Menu</button>');
+  bind('mAgain',function(){ startCourse(G.mode); }); bind('mMenu',menu);
+}
+/* challenges */
+function chDone(){ var n=0,k; for(k in SH.ch){ if(SH.ch[k]) n++; } return n; }
+function finishChallenge(){
+  var l=L(), first=!SH.ch[G.lv], earn=first?l.rule.reward:10, last=(G.lv===CHALLENGES.length-1);
+  SH.ch[G.lv]=1; SH.coins+=earn; saveShop(); hud(); confetti(80);
+  modal('<div class="big">🏅</div><h2>Challenge complete!</h2><p><b>'+l.n+'</b></p><p class="coins">+'+earn+' 🪙'+(first?'':' <small style="font-size:14px">(already done)</small>')+'</p>'+
+        (last?'':'<button class="btn mint" id="mNext">Next challenge ▶</button>')+'<button class="btn ghost" id="mList">All challenges</button>');
+  bind('mNext',function(){ closeModal(); startHole(G.lv+1); }); bind('mList',challengeList);
+}
+function failChallenge(){
+  G.state='failed';
+  modal('<div class="big">😅</div><h2>So close!</h2><p>'+L().rule.text+'.</p><p>You ran out of hits. Try again!</p><button class="btn coral" id="mRetry">↻ Try again</button><button class="btn ghost" id="mList">All challenges</button>');
+  bind('mRetry',function(){ closeModal(); startHole(G.lv); }); bind('mList',challengeList);
+}
+function challengeList(){
+  var i, h='<h2>🏅 Challenges</h2><p>'+chDone()+' of '+CHALLENGES.length+' done. Win coins for each one!</p>', c;
+  for(i=0;i<CHALLENGES.length;i++){ c=CHALLENGES[i];
+    h+='<div class="club'+(SH.ch[i]?' on':'')+'"><div class="tx"><b>'+(SH.ch[i]?'✅ ':'')+(i+1)+'. '+c.n+'</b><span>'+c.rule.text+'</span><span>Reward: 🪙 '+c.rule.reward+'</span></div><button class="btn sm blue" data-ch="'+i+'">Play</button></div>';
+  }
+  h+='<button class="btn ghost" id="mMenu">☰ Menu</button>'; modal(h); bind('mMenu',menu);
+  var bs=document.querySelectorAll('#modal [data-ch]'), k;
+  for(k=0;k<bs.length;k++){ bs[k].onclick=function(){ var n=parseInt(this.getAttribute('data-ch'),10); closeModal(); G.mode='ch'; G.list=CHALLENGES; G.scores=[]; startHole(n); }; }
+}
+function menu(){
+  if(G.state==='roll'||G.state==='sink'||G.state==='splash') return;
+  var b1=localStorage.getItem('holeInOneGolf.best.c1'), b2=localStorage.getItem('holeInOneGolf.best.pro');
+  modal('<h2>⛳ Hole-in-One Golf</h2><p class="coins">🪙 '+SH.coins+'</p>'+
+    '<button class="btn mint" id="mC1" style="display:block;width:100%">Course 1<br><small style="font-size:13px">9 easy holes'+(b1?' · best '+b1:'')+'</small></button>'+
+    '<button class="btn coral" id="mPro" style="display:block;width:100%">Pro Course 🔥<br><small style="font-size:13px">9 hard holes: moving walls, windmills, moving bridges'+(b2?' · best '+b2:'')+'</small></button>'+
+    '<button class="btn" id="mCh" style="display:block;width:100%">Challenges 🏅<br><small style="font-size:13px">'+chDone()+' of '+CHALLENGES.length+' done · special clubs and rules</small></button>'+
+    '<button class="btn ghost" id="mShopBtn" style="display:block;width:100%">🛒 Club Shop</button>'+(G.state==='menu'?'':'<button class="btn ghost" id="mBack">Back to the course</button>'));
+  bind('mC1',function(){ startCourse('c1'); }); bind('mPro',function(){ startCourse('pro'); }); bind('mCh',challengeList);
+  bind('mShopBtn',function(){ shopOpen(true); }); bind('mBack',closeModal);
 }
 
+var SHOP_FROM_MENU=false;
 function clubIcon(k,c){
   var head={iron:'<path d="M14 50 L34 46 L38 54 L18 58Z" fill="'+c+'"/>',putter:'<rect x="10" y="46" width="30" height="10" rx="3" fill="'+c+'"/>',
             wedge:'<path d="M14 58 L18 44 L40 50 L36 58Z" fill="'+c+'"/>',driver:'<ellipse cx="28" cy="52" rx="16" ry="9" fill="'+c+'"/>'}[k];
   return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><line x1="50" y1="6" x2="32" y2="50" stroke="#555" stroke-width="3" stroke-linecap="round"/>'+head+'<rect x="46" y="4" width="8" height="14" rx="3" transform="rotate(22 50 11)" fill="#333"/></svg>';
 }
-function openShop(){
-  if(G.state!=='aim') return;
+function shopOpen(fromMenu){
+  if(G.state!=='aim' && !fromMenu) return;
+  SHOP_FROM_MENU=!!fromMenu;
   var i, h='<h2>🛒 Club Shop</h2><div class="coins">🪙 '+SH.coins+'</div><p>Win coins by sinking holes. A hole in one pays the most!</p>', c, btn;
   for(i=0;i<CLUBS.length;i++){
     c=CLUBS[i];
@@ -275,7 +370,7 @@ function openShop(){
     h+='<div class="club'+(c.id===CLUB.id?' on':'')+'">'+clubIcon(c.shape,c.c)+'<div class="tx"><b>'+c.n+'</b><span>'+c.d+'</span></div>'+btn+'</div>';
   }
   h+='<button class="btn mint" id="shopClose">Back to the course</button>';
-  modal(h); $('shopClose').onclick=closeModal;
+  modal(h); $('shopClose').onclick=function(){ if(SHOP_FROM_MENU) menu(); else closeModal(); };
   var bs=document.querySelectorAll('#modal [data-club]'), k;
   for(k=0;k<bs.length;k++){ bs[k].onclick=shopClick; }
 }
@@ -283,9 +378,10 @@ function shopClick(){
   var id=this.getAttribute('data-club'), act=this.getAttribute('data-do'), i, c;
   for(i=0;i<CLUBS.length;i++){ if(CLUBS[i].id===id) c=CLUBS[i]; }
   if(act==='buy'){ if(SH.coins<c.price||SH.owned[id]) return; SH.coins-=c.price; SH.owned[id]=1; }
-  SH.club=id; pickClub(id); saveShop(); hud(); refresh(); openShop();
+  SH.club=id; pickClub(id); saveShop(); hud(); refresh(); shopOpen(SHOP_FROM_MENU);
   toast(c.n+' ready! ⛳',1200);
 }
+
 
 /* ================= DRAWING (smooth, not pixelated) ================= */
 var SC=1, DPR=1;
@@ -316,18 +412,30 @@ function drawCourse(l){
     var xx, yy; for(yy=w[i].y+14;yy<w[i].y+w[i].h;yy+=22){ for(xx=w[i].x+((yy/22)%2)*26+10;xx<w[i].x+w[i].w;xx+=52){ c.beginPath(); c.moveTo(xx+Math.sin(t*1.5+xx)*4,yy); c.quadraticCurveTo(xx+10+Math.sin(t*1.5+xx)*4,yy-5,xx+20+Math.sin(t*1.5+xx)*4,yy); c.stroke(); } }
     c.restore();
   }
-  // bridges
-  var b=l.bridges||[]; for(i=0;i<b.length;i++){
-    c.fillStyle='rgba(0,0,0,.2)'; rrect(c,b[i].x+3,b[i].y+4,b[i].w,b[i].h,6); c.fill();
-    rrect(c,b[i].x,b[i].y,b[i].w,b[i].h,6); c.fillStyle='#c8955c'; c.fill(); c.lineWidth=3; c.strokeStyle='#7a5530'; c.stroke();
+  // bridges (some move)
+  var b=l.bridges||[], R; for(i=0;i<b.length;i++){
+    R=rectOf(b[i],G.ph);
+    c.fillStyle='rgba(0,0,0,.2)'; rrect(c,R.x+3,R.y+4,R.w,R.h,6); c.fill();
+    rrect(c,R.x,R.y,R.w,R.h,6); c.fillStyle=b[i].move?'#d9a35f':'#c8955c'; c.fill(); c.lineWidth=3; c.strokeStyle=b[i].move?'#e8821e':'#7a5530'; c.stroke();
     c.strokeStyle='rgba(90,55,25,.55)'; c.lineWidth=1.5;
-    var p; if(b[i].h>b[i].w){ for(p=b[i].y+12;p<b[i].y+b[i].h;p+=12){ c.beginPath(); c.moveTo(b[i].x+2,p); c.lineTo(b[i].x+b[i].w-2,p); c.stroke(); } }
-    else { for(p=b[i].x+12;p<b[i].x+b[i].w;p+=12){ c.beginPath(); c.moveTo(p,b[i].y+2); c.lineTo(p,b[i].y+b[i].h-2); c.stroke(); } }
+    var p; if(R.h>R.w){ for(p=R.y+12;p<R.y+R.h;p+=12){ c.beginPath(); c.moveTo(R.x+2,p); c.lineTo(R.x+R.w-2,p); c.stroke(); } }
+    else { for(p=R.x+12;p<R.x+R.w;p+=12){ c.beginPath(); c.moveTo(p,R.y+2); c.lineTo(p,R.y+R.h-2); c.stroke(); } }
   }
-  // hedge walls
+  // hedge walls (orange ones move)
   var wl=l.walls||[]; for(i=0;i<wl.length;i++){
-    c.fillStyle='rgba(0,0,0,.25)'; rrect(c,wl[i].x+3,wl[i].y+5,wl[i].w,wl[i].h,9); c.fill();
-    rrect(c,wl[i].x,wl[i].y,wl[i].w,wl[i].h,9); g=c.createLinearGradient(0,wl[i].y,0,wl[i].y+wl[i].h); g.addColorStop(0,'#3fae5a'); g.addColorStop(1,'#1f7a3c'); c.fillStyle=g; c.fill(); c.lineWidth=2; c.strokeStyle='#17602f'; c.stroke();
+    R=rectOf(wl[i],G.ph);
+    c.fillStyle='rgba(0,0,0,.25)'; rrect(c,R.x+3,R.y+5,R.w,R.h,9); c.fill();
+    rrect(c,R.x,R.y,R.w,R.h,9); g=c.createLinearGradient(0,R.y,0,R.y+R.h);
+    if(wl[i].move){ g.addColorStop(0,'#ffa24a'); g.addColorStop(1,'#e0701a'); } else { g.addColorStop(0,'#3fae5a'); g.addColorStop(1,'#1f7a3c'); }
+    c.fillStyle=g; c.fill(); c.lineWidth=2; c.strokeStyle=wl[i].move?'#a3490a':'#17602f'; c.stroke();
+  }
+  // windmills
+  var sp=l.spin||[]; for(i=0;i<sp.length;i++){
+    c.save(); c.translate(sp[i].x,sp[i].y); c.rotate((sp[i].a0||0)+sp[i].sp*G.ph);
+    c.fillStyle='rgba(0,0,0,.25)'; rrect(c,-sp[i].len/2+3,-sp[i].w/2+5,sp[i].len,sp[i].w,sp[i].w/2); c.fill();
+    rrect(c,-sp[i].len/2,-sp[i].w/2,sp[i].len,sp[i].w,sp[i].w/2); g=c.createLinearGradient(0,-sp[i].w/2,0,sp[i].w/2); g.addColorStop(0,'#ffa24a'); g.addColorStop(1,'#e0701a'); c.fillStyle=g; c.fill(); c.lineWidth=2; c.strokeStyle='#a3490a'; c.stroke();
+    c.fillStyle='#fff'; c.beginPath(); c.arc(0,0,sp[i].w*0.55,0,6.3); c.fill(); c.strokeStyle='#a3490a'; c.stroke();
+    c.restore();
   }
   c.restore();
   // course border
@@ -418,7 +526,8 @@ function holdBtn(id,d){
 holdBtn('aL',-0.012); holdBtn('aR',0.012);
 $('aH').addEventListener('click',function(){ if(G.state==='aim') aimAtHole(); });
 $('hit').addEventListener('click',hit);
-$('shop').addEventListener('click',openShop);
+$('shop').addEventListener('click',function(){ shopOpen(false); });
+$('menu').addEventListener('click',menu);
 $('pw').addEventListener('input',function(){ G.power=parseInt(this.value,10); $('pwv').innerHTML=G.power; refresh(); });
 window.addEventListener('keydown',function(e){
   var k=e.keyCode;
@@ -435,8 +544,8 @@ function frame(ts){
   var dt=prevT?Math.min(0.05,(ts-prevT)/1000):0.016; prevT=ts;
   update(dt); draw(); requestAnimationFrame(frame);
 }
-window.GOLF={LEVELS:LEVELS,simulate:simulate};
-resize(); startHole(0); requestAnimationFrame(frame);
+window.GOLF={COURSES:COURSES,CLUBS:CLUBS,simulate:simulate,pickClub:pickClub};
+resize(); G.list=LEVELS; G.lv=0; G.state='menu'; G.ball={x:200,y:560,vx:0,vy:0,ph:0}; hud(); setCtl(false); menu(); requestAnimationFrame(frame);
 })();
 </script>
 </body>

@@ -38,9 +38,9 @@
   h1,h2,h3{font-family:'Fredoka','Nunito',system-ui,sans-serif;font-weight:600;margin:0}
   #wrap{max-width:560px;margin:0 auto;padding:8px 10px 20px;text-align:center}
   #top{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;-webkit-box-pack:justify;justify-content:space-between}
-  .back{color:#fff;text-decoration:none;background:rgba(0,0,0,.25);border-radius:12px;padding:9px 13px;font-size:14px;font-weight:800}
+  .back{color:#fff;text-decoration:none;background:rgba(0,0,0,.25);border-radius:12px;padding:8px 10px;font-size:13px;font-weight:800;white-space:nowrap}
   .hud{display:-webkit-box;display:flex}
-  .pill{background:rgba(0,0,0,.28);border-radius:99px;padding:7px 12px;margin-left:6px;font-size:14px;font-weight:900;white-space:nowrap}
+  .pill{background:rgba(0,0,0,.28);border-radius:99px;padding:6px 9px;margin-left:4px;font-size:12.5px;font-weight:900;white-space:nowrap}
   #stage{position:relative;margin:8px auto 0;border-radius:18px;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.25);line-height:0;touch-action:none}
   canvas{display:block;width:100%;height:100%;touch-action:none}
   #toast{position:absolute;left:0;right:0;top:34%;text-align:center;font-family:'Fredoka',sans-serif;font-size:34px;line-height:1.1;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.4),0 0 12px rgba(0,0,0,.4);pointer-events:none;opacity:0;-webkit-transition:opacity .25s;transition:opacity .25s}
@@ -71,6 +71,14 @@
   .mbox .big{font-size:64px;line-height:1}
   .mbox table{margin:10px auto;border-collapse:collapse;font-size:15px}
   .mbox td{padding:3px 10px;text-align:left}.mbox td:last-child{text-align:right;font-weight:900}
+  .club{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;background:rgba(0,0,0,.25);border:3px solid transparent;border-radius:16px;padding:8px 10px;margin:8px 0;text-align:left}
+  .club.on{border-color:var(--yellow)}
+  .club svg{width:64px;height:64px;-webkit-flex:none;flex:none;background:rgba(255,255,255,.9);border-radius:12px;margin-right:12px}
+  .club .tx{-webkit-box-flex:1;flex:1}
+  .club b{font-family:'Fredoka',sans-serif;font-size:19px;display:block}
+  .club span{font-size:13px;color:#d8f5df;display:block;line-height:1.25}
+  .club .btn{margin:0 0 0 8px;padding:10px 14px;font-size:15px;white-space:nowrap}
+  .coins{font-family:'Fredoka',sans-serif;font-size:24px;color:var(--yellow);margin:2px 0 6px}
   #conf{position:fixed;top:0;left:0;right:0;height:0;z-index:60;pointer-events:none}
   #conf i{position:absolute;top:-20px;width:10px;height:16px;-webkit-animation:cf 2.6s linear forwards;animation:cf 2.6s linear forwards}
   @-webkit-keyframes cf{to{-webkit-transform:translateY(110vh) rotate(720deg)}}@keyframes cf{to{transform:translateY(110vh) rotate(720deg)}}
@@ -80,7 +88,7 @@
 <div id="wrap">
   <div id="top">
     <a class="back" href="../../">◀ Max's World</a>
-    <div class="hud"><span class="pill" id="hHole">Hole 1/9</span><span class="pill" id="hPar">Par 2</span><span class="pill" id="hStr">Hits 0</span></div>
+    <div class="hud"><span class="pill" id="hHole">Hole 1/9</span><span class="pill" id="hPar">Par 2</span><span class="pill" id="hStr">Hits 0</span><span class="pill" id="hCoin">🪙 0</span></div>
   </div>
   <div id="stage"><canvas id="cv"></canvas><div id="toast"></div></div>
   <div id="ctl">
@@ -88,8 +96,9 @@
       <button class="btn sm ghost" id="aL" aria-label="Aim left">◀ Aim</button>
       <button class="btn sm ghost" id="aH">🎯 Aim at hole</button>
       <button class="btn sm ghost" id="aR" aria-label="Aim right">Aim ▶</button>
+      <button class="btn sm" id="shop">🛒 Club Shop</button>
     </div>
-    <div class="pw"><span>Speed</span><input type="range" id="pw" min="10" max="100" value="65" aria-label="Hit speed"><b id="pwv">65</b></div>
+    <div class="pw"><span id="clubName">Speed</span><input type="range" id="pw" min="10" max="100" value="65" aria-label="Hit speed"><b id="pwv">65</b></div>
     <div class="row"><button class="btn hit" id="hit">⛳ HIT!</button></div>
     <p class="tip">Drag on the course to aim. The dotted line shows where your ball will go. Keep it out of the water!</p>
   </div>
@@ -100,8 +109,25 @@
 <script>
 (function(){
 'use strict';
-var W=400, H=640, BR=7, HR=13, CAP=390, MAXV=900, FRIC=1.15, SANDF=4.6;
+var W=400, H=640, BR=7, HR=13, FRIC=1.15, SANDF=4.6;
 var STEP=1/120;
+
+/* ================= CLUBS & SHOP ================= */
+var CLUBS=[
+ {id:'iron',  n:'Starter Iron',  price:0,   max:900,  cap:390, sand:false, skim:9999, c:'#9aa4b5', shape:'iron',   d:'A good all-round club.'},
+ {id:'putter',n:'Super Putter',  price:40,  max:520,  cap:560, sand:false, skim:9999, c:'#4fa8ff', shape:'putter', d:'Short and gentle. The ball drops in even when it rolls a bit fast!'},
+ {id:'wedge', n:'Sand Wedge',    price:60,  max:900,  cap:390, sand:true,  skim:9999, c:'#e9c46a', shape:'wedge',  d:'Sand does not slow your ball down.'},
+ {id:'driver',n:'Mega Driver',   price:100, max:1350, cap:390, sand:false, skim:9999, c:'#ff6b5b', shape:'driver', d:'Hits the ball much farther.'},
+ {id:'skip',  n:'Skipper',       price:140, max:900,  cap:390, sand:false, skim:420,  c:'#19b394', shape:'wedge',  d:'Hit it fast and the ball skips across the water!'},
+ {id:'gold',  n:'Golden Club',   price:300, max:1200, cap:520, sand:true,  skim:420,  c:'#ffc83d', shape:'driver', d:'Everything at once: far, forgiving, skips water, ignores sand.'}
+];
+var SHOP_KEY='holeInOneGolf.shop';
+var SH={coins:60,owned:{iron:1},club:'iron'};
+try{ var _s=JSON.parse(localStorage.getItem(SHOP_KEY)); if(_s&&_s.owned){ SH=_s; } }catch(e){}
+function saveShop(){ try{ localStorage.setItem(SHOP_KEY,JSON.stringify(SH)); }catch(e){} }
+var CLUB=CLUBS[0];
+function pickClub(id){ var i; for(i=0;i<CLUBS.length;i++){ if(CLUBS[i].id===id){ CLUB=CLUBS[i]; return; } } CLUB=CLUBS[0]; }
+pickClub(SH.club);
 
 /* ================= HOLES ================= */
 var LEVELS=[
@@ -139,17 +165,18 @@ function bounceWalls(L,b){
 }
 // returns null while rolling, or 'hole' / 'water' / 'stop'
 function step(L,b,dt){
-  var f=Math.exp(-(inSand(L,b.x,b.y)?SANDF:FRIC)*dt), sp, dx, dy;
+  var f=Math.exp(-((inSand(L,b.x,b.y)&&!CLUB.sand)?SANDF:FRIC)*dt), sp, dx, dy;
   b.vx*=f; b.vy*=f; b.x+=b.vx*dt; b.y+=b.vy*dt;
   bounceWalls(L,b);
-  if(inWater(L,b.x,b.y)) return 'water';
-  sp=Math.sqrt(b.vx*b.vx+b.vy*b.vy); dx=b.x-L.hole[0]; dy=b.y-L.hole[1];
-  if(dx*dx+dy*dy<HR*HR && sp<CAP) return 'hole';
+  sp=Math.sqrt(b.vx*b.vx+b.vy*b.vy);
+  if(sp<CLUB.skim && inWater(L,b.x,b.y)) return 'water';
+  dx=b.x-L.hole[0]; dy=b.y-L.hole[1];
+  if(dx*dx+dy*dy<HR*HR && sp<CLUB.cap) return 'hole';
   if(sp<9){ b.vx=0; b.vy=0; return 'stop'; }
   return null;
 }
 function simulate(L,x,y,ang,power){
-  var b={x:x,y:y,vx:Math.cos(ang)*power/100*MAXV,vy:Math.sin(ang)*power/100*MAXV}, pts=[], acc=0, px=x, py=y, i, r=null;
+  var b={x:x,y:y,vx:Math.cos(ang)*power/100*CLUB.max,vy:Math.sin(ang)*power/100*CLUB.max}, pts=[], acc=0, px=x, py=y, i, r=null;
   for(i=0;i<4000 && !r;i++){
     r=step(L,b,STEP);
     acc+=Math.sqrt((b.x-px)*(b.x-px)+(b.y-py)*(b.y-py)); px=b.x; py=b.y;
@@ -166,20 +193,20 @@ function $(id){ return document.getElementById(id); }
 function L(){ return LEVELS[G.lv]; }
 function aimAtHole(){ var l=L(); G.ang=Math.atan2(l.hole[1]-G.ball.y,l.hole[0]-G.ball.x); refresh(); }
 function refresh(){ if(G.state==='aim'){ G.prev=simulate(L(),G.ball.x,G.ball.y,G.ang,G.power); } else G.prev=null; }
-function hud(){ $('hHole').innerHTML='Hole '+(G.lv+1)+'/'+LEVELS.length; $('hPar').innerHTML='Par '+L().par; $('hStr').innerHTML='Hits '+G.strokes; }
+function hud(){ $('hCoin').innerHTML='🪙 '+SH.coins; $('clubName').innerHTML=CLUB.n+' · Speed'; $('hHole').innerHTML='Hole '+(G.lv+1)+'/'+LEVELS.length; $('hPar').innerHTML='Par '+L().par; $('hStr').innerHTML='Hits '+G.strokes; }
 function startHole(i){
   G.lv=i; G.strokes=0; var l=L();
   G.ball={x:l.tee[0],y:l.tee[1],vx:0,vy:0}; G.last=[l.tee[0],l.tee[1]]; G.state='aim'; G.fx=null;
   hud(); aimAtHole(); toast('Hole '+(i+1)+': '+l.n,1400); setCtl(true);
 }
-function setCtl(on){ var ids=['hit','aL','aR','aH'],i; for(i=0;i<ids.length;i++){ $(ids[i]).disabled=!on; } }
+function setCtl(on){ var ids=['hit','aL','aR','aH','shop'],i; for(i=0;i<ids.length;i++){ $(ids[i]).disabled=!on; } }
 var toastT=null;
 function toast(t,ms){ var e=$('toast'); e.innerHTML=t; e.className='on'; clearTimeout(toastT); toastT=setTimeout(function(){ e.className=''; },ms||1200); }
 
 function hit(){
   if(G.state!=='aim') return;
   G.strokes++; hud(); G.last=[G.ball.x,G.ball.y];
-  G.ball.vx=Math.cos(G.ang)*G.power/100*MAXV; G.ball.vy=Math.sin(G.ang)*G.power/100*MAXV;
+  G.ball.vx=Math.cos(G.ang)*G.power/100*CLUB.max; G.ball.vy=Math.sin(G.ang)*G.power/100*CLUB.max;
   G.state='roll'; G.prev=null; G.acc=0; setCtl(false);
 }
 function update(dt){
@@ -215,8 +242,9 @@ function finishHole(){
   if(s===1){ title='HOLE IN ONE!'; emoji='🎉'; confetti(90); }
   else if(s===2){ title='Great shot!'; emoji='⛳'; confetti(25); }
   else { title='In the hole!'; emoji='👏'; }
+  var earn=(s===1?30:s===2?15:8); SH.coins+=earn; saveShop(); hud();
   var btn=last?'<button class="btn mint" id="mNext">See my score</button>':'<button class="btn mint" id="mNext">Next hole ▶</button>';
-  modal('<div class="big">'+emoji+'</div><h2>'+title+'</h2><p>'+(s===1?'You sank it in <b>1 hit</b>!':'You took <b>'+s+'</b> hits.')+'</p>'+btn);
+  modal('<div class="big">'+emoji+'</div><h2>'+title+'</h2><p>'+(s===1?'You sank it in <b>1 hit</b>!':'You took <b>'+s+'</b> hits.')+'</p><p class="coins">+'+earn+' 🪙</p>'+btn);
   $('mNext').onclick=function(){ closeModal(); if(last) summary(); else startHole(G.lv+1); };
 }
 function summary(){
@@ -229,6 +257,34 @@ function summary(){
   modal('<div class="big">🏆</div><h2>Round done!</h2><p>'+stars+'<br><b>'+hio+'</b> hole'+(hio===1?'':'s')+' in one · <b>'+tot+'</b> hits total</p>'+
         (newBest?'<p>🎉 New best score!</p>':'<p>Best score: <b>'+best+'</b> hits</p>')+'<table>'+rows+'</table><button class="btn mint" id="mAgain">Play again</button>');
   $('mAgain').onclick=function(){ closeModal(); G.scores=[]; startHole(0); };
+}
+
+function clubIcon(k,c){
+  var head={iron:'<path d="M14 50 L34 46 L38 54 L18 58Z" fill="'+c+'"/>',putter:'<rect x="10" y="46" width="30" height="10" rx="3" fill="'+c+'"/>',
+            wedge:'<path d="M14 58 L18 44 L40 50 L36 58Z" fill="'+c+'"/>',driver:'<ellipse cx="28" cy="52" rx="16" ry="9" fill="'+c+'"/>'}[k];
+  return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><line x1="50" y1="6" x2="32" y2="50" stroke="#555" stroke-width="3" stroke-linecap="round"/>'+head+'<rect x="46" y="4" width="8" height="14" rx="3" transform="rotate(22 50 11)" fill="#333"/></svg>';
+}
+function openShop(){
+  if(G.state!=='aim') return;
+  var i, h='<h2>🛒 Club Shop</h2><div class="coins">🪙 '+SH.coins+'</div><p>Win coins by sinking holes. A hole in one pays the most!</p>', c, btn;
+  for(i=0;i<CLUBS.length;i++){
+    c=CLUBS[i];
+    if(c.id===CLUB.id) btn='<span class="btn sm mint" style="opacity:.8">✔ In use</span>';
+    else if(SH.owned[c.id]) btn='<button class="btn sm blue" data-club="'+c.id+'" data-do="equip">Use</button>';
+    else btn='<button class="btn sm" data-club="'+c.id+'" data-do="buy"'+(SH.coins<c.price?' disabled':'')+'>🪙 '+c.price+'</button>';
+    h+='<div class="club'+(c.id===CLUB.id?' on':'')+'">'+clubIcon(c.shape,c.c)+'<div class="tx"><b>'+c.n+'</b><span>'+c.d+'</span></div>'+btn+'</div>';
+  }
+  h+='<button class="btn mint" id="shopClose">Back to the course</button>';
+  modal(h); $('shopClose').onclick=closeModal;
+  var bs=document.querySelectorAll('#modal [data-club]'), k;
+  for(k=0;k<bs.length;k++){ bs[k].onclick=shopClick; }
+}
+function shopClick(){
+  var id=this.getAttribute('data-club'), act=this.getAttribute('data-do'), i, c;
+  for(i=0;i<CLUBS.length;i++){ if(CLUBS[i].id===id) c=CLUBS[i]; }
+  if(act==='buy'){ if(SH.coins<c.price||SH.owned[id]) return; SH.coins-=c.price; SH.owned[id]=1; }
+  SH.club=id; pickClub(id); saveShop(); hud(); refresh(); openShop();
+  toast(c.n+' ready! ⛳',1200);
 }
 
 /* ================= DRAWING (smooth, not pixelated) ================= */
@@ -362,6 +418,7 @@ function holdBtn(id,d){
 holdBtn('aL',-0.012); holdBtn('aR',0.012);
 $('aH').addEventListener('click',function(){ if(G.state==='aim') aimAtHole(); });
 $('hit').addEventListener('click',hit);
+$('shop').addEventListener('click',openShop);
 $('pw').addEventListener('input',function(){ G.power=parseInt(this.value,10); $('pwv').innerHTML=G.power; refresh(); });
 window.addEventListener('keydown',function(e){
   var k=e.keyCode;

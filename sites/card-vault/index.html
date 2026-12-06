@@ -128,22 +128,42 @@
 .fakebox{background:#fee2e2;border-color:#ef4444}
 footer .mm{display:inline-flex;align-items:center;gap:8px;font-weight:900;color:inherit;text-decoration:none;margin-bottom:6px}footer .mm img{display:block}
 html,body{overflow-x:clip}
+nav.jump a:nth-child(4){background:#a855f7}
+.robot{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:18px 20px;box-shadow:0 6px 0 var(--ink);margin:18px 0 0;text-align:center}
+.robot h3{font:28px/1.2 var(--h);margin:0 0 6px}
+.robot p{margin:6px 0;font:700 16px/1.5 var(--f)}
+.robot .clock{display:inline-block;background:var(--ink);color:#fff;border-radius:18px;padding:10px 18px;margin:8px 0;box-shadow:0 5px 0 var(--red)}
+.robot .clock b{display:block;font:40px/1.05 var(--h);color:var(--sun);letter-spacing:1px}.robot .clock span{font:800 13px var(--f)}
+.robot .pbar{height:22px;border:3px solid var(--ink);border-radius:99px;background:#eef6ff;overflow:hidden;margin:10px auto;max-width:460px}
+.robot .pbar i{display:block;height:100%;background:repeating-linear-gradient(135deg,#22c55e 0 14px,#16a34a 14px 28px)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));grid-gap:16px;gap:16px}
+.ftile{display:block;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:14px 16px;box-shadow:0 6px 0 var(--ink);text-decoration:none;color:var(--ink);position:relative;overflow:hidden}
+.ftile:before{content:'';position:absolute;left:0;right:0;top:0;height:10px;background:var(--c,#a855f7)}
+.ftile .fn{display:block;font:26px/1.15 var(--h);margin:6px 0 4px;letter-spacing:.5px}
+.ftile .fs{display:block;font:800 15px/1.4 var(--f);color:var(--soft)}
+.ftile .fv{display:block;font:30px/1.1 var(--h);color:#b45309;margin-top:4px}
+.ftile.add{background:linear-gradient(135deg,#fff8d6,#ffe680);text-align:center}
+.ftile.add .fn{font-size:28px}
+.fchip{display:inline-block;font:800 12px/1 var(--f);padding:6px 10px;border-radius:99px;background:#e0e7ff;color:#3730a3;margin-top:8px}
+.fchip.work{background:#dcfce7;color:#166534}.fchip.wait{background:#fef3c7;color:#92400e}
 </style>
 </head>
 <body>
 <main>
   <a class="back" href="../../">◀ Max's World</a>
   <div class="hero">
-    <h1>MAX'S CARD VAULT<span class="sub">MY CARD COLLECTION</span></h1>
-    <div class="tag">See which cards are the rarest, how much they're worth, and learn to read every symbol on a card!</div>
-    <nav class="jump"><a href="#binder">🃏 My Binder</a><a href="#school">🎓 Card School</a><a href="#add">📸 Add Cards</a></nav>
+    <h1 id="title">MAX'S CARD VAULT<span class="sub">MY CARD COLLECTION</span></h1>
+    <div class="tag" id="tagline">See which cards are the rarest, how much they're worth, and learn to read every symbol on a card!</div>
+    <nav class="jump" id="jump"><a href="#binder">🃏 My Binder</a><a href="#school">🎓 Card School</a><a href="#add">📸 Add Cards</a><a href="#friends">👫 Friends' Binders</a></nav>
   </div>
+
+  <div id="robot" class="robot hidden" aria-live="polite"></div>
 
   <section class="stats" aria-label="Collection summary">
     <div class="stat" style="--c:#ffcb05"><div class="k">💰 Whole binder is worth about</div><div class="v money" id="sTotal">$0</div><div class="s" id="sTotalChg"></div></div>
     <div class="stat" style="--c:#3b82f6"><div class="k">🃏 Cards in the vault</div><div class="v" id="sCount">0</div><div class="s" id="sRare"></div></div>
     <div class="stat top" style="--c:#ef3e36" id="sTop" role="button" tabindex="0"><div class="k">👑 Most valuable card</div><div class="v" id="sTopN">-</div><div class="s" id="sTopV">Add cards to find out!</div></div>
-    <div class="stat" style="--c:#22c55e"><div class="k">📅 Prices last checked</div><div class="v" id="sDate" style="font-size:30px">Not yet</div><div class="s">The Card Agent checks every Sunday</div></div>
+    <div class="stat" style="--c:#22c55e"><div class="k">📅 Prices last checked</div><div class="v" id="sDate" style="font-size:30px">Not yet</div><div class="s" id="sDateNote">The Card Agent checks every Sunday</div></div>
   </section>
 
   <h2 id="binder">🃏 My Binder</h2>
@@ -161,6 +181,11 @@ html,body{overflow-x:clip}
     <p>Take a photo of your best cards and add them. The Card Agent will figure out what each card is, how rare it is, and what it's worth.</p>
     <a class="btn" href="#add">📸 Add my first card</a>
   </div></div>
+
+  <div id="friendsWrap">
+  <h2 id="friends">👫 Friends' Binders</h2>
+  <div class="fgrid" id="fgrid"><a class="ftile add" href="add/" style="--c:#ffcb05"><span class="fn">📸 Add your binder!</span><span class="fs">Take photos of your binder pages. The Card Robot finds every card and what it's worth.</span></a></div>
+  </div>
 
   <h2 id="school">🎓 Card School</h2>
   <div class="school">
@@ -226,6 +251,7 @@ html,body{overflow-x:clip}
     </div>
   </div>
 
+  <div id="addWrap">
   <h2 id="add">📸 Add Cards</h2>
   <div class="lesson">
     <ol class="steps">
@@ -236,6 +262,7 @@ html,body{overflow-x:clip}
     <a class="btn" id="upBtn" href="https://github.com/rrolfe/maxsworld/upload/main/sites/card-vault/inbox" target="_blank" rel="noopener">📸 Upload card photos</a>
     <span class="inbox" id="inbox"></span>
   </div>
+  </div>
 
 </main>
 <div class="ground"></div>
@@ -243,6 +270,7 @@ html,body{overflow-x:clip}
 
 <div class="ov hidden" id="ov" role="dialog" aria-modal="true" aria-labelledby="dName"><div class="dlg" id="dlg"></div></div>
 
+<script src="config.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -275,6 +303,9 @@ function tbadge(c){const[i,col]=tinfo(c.type);return `<span class="tb" style="--
 function change(c){const h=c.history||[];if(h.length<2)return null;const a=h[h.length-2].v,b=h[h.length-1].v;if(a==null||b==null)return null;return b-a;}
 function chgHtml(d){if(d==null||Math.abs(d)<.005)return'';return `<span class="chg ${d>0?'up':'dn'}">${d>0?'▲':'▼'} ${money(Math.abs(d))}</span>`;}
 let DATA={cards:[]},sortK='value',query='',typeF='';
+const FRIEND=(location.search.match(/[?&]b=([a-z0-9-]{1,24})(?:&|$)/)||[])[1]||'';
+const BASE=FRIEND?'friends/'+FRIEND+'/':'';
+let OWNER='Max',FRIENDS=[];
 function sorted(){let a=DATA.cards.slice();const q=query.trim().toLowerCase();
  if(q)a=a.filter(c=>(c.name+' '+c.set+' '+(c.rarity||'')+' '+(c.type||'')+' '+(c.lang||'')+' '+(c.localName||'')+(c.fake?' fake':'')).toLowerCase().includes(q));
  if(typeF==='x:fake')a=a.filter(c=>c.fake);else if(typeF==='x:ja')a=a.filter(c=>c.lang==='Japanese');else if(typeF==='x:es')a=a.filter(c=>c.lang==='Spanish');else if(typeF)a=a.filter(c=>c.type===typeF);
@@ -284,7 +315,7 @@ function sorted(){let a=DATA.cards.slice();const q=query.trim().toLowerCase();
  else a.sort((x,y)=>x.name.localeCompare(y.name));
  a.sort((x,y)=>(x.fake?1:0)-(y.fake?1:0));return a;}
 const flag=c=>c.lang==='Japanese'?'🇯🇵 ':c.lang==='Spanish'?'🇪🇸 ':'';
-function photo(c,cls){return c.photo?`<img src="${esc(c.photo)}" alt="Max's ${esc(c.name)} card" loading="lazy">`:`<div class="back-art">★<small>Photo coming</small></div>`;}
+function photo(c,cls){return c.photo?`<img src="${esc(BASE+c.photo)}" alt="${esc(OWNER)}'s ${esc(c.name)} card" loading="lazy">`:`<div class="back-art">★<small>Photo coming</small></div>`;}
 function render(){const all=DATA.cards,byVal=all.slice().sort((x,y)=>(y.value||0)-(x.value||0)),rank=new Map(byVal.map((c,i)=>[c,i+1]));
  const total=all.reduce((s,c)=>s+(c.value||0),0);$('sTotal').textContent=money(total);
  const tchg=all.reduce((s,c)=>s+(change(c)||0),0);$('sTotalChg').innerHTML=all.length?(Math.abs(tchg)>=.01?`${tchg>0?'▲ Up':'▼ Down'} ${money(Math.abs(tchg))} since last week`:'Same as last week'):'';
@@ -303,7 +334,7 @@ function spark(h){const pts=(h||[]).filter(p=>p.v!=null);if(pts.length<2)return'
  <div style="display:flex;justify-content:space-between;font:700 13px var(--f);color:var(--soft)"><span>${fmtDate(pts[0].d)}</span><span>${fmtDate(pts[pts.length-1].d)}</span></div>`;}
 function open(id){const c=DATA.cards.find(x=>x.id===id);if(!c)return;const r=rar(c),d=change(c),rank=DATA.cards.slice().sort((x,y)=>(y.value||0)-(x.value||0)).indexOf(c)+1;
  $('dlg').style.setProperty('--tc',tinfo(c.type)[1]);
- $('dlg').innerHTML=`<button class="x" id="dx" aria-label="Close">✕</button><div class="big">${c.photo?`<img src="${esc(c.photo)}" alt="Max's ${esc(c.name)} card">`:'<div class="back-art">★<small>Photo coming</small></div>'}</div>
+ $('dlg').innerHTML=`<button class="x" id="dx" aria-label="Close">✕</button><div class="big">${c.photo?`<img src="${esc(BASE+c.photo)}" alt="${esc(OWNER)}'s ${esc(c.name)} card">`:'<div class="back-art">★<small>Photo coming</small></div>'}</div>
  <div class="info">${c.fake?'<span class="rb" style="color:#b91c1c">🚩 Probably a fake card</span>':`<span class="rb">🏆 #${rank} most valuable</span>`} ${tbadge(c)}<h3 id="dName">${esc(c.name)}</h3>
  <div class="meta">${flag(c)}${esc(c.set||'')}${c.number?' · Card '+esc(c.number):''}${c.year?' · '+esc(c.year):''}${c.localName?'<br>The card says: <b>'+esc(c.localName)+'</b>':''}</div>
  ${c.fake?`<div class="price">$0</div><div class="box fakebox">🚩 <b>Why it looks fake:</b> ${esc(c.fakeWhy||'')}</div>`:c.value==null?`<div class="price" style="font-size:30px">${c.noPrice?'Just a few cents':'No price yet'}</div>`:`<div class="price">${money(c.value)}</div><div>${chgHtml(d)||'<span class="chg" style="color:var(--soft)">No change yet</span>'} <span style="color:var(--soft);font:700 14px var(--f)">this week</span></div>
@@ -322,8 +353,40 @@ $('q').addEventListener('input',e=>{query=e.target.value;render();});
 $('types').addEventListener('click',e=>{const b=e.target.closest('.tchip');if(!b)return;typeF=b.dataset.t===typeF?'':b.dataset.t;render();});
 $('rarityTable').innerHTML=Object.entries(RAR).filter(([k])=>!['secret','shiny','promo','ace','fake'].includes(k)).map(([k,r])=>`<tr><td><span class="rb"><span style="color:${r.c}">${r.sym}</span> ${r.n}</span></td><td>${r.d}</td></tr>`).join('')+
  `<tr><td><span class="rb"><span style="color:#fb7185">ACE</span></span></td><td>${RAR.ace.d}</td></tr><tr><td><span class="rb"><span style="color:#f472b6">PROMO</span></span></td><td>${RAR.promo.d}</td></tr>`;
-fetch('cards.json?t='+Date.now()).then(r=>r.json()).then(d=>{DATA=d&&Array.isArray(d.cards)?d:{cards:[]};render();}).catch(()=>render());
-fetch('https://api.github.com/repos/rrolfe/maxsworld/contents/sites/card-vault/inbox').then(r=>r.ok?r.json():[]).then(a=>{const n=(Array.isArray(a)?a:[]).filter(f=>f.type==='file'&&/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name)).length;
+function loadCards(){return fetch(BASE+'cards.json?t='+Date.now()).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.cards)){DATA=d;if(d.owner)OWNER=d.owner;}render();return !!(d&&d.cards&&d.cards.length);}).catch(()=>{render();return false;});}
+function loadFriends(){return fetch('friends/index.json?t='+Date.now()).then(r=>r.ok?r.json():{friends:[]}).then(d=>{FRIENDS=(d&&d.friends)||[];return FRIENDS;}).catch(()=>FRIENDS);}
+function friendTiles(){const cols=['#a855f7','#3b82f6','#ef3e36','#22c55e','#f59e0b','#ec4899'];
+ $('fgrid').innerHTML=FRIENDS.map((f,i)=>{const st=f.status==='ready'?`<span class="fv">${money(f.value||0)}</span><span class="fs">${f.cards||0} cards${f.top?' · 👑 '+esc(f.top):''}</span>`:f.status==='working'?`<span class="fs">The Card Robot is adding cards…</span><span class="fchip work">🤖 Working: ${f.done||0} of ${f.total||'?'}</span>`:`<span class="fs">${f.photos||''} photo${f.photos==1?'':'s'} in the mailbox</span><span class="fchip wait">⏳ Waiting for the Card Robot</span>`;
+  return `<a class="ftile" style="--c:${cols[i%cols.length]}" href="?b=${esc(f.slug)}"><span class="fn">${esc(f.name)}</span>${st}</a>`;}).join('')
+  +`<a class="ftile add" href="add/" style="--c:#ffcb05"><span class="fn">📸 Add your binder!</span><span class="fs">Take photos of your binder pages. The Card Robot finds every card and what it's worth.</span></a>`;}
+let robotTimer=null;
+function robotPanel(f,hasCards){const el=$('robot');clearInterval(robotTimer);
+ let mine=null;try{mine=JSON.parse(localStorage.getItem('vaultFriend')||'null');}catch(e){}
+ const sentHere=mine&&mine.slug===FRIEND&&Date.now()-mine.sentAt<12*3600e3;
+ if(f&&f.status==='ready'&&!(sentHere&&f.updated&&Date.parse(f.updated)<mine.sentAt)){el.classList.add('hidden');return;}
+ if(f&&f.status==='working'){const pct=f.total?Math.round((f.done||0)/f.total*100):5;
+  el.innerHTML=`<h3>🤖 The Card Robot is working on this binder!</h3><div class="pbar"><i style="width:${pct}%"></i></div><p>${f.done||0} of ${f.total||'?'} cards done. This page updates by itself.</p>`;el.classList.remove('hidden');return;}
+ if(!f&&!sentHere&&hasCards){el.classList.add('hidden');return;}
+ const draw=()=>{const ms=window.nextRobotMs(new Date());el.innerHTML=`<h3>${f||sentHere?'⏳ Your photos are in the Card Mailbox!':'🔎 This binder is empty so far'}</h3>
+  <div class="clock"><span>🤖 The Card Robot's next check</span><b>${window.robotWhen(ms).replace(/^in /,'')}</b><span>${ms>3*3600e3?'The robot is asleep 💤 until morning.':'It checks every hour from 7 AM to 9 PM.'}</span></div>
+  <p>${f||sentHere?'After that, a whole binder takes about 30–60 minutes. This page updates by itself.':'If you just sent photos, they\'ll show up after the Card Robot\'s next check. Or <a href="add/">add your binder</a>!'}</p>`;};
+ draw();robotTimer=setInterval(draw,1000);el.classList.remove('hidden');}
+function setupFriend(){
+ const f=FRIENDS.find(x=>x.slug===FRIEND);if(f&&f.name)OWNER=f.name;
+ const nm=OWNER.toUpperCase().replace(/&/g,'&amp;').replace(/</g,'&lt;');
+ $('title').innerHTML=`${nm}'S BINDER<span class="sub">IN MAX'S CARD VAULT</span>`;document.title=OWNER+"'s Binder · Max's Card Vault";
+ $('tagline').textContent=`${OWNER}'s Pokémon cards: which are the rarest, how much they're worth, and what every symbol means!`;
+ $('binder').textContent=`🃏 ${OWNER}'s Binder`;$('q').placeholder='🔍 Search '+OWNER+"'s cards...";
+ $('jump').innerHTML=`<a href="#binder">🃏 ${esc(OWNER)}'s Binder</a><a href="#school">🎓 Card School</a><a href="add/">📸 Add more cards</a><a href="./">🏠 Max's Binder</a>`;
+ $('addWrap').classList.add('hidden');$('friendsWrap').classList.add('hidden');
+ const eb=document.querySelector('#empty .btn');if(eb){eb.href='add/';eb.textContent='📸 Add cards';}const eh=document.querySelector('#empty h3');if(eh)eh.textContent='No cards here yet!';
+ $('sDateNote').textContent='Friends\' prices are updated about once a month';
+ return f;}
+if(FRIEND){loadFriends().then(()=>{setupFriend();return loadCards();}).then(has=>{const f=FRIENDS.find(x=>x.slug===FRIEND);robotPanel(f,has);
+  setInterval(()=>{const before=FRIENDS.find(x=>x.slug===FRIEND);if(before&&before.status==='ready'&&$('robot').classList.contains('hidden'))return;
+   loadFriends().then(()=>loadCards()).then(h=>{robotPanel(FRIENDS.find(x=>x.slug===FRIEND),h);});},120000);});}
+else{loadCards();loadFriends().then(friendTiles);}
+if(!FRIEND)fetch('https://api.github.com/repos/rrolfe/maxsworld/contents/sites/card-vault/inbox').then(r=>r.ok?r.json():[]).then(a=>{const n=(Array.isArray(a)?a:[]).filter(f=>f.type==='file'&&/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name)).length;
  $('inbox').textContent=n?`📥 ${n} photo${n>1?'s':''} waiting for the Card Agent`:'📥 Inbox is empty';}).catch(()=>{});
 render();
 </script>

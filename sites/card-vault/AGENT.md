@@ -69,3 +69,8 @@ Optional fields: `lang`, `localName`, `fake`, `fakeWhy`, `noPrice`. `type` can a
 - Only edit files inside `sites/card-vault/`. Keep `cards.json` valid JSON with 2-space indentation.
 - Don't add pictures of cards from the internet. Only use Max's own photos.
 - Commit with a message like `Card Vault: add 3 cards, update prices (2026-12-06)`, then push to `main`.
+
+
+## Friends' binders (monthly)
+
+Friends' binders live in `sites/card-vault/friends/<slug>/cards.json`. The hourly Card Robot adds them by following `FRIENDS-ROBOT.md`. During your weekly run, refresh a friend's prices **only** if their `updated` date is 28 or more days old. Use the same pricing rules as above. Afterward, update that friend's entry in `friends/index.json`: `value` (sum, not counting fakes), `top` and `updated`. Don't change `status`, and don't touch a friend whose status is `working`.

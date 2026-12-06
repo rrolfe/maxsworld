@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Add your binder · Max's Card Vault</title>
+<meta name="description" content="Take photos of your Pokémon binder pages and the Card Robot will find every card, how rare it is and what it's worth.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Max's World">
+<meta property="og:title" content="Add your binder to Max's Card Vault">
+<meta property="og:description" content="Take photos of your binder pages. The Card Robot finds every card, how rare it is and what it's worth.">
+<meta property="og:url" content="https://rrolfe.github.io/maxsworld/sites/card-vault/add/">
+<meta property="og:image" content="https://rrolfe.github.io/maxsworld/previews/og/card-vault.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../brand/max-logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  /* Same card-game look as the vault. Built without flex gap / aspect-ratio / inset so older iPads work. */
+  :root{--ink:#16213e;--sky1:#4cc3ff;--sky2:#c9efff;--sun:#ffcb05;--red:#ef3e36;--soft:#5a6a8a;--h:'Lilita One','Arial Rounded MT Bold',system-ui,sans-serif;--f:'Nunito',system-ui,-apple-system,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--ink);font-family:var(--f);line-height:1.5;min-height:100vh;-webkit-text-size-adjust:100%;
+    background:radial-gradient(ellipse 220px 60px at 12% 8%,rgba(255,255,255,.8) 60%,transparent 62%),radial-gradient(ellipse 280px 70px at 85% 5%,rgba(255,255,255,.7) 60%,transparent 62%),linear-gradient(180deg,var(--sky1) 0,var(--sky2) 800px,#e8f8ff 1300px)}
+  main{max-width:760px;margin:0 auto;padding:16px 16px 0}
+  .back{display:inline-block;color:var(--ink);text-decoration:none;background:#fff;border:3px solid var(--ink);border-radius:99px;padding:8px 16px;font:800 15px var(--f);box-shadow:0 4px 0 var(--ink)}
+  .hero{text-align:center;margin:16px 0 8px}
+  h1{font:64px/1 var(--h);font-size:clamp(40px,9vw,70px);color:#fff;margin:10px 0 6px;letter-spacing:1px;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--red),0 10px 0 var(--ink)}
+  h1 .sub{display:block;font-size:.42em;letter-spacing:3px;-webkit-text-stroke:2px var(--ink);text-shadow:0 4px 0 var(--ink);color:var(--sun);margin-top:8px}
+  .tag{display:inline-block;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:10px 18px;font:700 18px/1.4 var(--f);box-shadow:0 5px 0 var(--ink);margin:12px 0 6px}
+  .panel{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:18px 20px 20px;box-shadow:0 6px 0 var(--ink);margin:22px 0 0}
+  .panel h2{font:26px/1.2 var(--h);margin:0 0 10px;letter-spacing:.5px}
+  .panel h2 .n{display:inline-block;width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;border:3px solid var(--ink);font:22px/32px var(--h);text-align:center;margin-right:10px;vertical-align:2px}
+  label.f{display:block;font:800 15px var(--f);margin:10px 0 4px}
+  .names{display:-webkit-box;display:flex}
+  .names .a{-webkit-box-flex:1;flex:1 1 auto;margin-right:12px}.names .b{-webkit-box-flex:0;flex:0 0 120px}
+  input[type=text]{width:100%;font:800 20px var(--f);color:var(--ink);padding:12px 14px;border:3px solid var(--ink);border-radius:14px;background:#f7fbff;-webkit-appearance:none;appearance:none}
+  input[type=text]:focus{outline:none;background:#fffbe6;box-shadow:0 0 0 4px rgba(255,203,5,.5)}
+  .ok{display:block;margin:14px 0 0;font:700 16px/1.4 var(--f);padding:12px 14px 12px 50px;position:relative;background:#f1f8ff;border:2px dashed #9cc7ee;border-radius:14px;cursor:pointer}
+  .ok input{position:absolute;left:14px;top:12px;width:24px;height:24px;margin:0}
+  .small{font:700 14px/1.45 var(--f);color:var(--soft);margin:10px 0 0}
+  .tips{margin:8px 0 14px;padding:0 0 0 22px;font:700 16px/1.5 var(--f)}
+  .btn{display:inline-block;font:22px var(--h);letter-spacing:.5px;color:#fff;background:#22c55e;border:3px solid var(--ink);border-radius:16px;padding:12px 22px;text-decoration:none;box-shadow:0 5px 0 var(--ink);cursor:pointer;-webkit-text-stroke:1px var(--ink);paint-order:stroke fill;-webkit-appearance:none;appearance:none}
+  .btn.blue{background:#3b82f6}.btn.red{background:var(--red)}
+  .btn:active{-webkit-transform:translateY(4px);transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+  .btn[disabled]{background:#c7ced9;color:#eef2f7;cursor:not-allowed;-webkit-text-stroke:0;box-shadow:0 5px 0 #8b95a8;border-color:#8b95a8}
+  .pick{position:relative;overflow:hidden}
+  .pick input{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:200px}
+  .thumbs{margin:14px -5px 0;font-size:0}
+  .th{display:inline-block;vertical-align:top;position:relative;width:86px;height:112px;margin:0 5px 10px;border:3px solid var(--ink);border-radius:10px;overflow:hidden;background:#0b1437}
+  .th img{display:block;width:100%;height:100%;object-fit:cover}
+  .th button{position:absolute;right:3px;top:3px;width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);background:#fff;font:900 14px/20px var(--f);color:var(--ink);padding:0;cursor:pointer}
+  .th .i{position:absolute;left:4px;bottom:4px;background:rgba(22,33,62,.8);color:#fff;font:800 11px/1 var(--f);padding:3px 6px;border-radius:99px}
+  .count{font:800 16px var(--f);margin:2px 0 0}
+  .bar{height:22px;border:3px solid var(--ink);border-radius:99px;background:#eef6ff;overflow:hidden;margin:14px 0 6px}
+  .bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(135deg,#22c55e 0 14px,#16a34a 14px 28px);-webkit-transition:width .3s;transition:width .3s}
+  .msg{font:800 16px/1.4 var(--f);margin:8px 0 0}
+  .msg.err{color:#b91c1c}
+  .done{text-align:center;background:linear-gradient(180deg,#fffbe6,#fff)}
+  .done .big{font:46px/1.1 var(--h);margin:6px 0 6px}
+  .clock{display:inline-block;background:var(--ink);color:#fff;border-radius:18px;padding:12px 20px;margin:10px 0 6px;box-shadow:0 5px 0 var(--red)}
+  .clock b{display:block;font:44px/1.05 var(--h);letter-spacing:1px;color:var(--sun)}
+  .clock span{font:800 14px var(--f)}
+  .closed{background:#fff7d6}
+  .hidden{display:none!important}
+  .ground{height:80px;margin-top:50px;background:radial-gradient(ellipse 60% 70px at 20% 100%,#4ade80 98%,transparent 100%),radial-gradient(ellipse 70% 80px at 85% 100%,#22c55e 98%,transparent 100%),linear-gradient(transparent 55%,#16a34a 55%)}
+  footer{background:#16a34a;color:#eafff0;font:700 13px var(--f);text-align:center;padding:4px 16px 30px}
+  footer a{color:#fff}
+  @media(max-width:520px){.names{display:block}.names .a{margin:0}.names .b{width:140px}.panel{padding:16px 14px 18px}.btn{font-size:20px}.done .big{font-size:36px}}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../">◀ Max's Card Vault</a>
+  <div class="hero">
+    <h1>ADD YOUR BINDER<span class="sub">JOIN MAX'S CARD VAULT</span></h1>
+    <div class="tag">Take photos of your binder pages. The Card Robot finds every card, how rare it is and what it's worth!</div>
+  </div>
+
+  <div class="panel closed hidden" id="closed">
+    <h2>🔧 The mailbox opens soon!</h2>
+    <p style="margin:0;font-weight:700" id="closedMsg">Max's dad is finishing the setup. Check back soon!</p>
+  </div>
+
+  <form id="form" autocomplete="off" onsubmit="return false">
+    <div class="panel">
+      <h2><span class="n">1</span>Whose binder is it?</h2>
+      <div class="names">
+        <div class="a"><label class="f" for="first">First name</label><input type="text" id="first" maxlength="16" placeholder="Liam" autocapitalize="words" spellcheck="false"></div>
+        <div class="b"><label class="f" for="init">Last initial</label><input type="text" id="init" maxlength="1" placeholder="B" autocapitalize="characters" spellcheck="false"></div>
+      </div>
+      <label class="ok"><input type="checkbox" id="grownup"> A grown-up said it's OK to put my card photos on Max's website.</label>
+      <p class="small">We only show your first name and last initial. Only take pictures of cards: no faces or names, please. Added cards before? Use the same name and the new ones join your binder.</p>
+    </div>
+
+    <div class="panel">
+      <h2><span class="n">2</span>Take binder photos</h2>
+      <ul class="tips">
+        <li>One binder page per photo. Get the whole page in.</li>
+        <li>No flash. Tilt the binder a little so there's no glare.</li>
+        <li>Up to <span id="maxN">40</span> photos at a time.</li>
+      </ul>
+      <span class="btn blue pick" id="pickBtn">📷 Take or choose photos<input type="file" id="files" accept="image/*" multiple aria-label="Take or choose photos"></span>
+      <div class="thumbs" id="thumbs"></div>
+      <p class="count" id="count"></p>
+    </div>
+
+    <div class="panel">
+      <h2><span class="n">3</span>Send it to the Card Robot</h2>
+      <button class="btn red" id="send" type="button" disabled>🚀 Send my binder</button>
+      <div class="bar hidden" id="bar"><i id="barI"></i></div>
+      <p class="msg" id="msg"></p>
+    </div>
+  </form>
+
+  <div class="panel done hidden" id="done">
+    <div class="big" id="doneBig">Got it!</div>
+    <p style="margin:0;font:800 18px var(--f)" id="doneSub"></p>
+    <div class="clock"><span>🤖 The Card Robot's next check</span><b id="clock">--:--</b><span id="clockNote">It checks the mailbox every hour from 7 AM to 9 PM.</span></div>
+    <p style="font:700 16px/1.5 var(--f);margin:10px 0 16px">After that, a whole binder takes about <b>30–60 minutes</b>. Your binder page fills up with your cards, their rarity and what they're worth.</p>
+    <a class="btn" id="myBinder" href="../">👀 See my binder page</a>
+    <p class="small">Tip: bookmark your binder page so you can come back to it.</p>
+    <p><button class="btn blue" id="again" type="button">📷 Add more pages</button></p>
+  </div>
+</main>
+<div class="ground"></div>
+<footer><a href="../../../">Max's World</a> · Card photos are checked by the Card Robot before anything shows up on the site. Pokémon and card names belong to their owners. This is a kid's fan site, not an official website.</footer>
+
+<script src="../config.js"></script>
+<script>
+(function(){
+'use strict';
+var CFG = window.VAULT_CFG || {}, MAX = CFG.maxPhotos || 40;
+var $ = function(id){ return document.getElementById(id); };
+var photos = []; // {file, thumb}
+var busy = false;
+$('maxN').textContent = MAX;
+
+function slugOf(first, init){
+  var s = (first + (init ? ' ' + init : '')).toLowerCase();
+  if (s.normalize) s = s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+  return s.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
+}
+function cleanFirst(){ var v = $('first').value.replace(/[^A-Za-zÀ-ÿ' -]/g, '').replace(/\s+/g, ' ').replace(/^\s+/, ''); return v.charAt(0).toUpperCase() + v.slice(1); }
+function cleanInit(){ return $('init').value.replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 1); }
+function displayName(){ var f = cleanFirst().trim(), i = cleanInit(); return f + (i ? ' ' + i + '.' : ''); }
+
+try { var saved = JSON.parse(localStorage.getItem('vaultFriend') || 'null'); if (saved) { $('first').value = saved.first || ''; $('init').value = saved.init || ''; } } catch (e) {}
+
+function refresh(){
+  var okName = /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' -]{0,15}$/.test(cleanFirst().trim());
+  $('send').disabled = busy || !okName || !$('grownup').checked || !photos.length;
+  $('count').textContent = photos.length ? photos.length + ' photo' + (photos.length > 1 ? 's' : '') + ' ready' + (photos.length >= MAX ? ' (that\'s the most at once)' : '') : '';
+  var hint = '';
+  if (!busy && photos.length) { if (!okName) hint = 'Type your first name in step 1.'; else if (!$('grownup').checked) hint = 'Check the grown-up box in step 1.'; }
+  if (!busy) { $('msg').className = 'msg'; $('msg').textContent = hint; }
+}
+['first','init'].forEach(function(id){ $(id).addEventListener('input', refresh); });
+$('grownup').addEventListener('change', refresh);
+
+// Load a picked file into an <img>
+function loadImg(file, cb){
+  var url = (window.URL || window.webkitURL).createObjectURL(file), img = new Image();
+  img.onload = function(){ cb(img, url); };
+  img.onerror = function(){ (window.URL || window.webkitURL).revokeObjectURL(url); cb(null); };
+  img.src = url;
+}
+// Shrink to at most `max` pixels on the long side, as base64 JPEG
+function shrink(img, max, q){
+  var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, k = Math.min(1, max / Math.max(w, h));
+  var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+  var data = c.toDataURL('image/jpeg', q); c.width = c.height = 1;
+  return data;
+}
+
+$('files').addEventListener('change', function(){
+  var list = Array.prototype.slice.call(this.files || []), room = MAX - photos.length;
+  if (list.length > room) { $('msg').className = 'msg err'; $('msg').textContent = 'Only ' + MAX + ' photos at a time. Send these, then add more!'; }
+  list = list.slice(0, Math.max(0, room));
+  var k = 0;
+  (function next(){
+    if (k >= list.length) { $('files').value = ''; refresh(); return; }
+    var file = list[k++];
+    loadImg(file, function(img, url){
+      if (img) {
+        var p = { file: file, thumb: shrink(img, 220, 0.7) };
+        photos.push(p); (window.URL || window.webkitURL).revokeObjectURL(url); drawThumbs();
+      }
+      setTimeout(next, 0);
+    });
+  })();
+});
+function drawThumbs(){
+  $('thumbs').innerHTML = photos.map(function(p, i){
+    return '<span class="th"><img src="' + p.thumb + '" alt="Binder photo ' + (i + 1) + '"><span class="i">' + (i + 1) + '</span>' + (busy ? '' : '<button type="button" data-i="' + i + '" aria-label="Remove photo ' + (i + 1) + '">✕</button>') + '</span>';
+  }).join('');
+  refresh();
+}
+$('thumbs').addEventListener('click', function(e){ var b = e.target.closest ? e.target.closest('button') : null; if (!b || busy) return; photos.splice(+b.getAttribute('data-i'), 1); drawThumbs(); });
+
+function uploadId(){
+  var d = new Date(), p = function(n){ return ('0' + n).slice(-2); }, r = '';
+  for (var i = 0; i < 4; i++) r += 'abcdefghijklmnopqrstuvwxyz0123456789'.charAt(Math.floor(Math.random() * 36));
+  return d.getUTCFullYear() + p(d.getUTCMonth() + 1) + p(d.getUTCDate()) + '-' + p(d.getUTCHours()) + p(d.getUTCMinutes()) + p(d.getUTCSeconds()) + '-' + r;
+}
+
+$('send').addEventListener('click', function(){
+  if ($('send').disabled) return;
+  var name = displayName(), slug = slugOf(cleanFirst().trim(), cleanInit()), up = uploadId(), n = photos.length, i = 0;
+  if (!slug) return;
+  try { localStorage.setItem('vaultFriend', JSON.stringify({ first: cleanFirst().trim(), init: cleanInit(), slug: slug, name: name, sentAt: Date.now() })); } catch (e) {}
+  busy = true; drawThumbs(); $('bar').classList.remove('hidden'); $('msg').className = 'msg';
+  var base = CFG.mailboxUrl.replace(/\/+$/, '');
+  function fail(text){ busy = false; drawThumbs(); $('msg').className = 'msg err'; $('msg').textContent = text; $('send').textContent = '🔁 Try sending again'; }
+  function step(){
+    if (i >= n) return finished(name, slug, n);
+    $('msg').textContent = 'Sending photo ' + (i + 1) + ' of ' + n + '…';
+    loadImg(photos[i].file, function(img, url){
+      if (!img) { i++; return step(); }
+      var data = shrink(img, 1800, 0.82).split(',')[1]; (window.URL || window.webkitURL).revokeObjectURL(url);
+      var qs = 'name=' + encodeURIComponent(name) + '&slug=' + slug + '&up=' + up + '&i=' + i + '&n=' + n, tries = 0;
+      (function post(){
+        fetch(base + '/upload?' + qs, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: data })
+          .then(function(r){ return r.json().then(function(j){ return { status: r.status, j: j }; }); })
+          .then(function(res){
+            if (res.j && res.j.ok) { i++; $('barI').style.width = Math.round(i / n * 100) + '%'; data = null; step(); }
+            else if (res.status >= 500 && ++tries < 3) setTimeout(post, 1500 * tries);
+            else fail((res.j && res.j.error) || 'Something went wrong. Please try again.');
+          })
+          .catch(function(){ if (++tries < 3) setTimeout(post, 1500 * tries); else fail('Couldn\'t reach the mailbox. Check the Wi-Fi and try again.'); });
+      })();
+    });
+  }
+  step();
+});
+
+var timer = null;
+function finished(name, slug, n){
+  busy = false; photos = [];
+  $('form').classList.add('hidden'); $('done').classList.remove('hidden');
+  $('doneBig').textContent = '✅ Got all ' + n + ' photo' + (n > 1 ? 's' : '') + ', ' + name.split(' ')[0] + '!';
+  $('doneSub').textContent = 'They\'re safe in the Card Mailbox.';
+  $('myBinder').href = '../?b=' + slug;
+  tick(); clearInterval(timer); timer = setInterval(tick, 1000);
+  window.scrollTo(0, 0);
+}
+function tick(){
+  var ms = window.nextRobotMs(new Date());
+  $('clock').textContent = window.robotWhen(ms).replace(/^in /, '');
+  $('clockNote').textContent = ms > 3 * 3600e3 ? 'The Card Robot is asleep 💤 Your photos are safe until morning.' : 'It checks the mailbox every hour from 7 AM to 9 PM.';
+}
+$('again').addEventListener('click', function(){
+  clearInterval(timer); $('done').classList.add('hidden'); $('form').classList.remove('hidden');
+  $('bar').classList.add('hidden'); $('barI').style.width = '0'; $('send').textContent = '🚀 Send my binder'; drawThumbs();
+});
+
+// Is the mailbox open?
+function closed(text){ $('closed').classList.remove('hidden'); if (text) $('closedMsg').textContent = text; $('form').classList.add('hidden'); }
+if (!CFG.mailboxUrl) closed();
+else fetch(CFG.mailboxUrl.replace(/\/+$/, '') + '/status').then(function(r){ return r.json(); }).then(function(j){
+  if (j && j.ok && !j.open) closed('The mailbox is full right now because lots of binders are waiting. Please try again tomorrow!');
+}).catch(function(){});
+refresh();
+})();
+</script>
+</body>
+</html>

@@ -1,9 +1,9 @@
 /* Max's Card Vault settings, shared by the vault and the "Add your binder" page. */
 window.VAULT_CFG = {
   // The Card Mailbox address (Cloudflare Worker). Empty = uploads not open yet.
-  mailboxUrl: "",
+  mailboxUrl: "https://max-card-mailbox.r-rolfe.workers.dev",
   // When the hourly Card Robot runs (Pacific time): minute past the hour, first and last hour.
-  robotMinute: 0,
+  robotMinute: 17,
   robotFirstHour: 7,
   robotLastHour: 21,
   maxPhotos: 300,     // per send (friends can always send more pages later)

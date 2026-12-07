@@ -1,8 +1,8 @@
-// Max's Arcade game server. Cloudflare builds and deploys this folder from GitHub
-// (Workers & Pages → max-arcade → Settings → Build: root directory "tools/arcade-server").
+// Cloudflare setup for Max's Arcade game server (the code is in tools/arcade-server).
+// Cloudflare deploys this from GitHub whenever main changes. The website itself is GitHub Pages.
 {
   "name": "max-arcade",
-  "main": "src/worker.js",
+  "main": "tools/arcade-server/src/worker.js",
   "compatibility_date": "2025-09-01",
   "durable_objects": {
     "bindings": [{ "name": "ARCADE", "class_name": "Arcade" }]

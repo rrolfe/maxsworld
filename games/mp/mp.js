@@ -139,7 +139,16 @@
     '#mpb div{background:#fff;color:#1b2140;border:3px solid #1b2140;border-radius:14px;padding:6px 12px;margin:4px auto;font-size:18px;font-weight:600;box-shadow:0 3px 0 #1b2140;white-space:nowrap}' +
     '#mps{position:fixed;left:50%;-webkit-transform:translateX(-50%);transform:translateX(-50%);z-index:9980;pointer-events:none;display:none;font-family:"Fredoka","Trebuchet MS",system-ui,sans-serif;white-space:nowrap}' +
     '#mps span{display:inline-block;background:rgba(20,24,52,.78);color:#fff;border-radius:10px;padding:3px 8px;margin:0 3px;font-size:14px;font-weight:600}' +
-    '#mps span.me{background:rgba(25,179,148,.9)}';
+    '#mps span.me{background:rgba(25,179,148,.9)}' +
+    '#mpv{position:fixed;z-index:9992;display:none;background:#1b2140;border:3px solid #1b2140;border-radius:14px;overflow:hidden;box-shadow:0 5px 0 rgba(0,0,0,.35);font-family:"Fredoka","Trebuchet MS",system-ui,sans-serif;-webkit-user-select:none;user-select:none}' +
+    '#mpv .hd{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;color:#fff;font-size:14px;font-weight:600;padding:4px 6px 4px 9px;background:#2f3a78}' +
+    '#mpv .hd b{-webkit-flex:1;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '#mpv .hd button,#mpv .ft button{font:inherit;font-size:14px;border:0;border-radius:8px;background:rgba(255,255,255,.18);color:#fff;margin-left:4px;padding:3px 8px;cursor:pointer}' +
+    '#mpv canvas{display:block;background:#000}' +
+    '#mpv .msg{position:absolute;left:0;right:0;text-align:center;color:#fff;font-size:15px;font-weight:600;text-shadow:0 2px 3px #000;pointer-events:none}' +
+    '#mpv .ft{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;padding:4px;background:#2f3a78}' +
+    '#mpv .ft button{margin:2px;font-size:16px;padding:4px 8px}' +
+    '#mpv.mini canvas,#mpv.mini .ft,#mpv.mini .msg{display:none}';
 
   var root = null, bub = null, strip = null;
   function build() {
@@ -149,6 +158,69 @@
     bub = document.createElement('div'); bub.id = 'mpb'; document.body.appendChild(bub);
     strip = document.createElement('div'); strip.id = 'mps'; document.body.appendChild(strip);
   }
+
+  /* ---------------- friend cam: watch a friend's game in a small window ---------------- */
+  var cam = null, camOpts = null, camIdx = 0, camT = null, camMini = false, camReact = false;
+  MP.view = function (opts) { camOpts = opts; };
+  function camBuild() {
+    if (cam) return;
+    build();
+    cam = document.createElement('div'); cam.id = 'mpv';
+    cam.innerHTML = '<div class="hd"><b id="mpvN">Friend</b><button id="mpvS" title="Next friend">⇄</button><button id="mpvM" title="Hide">–</button></div>' +
+      '<div style="position:relative"><canvas id="mpvC"></canvas><div class="msg" id="mpvT"></div></div><div class="ft" id="mpvF"></div>';
+    document.body.appendChild(cam);
+    $('mpvS').onclick = function () { camIdx++; camDraw(true); };
+    $('mpvM').onclick = function () { camMini = !camMini; this.textContent = camMini ? '+' : '–'; camPlace(); };
+    camFoot();
+  }
+  function camFoot() {
+    var f = $('mpvF'), h = '', i;
+    if (!camReact) h = '<button id="mpvR">😀' + (cam && cam.offsetWidth < 200 ? '' : ' Send a reaction') + '</button>';
+    else { for (i = 0; i < REACT.length; i++) h += '<button data-cr="' + i + '">' + REACT[i] + '</button>'; }
+    f.innerHTML = h;
+    var b = $('mpvR'); if (b) b.onclick = function () { camReact = true; camFoot(); camPlace(); };
+    var bs = f.querySelectorAll('[data-cr]');
+    for (i = 0; i < bs.length; i++) bs[i].onclick = function () {
+      var k = parseInt(this.getAttribute('data-cr'), 10);
+      if (send({ t: 're', i: k })) bubble('You: ' + REACT[k]);
+      camReact = false; camFoot(); camPlace();
+    };
+  }
+  function camList() { return MP.others().filter(function (o) { return !o.left; }); }
+  function camPlace() {
+    if (!cam || !camOpts) return;
+    var p = camOpts.place(), w = Math.max(90, Math.round(p.width)), h = Math.round(w * camOpts.h / camOpts.w);
+    cam.style.left = Math.round(p.left) + 'px'; cam.style.top = Math.round(p.top) + 'px'; cam.style.width = w + 'px';
+    cam.className = camMini ? 'mini' : '';
+    var c = $('mpvC'), dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+    c.style.width = w + 'px'; c.style.height = h + 'px';
+    $('mpvT').style.top = Math.round(h / 2 - 10) + 'px';
+    if (!camReact) { var rb = $('mpvR'); if (rb) rb.textContent = '😀' + (w < 200 ? '' : ' Send a reaction'); }
+  }
+  function camDraw(force) {
+    if (!cam) return;
+    var list = camList();
+    if (!list.length) { cam.style.display = 'none'; return; }
+    cam.style.display = 'block';
+    var o = list[camIdx % list.length];
+    $('mpvN').textContent = '👀 ' + o.n + (o.m ? ' ⭐' : '');
+    $('mpvS').style.display = list.length > 1 ? '' : 'none';
+    if (camMini && !force) return;
+    var c = $('mpvC'), g = c.getContext('2d'), t = $('mpvT'), msg = '';
+    try { if (o.d) msg = camOpts.draw(g, o, c.width, c.height) || ''; } catch (e) { if (window.console) console.error(e); }
+    if (!o.d) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#1b2140'; g.fillRect(0, 0, c.width, c.height); msg = 'Getting ready…'; }
+    if (o.fin) msg = '🏁 Finished! ' + o.lbl;
+    t.textContent = msg;
+  }
+  function camStart() {
+    if (!camOpts) return;
+    camBuild(); camReact = false; camFoot(); camPlace();
+    clearInterval(camT); camT = setInterval(function () { if (MP.inGame) camDraw(); }, 66);
+    camDraw(true);
+  }
+  function camStop() { clearInterval(camT); camT = null; if (cam) cam.style.display = 'none'; }
+  window.addEventListener('resize', function () { if (cam && MP.inGame) setTimeout(camPlace, 120); });
   function card(html) { build(); root.innerHTML = '<div class="mp-card">' + html + '</div>'; root.className = 'on'; }
   function hide() { if (root) { root.className = ''; root.innerHTML = ''; } }
   function bind(id, fn) { var e = $(id); if (e) e.onclick = fn; }
@@ -316,9 +388,11 @@
   function startGame(r) {
     hide(); MP.inGame = true; finished = false;
     if (game.onStart) game.onStart(r);
+    setTimeout(camStart, 50);
   }
   function endGame() {
     if (MP.inGame) { MP.inGame = false; MP.chips(null); }
+    camStop();
   }
 
   MP.state = function (d) { if (MP.inGame && !finished) send({ t: 'st', d: d }); };

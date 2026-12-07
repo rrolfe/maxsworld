@@ -561,7 +561,7 @@ function mpFinish(){
 function mpTick(){
   var now=Date.now();
   if(!MPG.done && now-MPG.sentAt>150){
-    var d={h:G.lv,s:G.strokes,x:Math.round(G.ball.x),y:Math.round(G.ball.y),t:mpTotal()+G.strokes,k:(G.state==='sink'||G.state==='done')?1:0}, js=JSON.stringify(d);
+    var d={h:G.lv,s:G.strokes,x:Math.round(G.ball.x),y:Math.round(G.ball.y),t:mpTotal()+G.strokes,k:(G.state==='sink'||G.state==='done')?1:0,st:G.state==='aim'?'a':G.state==='roll'?'r':G.state==='splash'?'w':'o',a:Math.round(G.ang*100)/100,p:G.power,ph:Math.round(G.ph*100)/100}, js=JSON.stringify(d);
     if(js!==MPG.sent || now-MPG.sentAt>1500){ window.MP.state(d); MPG.sent=js; }
     MPG.sentAt=now;
   }
@@ -586,7 +586,30 @@ function drawGhosts(){
     c.strokeText(o[i].n,g.x,g.y-13); c.fillText(o[i].n,g.x,g.y-13);
   }
 }
+function mpCam(c2,o,pw,ph){
+  var d=o.d, l=G.list[Math.min(d.h,G.list.length-1)], keep=ctx, sc=pw/W, msg='', pv, i;
+  if(d.h>=G.list.length) return '🏁 Finished!';
+  ctx=c2;
+  try{
+    c2.setTransform(sc,0,0,sc,0,0);
+    drawCourse(l); drawHole(l);
+    if(d.st==='a'&&typeof d.a==='number'){
+      pv=simulate(l,d.x,d.y,d.a,d.p||65,d.ph||0);
+      c2.fillStyle=pv.end==='water'?'#ff5a5a':pv.end==='hole'?'#ffe14d':'#fff';
+      for(i=0;i<pv.pts.length;i+=2){ c2.beginPath(); c2.arc(pv.pts[i][0],pv.pts[i][1],4,0,6.3); c2.fill(); }
+    }
+    if(!d.k) drawBall(d.x,d.y,1.3,1);
+    drawFlag(l);
+  } finally { ctx=keep; }
+  if(d.k) msg='⛳ In the hole!'; else if(d.st==='w') msg='💦 Splash!';
+  return msg+'';
+}
 if(window.MP){
+  MP.view({ w:W, h:H, draw:mpCam, place:function(){
+    var st=$('stage').getBoundingClientRect(), side=window.innerWidth-st.right;
+    if(side>190) return {left:st.right+14, top:st.top, width:Math.min(240,side-28)};
+    var w=Math.round(st.width*0.36); return {left:st.right-w-6, top:st.top+40, width:w};
+  }});
   MP.setup({ g:'golf', title:'Hole-in-One Golf',
     vLabel:function(v){ return v==='pro'?'Pro Course 🔥':'Course 1'; },
     onStart:function(room){ closeModal(); MPG.on=true; MPG.done=false; MPG.shown={}; MPG.sent=''; startCourse(room.v==='pro'?'pro':'c1'); },

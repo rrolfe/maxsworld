@@ -879,8 +879,24 @@ function mprDraw(g,cam){const inRoom=!!(G.L&&G.L.room);
   if(x<-20||x>G.VW+20)continue;
   g.save();g.globalAlpha=.55;g.drawImage(sp,x,y);g.restore();
   const nm=o.n.toUpperCase();g.font='6px '+PXF;g.textAlign='center';g.fillStyle='#000';g.fillText(nm,x+9,y-3);g.fillStyle=o.m?'#ffd23f':'#fff';g.fillText(nm,x+8,y-4);}}
+// friend cam: the level around the friend, with them in it (enemies are left out: everyone has their own)
+let mprBuf=null;
+function mprCam(c2,o,pw,ph){const d=o.d;if(d.rm)return '🟦 In a bonus room!';
+ const L=G.main||G.L;if(!L||G.L.room)return '';
+ if(!mprBuf)mprBuf=mkC(256,240);const g=mprBuf.getContext('2d'),VW=256,lw=L.w*T;
+ const cam=Math.round(Math.max(0,Math.min(lw-VW,d.x+6-VW/2)));
+ drawBG(g,cam,VW);
+ const x0=Math.max(0,Math.floor(cam/T)),x1=Math.min(L.w-1,Math.floor((cam+VW)/T)+1);
+ for(let y=0;y<ROWS;y++)for(let x=x0;x<=x1;x++){const id=L.t[y*L.w+x];if(!id)continue;const top=(id===1||id===16)&&y>0&&L.t[(y-1)*L.w+x]!==id;drawTile(g,id===5?2:id,x*T-cam,y*T,top,G.t);}
+ if(L.goal)drawGoal(g,L.goal,cam);
+ for(const sp_ of L.springs)drawSpring(g,sp_.x-cam,sp_.y,sp_.c);
+ const sp=heroSprite(d.f||'stand',!!d.b,!!d.fi,d.fc<0?-1:1),hx=Math.round(d.x-2-cam),hy=Math.round(d.y+(d.h||15)-sp.height+1);
+ if(d.dd){g.save();g.translate(hx+8,hy+8);g.scale(1,-1);g.drawImage(sp,-8,-8);g.restore();}else g.drawImage(sp,hx,hy);
+ c2.setTransform(1,0,0,1,0,0);c2.imageSmoothingEnabled=false;c2.drawImage(mprBuf,0,0,256,240,0,0,pw,ph);
+ return d.dd?'💥 Oops!':'';}
 if(window.MP&&MP.enabled()){
  $('friendsRow').classList.remove('hidden');
+ MP.view({w:256,h:240,draw:mprCam,place:()=>{const top=OY+8*S*3.4+34,room=innerHeight-top-(innerHeight<520?205:200)-64,w=Math.max(96,Math.min(300,innerWidth*.28,room*256/240));return{left:innerWidth-w-12,top,width:w};}});
  clk('b-friends',()=>{window.MP.play(null);});
  clk('b-leave',()=>{window.MP.quit();});
  MP.setup({g:'sjb',title:'Super Jacob Brothers',

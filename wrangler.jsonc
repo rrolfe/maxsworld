@@ -1,7 +1,7 @@
 // Cloudflare setup for Max's Arcade game server (the code is in tools/arcade-server).
 // Cloudflare deploys this from GitHub whenever main changes. The website itself is GitHub Pages.
 {
-  "name": "max-arcade",
+  "name": "maxsworld",
   "main": "tools/arcade-server/src/worker.js",
   "compatibility_date": "2025-09-01",
   "durable_objects": {

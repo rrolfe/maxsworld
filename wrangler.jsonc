@@ -1,13 +1,21 @@
-// Cloudflare setup for Max's Arcade game server (the code is in tools/arcade-server).
+// Cloudflare setup for Max's Arcade game server and the Card Vault's friend passwords (code in tools/arcade-server).
 // Cloudflare deploys this from GitHub whenever main changes. The website itself is GitHub Pages.
 {
   "name": "maxsworld",
   "main": "tools/arcade-server/src/worker.js",
   "compatibility_date": "2025-09-01",
   "durable_objects": {
-    "bindings": [{ "name": "ARCADE", "class_name": "Arcade" }]
+    "bindings": [
+      { "name": "ARCADE", "class_name": "Arcade" },
+      { "name": "VAULT", "class_name": "CardVault" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Arcade"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Arcade"] },
+    { "tag": "v2", "new_sqlite_classes": ["CardVault"] }
+  ],
+  // friends' binder photos are passed on to the Card Mailbox worker (tools/card-mailbox)
+  "services": [{ "binding": "MAILBOX", "service": "max-card-mailbox" }],
   "vars": {
     "ALLOWED_ORIGINS": "https://rrolfe.github.io"
   },

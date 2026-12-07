@@ -27,12 +27,26 @@ Challenges: a player waiting alone can challenge one person who is online (anywh
 
 Games: `golf` (variants `c1`, `pro`), `sjb` (the server picks a level from 1-1 … 4-2; boss levels are left out). Up to 4 players per game. When the second player joins, a 5-second countdown starts.
 
+## Card Vault (friends' secret animals)
+
+The same worker also runs `/vault/*` for Max's Card Vault (`src/vault.js`, Durable Object `CardVault`):
+
+- `GET /vault/who?slug=` → `{has, lock}`: does this name have a secret animal; seconds left after wrong tries.
+- `POST /vault/key {slug, name, a, set}` → `{ok, t}`: pick an animal (`set`) or tap it. 3 wrong in a row: 10 minutes' wait. Only a salted hash is kept.
+- `POST /vault/upload?name&slug&up&i&n&t` → passed on to the Card Mailbox worker (service binding `MAILBOX`) when the ticket `t` is good.
+- `GET /vault/status` → the mailbox's status.
+- `POST /vault/edit {slug, t, remove, restore}`, `GET /vault/removed?slug=`: cards a friend took out of their binder (hidden on the page).
+- `/admin` `{a:'vkeys'}` lists names with an animal, `{a:'vreset', slug}` resets one (Rob's controls page).
+
+Tickets are signed with `ADMIN_KEY` and last 3 hours.
+
 ## Tests
 
 ```
 node test/server.mjs 8899 ../..    # local copy of the server, also serves the site
 node test/hub.test.mjs             # 44 protocol checks
 node test/challenge.test.mjs       # challenges, with a pretend clock (no server needed)
+node test/vault.test.mjs           # Card Vault secret animals (no server needed)
 ```
 
 Open a page with `?mpserver=http://127.0.0.1:8899` once to point that browser at the local server (stored in localStorage `mw.mpServer`; clear it to go back).

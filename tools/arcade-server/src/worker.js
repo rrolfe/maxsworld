@@ -4,8 +4,11 @@
 //
 //   GET  /ws      WebSocket for the arcade and the games
 //   GET  /status  who's online (JSON), for a quick check
-//   POST /admin   Rob's controls, needs the ADMIN_KEY secret: {"key":"…","a":"state|off|on|block|unblock|maxtok","name":"…"}
+//   POST /admin   Rob's controls, needs the ADMIN_KEY secret: {"key":"…","a":"state|off|on|block|unblock|maxtok|vkeys|vreset","name":"…"}
+//   /vault/*      Max's Card Vault: friends' secret animals, sending binder photos (passed on to the
+//                 Card Mailbox worker through the MAILBOX service binding), cards friends take out
 import { Hub } from './hub.js';
+import { Vault, vaultHttp } from './vault.js';
 
 const json = (obj, status) => new Response(JSON.stringify(obj), { status: status || 200, headers: { 'Content-Type': 'application/json' } });
 
@@ -24,6 +27,25 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
 
     const stub = env.ARCADE.get(env.ARCADE.idFromName('main'));
+    const withCors = r => { const out = new Response(r.body, r); for (const k in cors) out.headers.set(k, cors[k]); out.headers.set('Cache-Control', 'no-store'); return out; };
+    if (url.pathname.startsWith('/vault/')) {
+      if (origin && allowed.indexOf(origin) < 0) return new Response('Forbidden', { status: 403 });
+      // sending photos and the mailbox check go straight to the Card Mailbox; the rest is the vault's own data
+      if (url.pathname === '/vault/upload' || url.pathname === '/vault/status') {
+        const mailbox = env.MAILBOX ? (path, init) => env.MAILBOX.fetch(new Request('https://mailbox' + path, init)) : null;
+        return withCors(await vaultHttp(request, null, env.ADMIN_KEY, mailbox, json));
+      }
+      return withCors(await env.VAULT.get(env.VAULT.idFromName('vault')).fetch(request));
+    }
+    if (url.pathname === '/admin' && request.method === 'POST') {
+      const txt = await request.text();
+      let b = null; try { b = JSON.parse(txt); } catch (e) { /* bad */ }
+      if (b && (b.a === 'vkeys' || b.a === 'vreset')) {
+        if (!env.ADMIN_KEY || b.key !== env.ADMIN_KEY) return withCors(json({ ok: false, error: 'Wrong key' }, 403));
+        return withCors(await env.VAULT.get(env.VAULT.idFromName('vault')).fetch(new Request('https://vault/admin', { method: 'POST', body: txt })));
+      }
+      return withCors(await stub.fetch(new Request(request.url, { method: 'POST', body: txt, headers: { 'Content-Type': 'application/json' } })));
+    }
     if (url.pathname === '/ws') {
       if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });
       if (origin && allowed.indexOf(origin) < 0) return new Response('Forbidden', { status: 403 });
@@ -107,5 +129,27 @@ export class Arcade {
   async webSocketError(ws) {
     await this.hub.ready();
     await this.hub.close(wrap(ws));
+  }
+}
+
+// Max's Card Vault: the friends' secret animals and taken-out cards, kept in their own Durable Object
+export class CardVault {
+  constructor(ctx, env) {
+    const st = {
+      get: k => ctx.storage.get(k),
+      put: (k, v) => ctx.storage.put(k, v),
+      delete: k => ctx.storage.delete(k),
+      list: prefix => ctx.storage.list({ prefix }),
+    };
+    this.vault = new Vault(st, env.ADMIN_KEY);
+    this.env = env;
+  }
+  async fetch(request) {
+    const url = new URL(request.url);
+    if (url.pathname === '/admin') {
+      let b = {}; try { b = await request.json(); } catch (e) { /* bad */ }
+      return json(await this.vault.admin(b));
+    }
+    return vaultHttp(request, this.vault, this.env.ADMIN_KEY, null, json);
   }
 }

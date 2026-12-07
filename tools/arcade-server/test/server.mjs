@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { Hub } from '../src/hub.js';
+import { Vault, vaultHttp } from '../src/vault.js';
 
 const PORT = Number(process.argv[2] || 8899);
 const ROOT = path.resolve(process.argv[3] || new URL('../../..', import.meta.url).pathname);
@@ -20,6 +21,30 @@ const hub = new Hub({
   now: () => Date.now(),
   maxToken: async () => crypto.createHmac('sha256', ADMIN_KEY).update('max-ipad').digest('hex').slice(0, 32),
 });
+
+// the Card Vault, with storage in memory and a pretend Card Mailbox that keeps uploads in memory
+const vstore = new Map();
+const vault = new Vault({
+  get: async k => vstore.has(k) ? JSON.parse(vstore.get(k)) : undefined,
+  put: async (k, v) => { vstore.set(k, JSON.stringify(v)); },
+  delete: async k => { vstore.delete(k); },
+  list: async prefix => new Map([...vstore].filter(([k]) => k.startsWith(prefix)).map(([k, v]) => [k, JSON.parse(v)])),
+}, ADMIN_KEY);
+export const uploads = [];
+const fakeMailbox = async (p, init) => {
+  const u = new URL('https://mailbox' + p);
+  const out = o => new Response(JSON.stringify(o), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  if (u.pathname === '/status') return out({ ok: true, open: true, waiting: 0 });
+  const q = u.searchParams;
+  uploads.push({ name: q.get('name'), slug: q.get('slug'), up: q.get('up'), i: +q.get('i'), n: +q.get('n'), len: String(init.body || '').length });
+  return out({ ok: true, saved: +q.get('i') + 1, of: +q.get('n') });
+};
+const jsonRes = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json' } });
+async function toFetchRequest(req, url) {
+  const chunks = []; for await (const c of req) chunks.push(c);
+  const body = Buffer.concat(chunks);
+  return new Request('http://x' + url.pathname + url.search, { method: req.method, headers: { 'Content-Type': req.headers['content-type'] || 'text/plain' }, body: req.method === 'GET' ? undefined : body });
+}
 
 function frame(text) {
   const p = Buffer.from(text);
@@ -66,6 +91,11 @@ const server = http.createServer(async (req, res) => {
   const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store' };
   if (req.method === 'OPTIONS') { res.writeHead(204, cors); res.end(); return; }
   if (url.pathname === '/status') { await hub.ready(); res.writeHead(200, { ...cors, 'Content-Type': 'application/json' }); res.end(JSON.stringify(hub.presence())); return; }
+  if (url.pathname === '/vault/uploads') { res.writeHead(200, { ...cors, 'Content-Type': 'application/json' }); res.end(JSON.stringify(uploads)); return; }
+  if (url.pathname.startsWith('/vault/')) {
+    const r = await vaultHttp(await toFetchRequest(req, url), vault, ADMIN_KEY, fakeMailbox, jsonRes);
+    res.writeHead(r.status, { ...cors, 'Content-Type': 'application/json' }); res.end(await r.text()); return;
+  }
   if (url.pathname === '/admin' && req.method === 'POST') {
     let body = '';
     req.on('data', c => { body += c; });
@@ -73,7 +103,8 @@ const server = http.createServer(async (req, res) => {
       await hub.ready();
       let b = null; try { b = JSON.parse(body); } catch (e) { /* bad */ }
       if (!b || b.key !== ADMIN_KEY) { res.writeHead(403, { ...cors, 'Content-Type': 'application/json' }); res.end('{"ok":false,"error":"Wrong key"}'); return; }
-      res.writeHead(200, { ...cors, 'Content-Type': 'application/json' }); res.end(JSON.stringify(await hub.admin(b)));
+      res.writeHead(200, { ...cors, 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(b.a === 'vkeys' || b.a === 'vreset' ? await vault.admin(b) : await hub.admin(b)));
     });
     return;
   }

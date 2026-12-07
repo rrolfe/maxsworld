@@ -605,10 +605,12 @@ function mpCam(c2,o,pw,ph){
   return msg+'';
 }
 if(window.MP){
-  MP.view({ w:W, h:H, draw:mpCam, place:function(){
+  MP.view({ w:W, h:H, draw:mpCam, hide:function(){ return $('modal').className==='on'; }, place:function(mini){
     var st=$('stage').getBoundingClientRect(), side=window.innerWidth-st.right;
     if(side>190) return {left:st.right+14, top:st.top, width:Math.min(240,side-28)};
-    var w=Math.round(st.width*0.36); return {left:st.right-w-6, top:st.top+40, width:w};
+    var w=Math.round(st.width*(window.innerWidth<500?0.3:0.36));
+    // the small tab sits in the bottom corner, away from the flags
+    return {left:st.right-w-6, top:mini?st.bottom-48:st.top+40, width:w};
   }});
   MP.setup({ g:'golf', title:'Hole-in-One Golf',
     vLabel:function(v){ return v==='pro'?'Pro Course 🔥':'Course 1'; },

@@ -896,7 +896,7 @@ function mprCam(c2,o,pw,ph){const d=o.d;if(d.rm)return '🟦 In a bonus room!';
  return d.dd?'💥 Oops!':'';}
 if(window.MP&&MP.enabled()){
  $('friendsRow').classList.remove('hidden');
- MP.view({w:256,h:240,draw:mprCam,place:()=>{const top=OY+8*S*3.4+34,room=innerHeight-top-(innerHeight<520?205:200)-64,w=Math.max(96,Math.min(300,innerWidth*.28,room*256/240));return{left:innerWidth-w-12,top,width:w};}});
+ MP.view({w:256,h:240,draw:mprCam,hide:()=>G.scene!=='play',place:()=>{const top=OY+8*S*3.4+34,room=innerHeight-top-(innerHeight<520?205:200)-64,w=Math.max(96,Math.min(300,innerWidth*.28,room*256/240));return{left:innerWidth-w-12,top,width:w};}});
  clk('b-friends',()=>{window.MP.play(null);});
  clk('b-leave',()=>{window.MP.quit();});
  MP.setup({g:'sjb',title:'Super Jacob Brothers',

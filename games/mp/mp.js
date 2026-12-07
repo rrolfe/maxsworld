@@ -186,7 +186,7 @@
     '#mps span.me{background:rgba(25,179,148,.9)}' +
     '#mpv{position:fixed;z-index:9992;display:none;background:#1b2140;border:3px solid #1b2140;border-radius:14px;overflow:hidden;box-shadow:0 5px 0 rgba(0,0,0,.35);font-family:"Fredoka","Trebuchet MS",system-ui,sans-serif;-webkit-user-select:none;user-select:none}' +
     '#mpv .hd{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;color:#fff;font-size:14px;font-weight:600;padding:4px 6px 4px 9px;background:#2f3a78}' +
-    '#mpv .hd b{-webkit-flex:1;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '#mpv .hd b{-webkit-flex:1;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}' +
     '#mpv .hd button,#mpv .ft button{font:inherit;font-size:14px;border:0;border-radius:8px;background:rgba(255,255,255,.18);color:#fff;margin-left:4px;padding:3px 8px;cursor:pointer}' +
     '#mpv canvas{display:block;background:#000}' +
     '#mpv .msg{position:absolute;left:0;right:0;text-align:center;color:#fff;font-size:15px;font-weight:600;text-shadow:0 2px 3px #000;pointer-events:none}' +
@@ -233,7 +233,9 @@
       '<div style="position:relative"><canvas id="mpvC"></canvas><div class="msg" id="mpvT"></div></div><div class="ft" id="mpvF"></div>';
     document.body.appendChild(cam);
     $('mpvS').onclick = function () { camIdx++; camDraw(true); };
-    $('mpvM').onclick = function () { camMini = !camMini; this.textContent = camMini ? '+' : '–'; camPlace(); };
+    var toggle = function () { camMini = !camMini; ls('mw.cam', camMini ? 'mini' : 'open'); $('mpvM').textContent = camMini ? '+' : '–'; camPlace(); camDraw(true); };
+    $('mpvM').onclick = toggle;
+    $('mpvN').onclick = function () { if (camMini) toggle(); };
     camFoot();
   }
   function camFoot() {
@@ -252,8 +254,10 @@
   function camList() { return MP.others().filter(function (o) { return !o.left; }); }
   function camPlace() {
     if (!cam || !camOpts) return;
-    var p = camOpts.place(), w = Math.max(90, Math.round(p.width)), h = Math.round(w * camOpts.h / camOpts.w);
-    cam.style.left = Math.round(p.left) + 'px'; cam.style.top = Math.round(p.top) + 'px'; cam.style.width = w + 'px';
+    var p = camOpts.place(camMini), w = Math.max(90, Math.round(p.width)), h = Math.round(w * camOpts.h / camOpts.w);
+    cam.style.top = Math.round(p.top) + 'px';
+    if (camMini) { cam.style.width = 'auto'; cam.style.left = '0px'; var mw = Math.min(170, cam.offsetWidth); cam.style.width = mw + 'px'; cam.style.left = Math.round(p.left + w - mw) + 'px'; }
+    else { cam.style.left = Math.round(p.left) + 'px'; cam.style.width = w + 'px'; }
     cam.className = camMini ? 'mini' : '';
     var c = $('mpvC'), dpr = Math.min(2, window.devicePixelRatio || 1);
     if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
@@ -264,10 +268,11 @@
   function camDraw(force) {
     if (!cam) return;
     var list = camList();
-    if (!list.length) { cam.style.display = 'none'; return; }
+    if (!list.length || (camOpts.hide && camOpts.hide())) { cam.style.display = 'none'; return; }
     cam.style.display = 'block';
     var o = list[camIdx % list.length];
-    $('mpvN').textContent = '👀 ' + o.n + (o.m ? ' ⭐' : '');
+    var lbl = (cam.offsetWidth < 130 && !camMini ? '' : '👀 ') + o.n + (o.m ? ' ⭐' : '');
+    if ($('mpvN').textContent !== lbl) { $('mpvN').textContent = lbl; if (camMini) camPlace(); }
     $('mpvS').style.display = list.length > 1 ? '' : 'none';
     if (camMini && !force) return;
     var c = $('mpvC'), g = c.getContext('2d'), t = $('mpvT'), msg = '';
@@ -276,9 +281,15 @@
     if (o.fin) msg = '🏁 Finished! ' + o.lbl;
     t.textContent = msg;
   }
+  function camSmall() { return Math.min(window.innerWidth, window.innerHeight) < 500; }
   function camStart() {
     if (!camOpts) return;
-    camBuild(); camReact = false; camFoot(); camPlace();
+    camBuild(); camReact = false;
+    // phones: the friend cam starts as a small tab ("👀 Max +"); tap it to watch. The choice is remembered.
+    var pref = ls('mw.cam');
+    camMini = pref ? pref === 'mini' : camSmall();
+    $('mpvM').textContent = camMini ? '+' : '–';
+    camFoot(); camPlace();
     clearInterval(camT); camT = setInterval(function () { if (MP.inGame) camDraw(); }, 66);
     camDraw(true);
   }

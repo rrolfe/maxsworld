@@ -47,6 +47,15 @@
   .play{display:inline-block;margin-top:12px;background:var(--gold);color:#3b2600;border-radius:8px;padding:8px 12px;font-size:10px}
   .soon{border-style:dashed;box-shadow:none;display:flex;align-items:center;justify-content:center;min-height:220px;color:var(--soft);text-align:center;padding:20px}
   .soon:hover{transform:none}
+  .online{display:none;margin:-14px 0 24px;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-size:16px;color:#fff;width:fit-content}
+  .online.on{display:block}
+  .online b{color:#5dff9b}
+  .online .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#5dff9b;margin-right:8px;box-shadow:0 0 8px #5dff9b;animation:blink 1.6s infinite}
+  @keyframes blink{50%{opacity:.35}}
+  .mpj{display:none;margin:12px 0 0 8px;background:#19b394;color:#fff;border-radius:8px;padding:8px 12px;font-size:10px;vertical-align:top}
+  .mpj.on{display:inline-block}
+  .mpj.hot{background:#ff6b5b;animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{transform:scale(1.06)}}
 </style>
 </head>
 <body>
@@ -54,13 +63,14 @@
   <a class="back px" href="../">◀ Max's World</a>
   <h1 class="px">Max's Arcade</h1>
   <p class="tag">Every game Max makes shows up here.</p>
+  <div class="online" id="online"><span class="dot"></span><b id="onN">1</b> <span id="onT">online now</span></div>
   <div class="grid">
     <a class="card" href="hole-in-one-golf/">
       <img src="../previews/hole-in-one-golf.png" alt="Hole-in-One Golf: a smooth golf course with a pond, a wooden bridge and a dotted line leading the ball to the flag" width="1280" height="720">
       <span class="cap">
         <span class="nm px">Hole-in-One Golf</span>
         <span class="ds">Set your angle and speed, follow the dotted line, dodge the water and sink a hole in one on 9 holes, then take on the Pro Course and 8 Challenges!</span>
-        <span class="play px">▶ PLAY</span>
+        <span class="play px">▶ PLAY</span><span class="mpj px" data-mp="golf">👥 PLAY WITH FRIENDS</span>
       </span>
     </a>
     <a class="card" href="critter-quest/">
@@ -76,7 +86,7 @@
       <span class="cap">
         <span class="nm px">Super Jacob Brothers</span>
         <span class="ds">Run, jump and stomp through 4 worlds! Find secret warp-tube shortcuts, collect coins, beat 4 bosses and shop for power-ups.</span>
-        <span class="play px">▶ PLAY</span>
+        <span class="play px">▶ PLAY</span><span class="mpj px" data-mp="sjb">👥 PLAY WITH FRIENDS</span>
       </span>
     </a>
     <a class="card" href="sneaky-santa/">
@@ -170,5 +180,35 @@
     <div class="card soon"><span><span style="font-size:40px">🕹️</span><br>Next game coming soon…</span></div>
   </div>
 </main>
+<script src="mp/config.js"></script>
+<script src="mp/mp.js"></script>
+<script>
+(function(){
+  if(!window.MP||!MP.enabled()) return;
+  var pills=document.querySelectorAll('[data-mp]'), i;
+  for(i=0;i<pills.length;i++){
+    pills[i].addEventListener('click',function(e){
+      e.preventDefault(); e.stopPropagation();
+      var card=this.parentNode; while(card&&card.tagName!=='A') card=card.parentNode;
+      if(card) location.href=card.getAttribute('href')+'?mp=1';
+    });
+  }
+  MP.watch('arcade',function(p){
+    var box=document.getElementById('online');
+    if(!p){ box.className='online'; for(i=0;i<pills.length;i++) pills[i].className='mpj px'; return; }
+    if(p.off){ box.className='online'; for(i=0;i<pills.length;i++) pills[i].className='mpj px'; return; }
+    var playing=0, k; for(k in p.games){ playing+=p.games[k].p; }
+    document.getElementById('onN').textContent=p.on;
+    document.getElementById('onT').textContent=(p.on===1?'player online':'players online')+(playing?' · '+playing+' playing together':'');
+    box.className='online on';
+    for(i=0;i<pills.length;i++){
+      var g=p.games[pills[i].getAttribute('data-mp')]||{p:0,w:0};
+      if(g.w>0){ pills[i].textContent='👥 '+g.w+' WAITING · JOIN!'; pills[i].className='mpj px on hot'; }
+      else if(g.p>0){ pills[i].textContent='👥 '+g.p+' PLAYING · JOIN'; pills[i].className='mpj px on'; }
+      else { pills[i].textContent='👥 PLAY WITH FRIENDS'; pills[i].className='mpj px on'; }
+    }
+  });
+})();
+</script>
 </body>
 </html>

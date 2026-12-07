@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Arcade controls · Max's World</title>
+<style>
+  body{margin:0;background:#14101f;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+  main{max-width:520px;margin:auto;padding:22px 18px 60px}
+  h1{font-size:26px;margin:6px 0 4px}
+  .sub{color:#cbbdf5;margin:0 0 18px}
+  .box{background:#221a37;border:2px solid #3a2d5c;border-radius:14px;padding:14px 16px;margin:14px 0}
+  .box h2{font-size:18px;margin:0 0 8px}
+  input{font:inherit;font-size:17px;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:2px solid #3a2d5c;background:#fff;color:#14101f;margin:4px 0 8px}
+  button{font:inherit;font-size:16px;font-weight:600;padding:10px 14px;border-radius:10px;border:0;margin:4px 6px 4px 0;cursor:pointer;background:#ffd23f;color:#3b2600}
+  button.red{background:#ff6b5b;color:#fff}button.green{background:#19b394;color:#fff}button.ghost{background:#3a2d5c;color:#fff}
+  .msg{min-height:22px;color:#5dff9b;margin-top:6px}.msg.err{color:#ff8a7a}
+  ul{margin:6px 0;padding-left:20px}
+  .big{font-size:20px;font-weight:700}
+  small{color:#cbbdf5}
+</style>
+</head>
+<body>
+<main>
+  <h1>🎮 Arcade controls</h1>
+  <p class="sub">For Max's dad. Playing with friends in Max's Arcade.</p>
+
+  <div class="box" id="keyBox">
+    <h2>Your arcade key</h2>
+    <p><small>The ADMIN_KEY you saved in Cloudflare. This phone remembers it.</small></p>
+    <input id="key" type="password" autocomplete="off" placeholder="Arcade key">
+    <button id="save">Save key</button>
+    <div class="msg" id="kMsg"></div>
+  </div>
+
+  <div class="box">
+    <h2>Right now</h2>
+    <div id="now">Tap Refresh.</div>
+    <button class="ghost" id="refresh">↻ Refresh</button>
+  </div>
+
+  <div class="box">
+    <h2>Friends mode</h2>
+    <p><small>Turning it off ends every friends game right away and hides it from the arcade.</small></p>
+    <button class="red" id="off">Turn OFF</button><button class="green" id="on">Turn ON</button>
+    <div class="msg" id="oMsg"></div>
+  </div>
+
+  <div class="box">
+    <h2>Block a name</h2>
+    <p><small>Kicks that name out of any game and stops it from being used again. Type it the way it shows (for example: Liam B.), or just the first name to block every Liam.</small></p>
+    <input id="name" placeholder="Name to block">
+    <button class="red" id="block">Block</button><button class="ghost" id="unblock">Unblock</button>
+    <div class="msg" id="bMsg"></div>
+    <div id="blocked"></div>
+  </div>
+
+  <div class="box">
+    <h2>⭐ Max's iPad</h2>
+    <p><small>Open this page on Max's iPad once and tap the button. Only that iPad can play as "Max" (with the gold MAX badge). Nobody else can use the name Max.</small></p>
+    <button id="maxBtn">This is Max's iPad</button><button class="ghost" id="maxOff">Remove from this device</button>
+    <div class="msg" id="mMsg"></div>
+  </div>
+</main>
+<script src="config.js"></script>
+<script>
+(function(){
+  var S=(localStorage.getItem('mw.mpServer')||(window.MP_CFG||{}).server||'').replace(/\/+$/,'');
+  var $=function(id){return document.getElementById(id);};
+  function key(){ return localStorage.getItem('mw.adminKey')||''; }
+  function msg(id,t,err){ var e=$(id); e.textContent=t; e.className='msg'+(err?' err':''); }
+  function call(body,cb,mid){
+    if(!key()){ msg(mid||'kMsg','Save your arcade key first.',true); return; }
+    body.key=key();
+    fetch(S+'/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){ return r.json(); })
+      .then(function(d){ if(!d.ok){ msg(mid||'kMsg',d.error||'That didn’t work.',true); return; } cb(d); })
+      .catch(function(){ msg(mid||'kMsg','Can’t reach the game server.',true); });
+  }
+  function show(d){
+    var h='<p class="big">'+(d.off?'⛔ Friends mode is OFF':'✅ Friends mode is ON')+'</p><p>'+d.online+' online right now</p>';
+    if(d.rooms&&d.rooms.length){ h+='<ul>'; d.rooms.forEach(function(r){ h+='<li>'+(r.g==='golf'?'⛳ Golf':'🍄 Super Jacob')+' · '+(r.st==='wait'?'waiting':'playing')+': '+r.players.map(function(n){return n.replace(/[<>&]/g,'');}).join(', ')+'</li>'; }); h+='</ul>'; }
+    else h+='<p><small>No friends games right now.</small></p>';
+    $('now').innerHTML=h;
+    $('blocked').innerHTML=d.blocked&&d.blocked.length?'<p><small>Blocked: '+d.blocked.join(', ')+'</small></p>':'';
+  }
+  $('key').value=key();
+  $('save').onclick=function(){ localStorage.setItem('mw.adminKey',$('key').value.trim()); call({a:'state'},function(d){ msg('kMsg','Key works ✔'); show(d); }); };
+  $('refresh').onclick=function(){ call({a:'state'},show); };
+  $('off').onclick=function(){ call({a:'off'},function(d){ show(d); msg('oMsg','Friends mode is off.'); },'oMsg'); };
+  $('on').onclick=function(){ call({a:'on'},function(d){ show(d); msg('oMsg','Friends mode is on.'); },'oMsg'); };
+  $('block').onclick=function(){ call({a:'block',name:$('name').value},function(d){ show(d); msg('bMsg','Blocked.'); },'bMsg'); };
+  $('unblock').onclick=function(){ call({a:'unblock',name:$('name').value},function(d){ show(d); msg('bMsg','Unblocked.'); },'bMsg'); };
+  $('maxBtn').onclick=function(){ call({a:'maxtok'},function(d){ if(!d.tok){ msg('mMsg','Set ADMIN_KEY in Cloudflare first.',true); return; } localStorage.setItem('mw.maxtok',d.tok); localStorage.setItem('mw.name','Max'); localStorage.removeItem('mw.adminKey'); $('key').value=''; msg('mMsg','Done! This iPad now plays as ⭐ Max. (Your key was removed from this iPad.)'); },'mMsg'); };
+  $('maxOff').onclick=function(){ localStorage.removeItem('mw.maxtok'); msg('mMsg','Removed from this device.'); };
+  if(key()) call({a:'state'},show);
+})();
+</script>
+</body>
+</html>

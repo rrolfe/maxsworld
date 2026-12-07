@@ -106,6 +106,8 @@
 <div id="modal"></div>
 <div id="conf"></div>
 
+<script src="../mp/config.js"></script>
+<script src="../mp/mp.js"></script>
 <script>
 (function(){
 'use strict';
@@ -228,6 +230,7 @@ function simulate(L,x,y,ang,power,ph){
 
 /* ================= GAME STATE ================= */
 var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+var MPG={on:false,done:false,shown:{},sentAt:0,sent:'',chipAt:0};
 var G={mode:'c1',list:LEVELS,lv:0,strokes:0,scores:[],ball:{x:0,y:0,vx:0,vy:0,ph:0},ph:0,last:[0,0],state:'menu',ang:0,power:65,prev:null,fx:null,t:0,acc:0,forced:null};
 function $(id){ return document.getElementById(id); }
 function L(){ return G.list[G.lv]; }
@@ -242,12 +245,12 @@ function hud(){
 }
 function startHole(i){
   G.lv=i; G.strokes=0; var l=L();
-  if(G.mode==='ch'){ G.forced=l.rule.club; if(G.forced){ pickClub(G.forced); } else { pickClub(SH.club); } } else { G.forced=null; pickClub(SH.club); }
+  if(G.mode==='ch'){ G.forced=l.rule.club; if(G.forced){ pickClub(G.forced); } else { pickClub(SH.club); } } else { G.forced=null; pickClub(MPG.on?'iron':SH.club); }
   G.ball={x:l.tee[0],y:l.tee[1],vx:0,vy:0,ph:G.ph}; G.last=[l.tee[0],l.tee[1]]; G.state='aim'; G.fx=null;
   hud(); aimAtHole(); toast(G.mode==='ch'?(l.n+'<br><small style="font-size:18px">'+l.rule.text+'</small>'):('Hole '+(i+1)+': '+l.n),G.mode==='ch'?2400:1400); setCtl(true);
 }
 function startCourse(key){ closeModal(); G.mode=key; G.list=COURSES[key].list; G.scores=[]; startHole(0); }
-function setCtl(on){ var ids=['hit','aL','aR','aH','shop','menu'],i; for(i=0;i<ids.length;i++){ $(ids[i]).disabled=!on; } if(on&&G.forced){ $('shop').disabled=true; } }
+function setCtl(on){ var ids=['hit','aL','aR','aH','shop','menu'],i; for(i=0;i<ids.length;i++){ $(ids[i]).disabled=!on; } if(on&&(G.forced||MPG.on)){ $('shop').disabled=true; } }
 var toastT=null;
 function toast(t,ms){ var e=$('toast'); e.innerHTML=t; e.className='on'; clearTimeout(toastT); toastT=setTimeout(function(){ e.className=''; },ms||1200); }
 
@@ -302,9 +305,9 @@ function finishHole(){
   else if(s===2){ title='Great shot!'; emoji='⛳'; confetti(25); }
   else { title='In the hole!'; emoji='👏'; }
   var earn=(s===1?30:s===2?15:8)+(G.mode==='pro'?(s===1?20:0):0); SH.coins+=earn; saveShop(); hud();
-  var btn=last?'<button class="btn mint" id="mNext">See my score</button>':'<button class="btn mint" id="mNext">Next hole ▶</button>';
+  var btn=last?'<button class="btn mint" id="mNext">'+(MPG.on?'Finish 🏁':'See my score')+'</button>':'<button class="btn mint" id="mNext">Next hole ▶</button>';
   modal('<div class="big">'+emoji+'</div><h2>'+title+'</h2><p>'+(s===1?'You sank it in <b>1 hit</b>!':'You took <b>'+s+'</b> hits.')+'</p><p class="coins">+'+earn+' 🪙</p>'+btn);
-  bind('mNext',function(){ closeModal(); if(last) summary(); else startHole(G.lv+1); });
+  bind('mNext',function(){ closeModal(); if(last){ if(MPG.on) mpFinish(); else summary(); } else startHole(G.lv+1); });
 }
 function summary(){
   var i, tot=0, hio=0, rows='', key='holeInOneGolf.best.'+G.mode;
@@ -342,14 +345,16 @@ function challengeList(){
 }
 function menu(){
   if(G.state==='roll'||G.state==='sink'||G.state==='splash') return;
+  if(MPG.on){ modal('<h2>👥 Friends game</h2><p>Leave this game? Your friends will keep playing.</p><button class="btn mint" id="mStay">Keep playing</button><button class="btn coral" id="mLeave">Leave the game</button>');
+    bind('mStay',closeModal); bind('mLeave',function(){ closeModal(); window.MP.quit(); }); return; }
   var b1=localStorage.getItem('holeInOneGolf.best.c1'), b2=localStorage.getItem('holeInOneGolf.best.pro');
   modal('<h2>⛳ Hole-in-One Golf</h2><p class="coins">🪙 '+SH.coins+'</p>'+
     '<button class="btn mint" id="mC1" style="display:block;width:100%">Course 1<br><small style="font-size:13px">9 easy holes'+(b1?' · best '+b1:'')+'</small></button>'+
     '<button class="btn coral" id="mPro" style="display:block;width:100%">Pro Course 🔥<br><small style="font-size:13px">9 hard holes: moving walls, windmills, moving bridges'+(b2?' · best '+b2:'')+'</small></button>'+
     '<button class="btn" id="mCh" style="display:block;width:100%">Challenges 🏅<br><small style="font-size:13px">'+chDone()+' of '+CHALLENGES.length+' done · special clubs and rules</small></button>'+
-    '<button class="btn ghost" id="mShopBtn" style="display:block;width:100%">🛒 Club Shop</button>'+(G.state==='menu'?'':'<button class="btn ghost" id="mBack">Back to the course</button>'));
+    (window.MP&&MP.enabled()?'<button class="btn blue" id="mFriends" style="display:block;width:100%">👥 Play with friends<br><small style="font-size:13px">Race a friend on the same course</small></button>':'')+'<button class="btn ghost" id="mShopBtn" style="display:block;width:100%">🛒 Club Shop</button>'+(G.state==='menu'?'':'<button class="btn ghost" id="mBack">Back to the course</button>'));
   bind('mC1',function(){ startCourse('c1'); }); bind('mPro',function(){ startCourse('pro'); }); bind('mCh',challengeList);
-  bind('mShopBtn',function(){ shopOpen(true); }); bind('mBack',closeModal);
+  bind('mShopBtn',function(){ shopOpen(true); }); bind('mBack',closeModal); bind('mFriends',mpChoose);
 }
 
 var SHOP_FROM_MENU=false;
@@ -481,6 +486,7 @@ function draw(){
   var l=L(), c=ctx, f=G.fx, i;
   c.setTransform(SC*DPR,0,0,SC*DPR,0,0);
   drawCourse(l); drawHole(l);
+  if(MPG.on) drawGhosts();
   if(G.state==='aim') drawAim();
   if(G.state==='aim'||G.state==='roll') drawBall(G.ball.x,G.ball.y,1,1);
   if(G.state==='sink'){ var k=Math.min(1,f.t/0.6); drawBall(f.x+(l.hole[0]-f.x)*k,f.y+(l.hole[1]-f.y)*k,1-k*0.9,1-k*0.5); }
@@ -538,14 +544,65 @@ window.addEventListener('keydown',function(e){
 window.addEventListener('resize',resize);
 window.addEventListener('orientationchange',function(){ setTimeout(resize,250); });
 
+/* ================= PLAY WITH FRIENDS ================= */
+function mpTotal(){ var t=0,i; for(i=0;i<G.scores.length;i++) t+=G.scores[i]; return t; }
+function mpChoose(){
+  modal('<h2>👥 Play with friends</h2><p>Play the same 9 holes at the same time. Fewest hits wins! Everyone uses the Starter Iron.</p>'+
+    '<button class="btn mint" id="mF1" style="display:block;width:100%">Course 1</button>'+
+    '<button class="btn coral" id="mF2" style="display:block;width:100%">Pro Course 🔥</button>'+
+    '<button class="btn ghost" id="mFb">◀ Back</button>');
+  bind('mF1',function(){ closeModal(); window.MP.play('c1'); }); bind('mF2',function(){ closeModal(); window.MP.play('pro'); }); bind('mFb',menu);
+}
+function mpFinish(){
+  var t=mpTotal(); MPG.done=true; G.state='menu'; setCtl(false);
+  window.MP.state({h:G.list.length,s:0,x:-99,y:-99,t:t,f:1});
+  window.MP.finish(t,t+' hit'+(t===1?'':'s'));
+}
+function mpTick(){
+  var now=Date.now();
+  if(!MPG.done && now-MPG.sentAt>150){
+    var d={h:G.lv,s:G.strokes,x:Math.round(G.ball.x),y:Math.round(G.ball.y),t:mpTotal()+G.strokes,k:(G.state==='sink'||G.state==='done')?1:0}, js=JSON.stringify(d);
+    if(js!==MPG.sent || now-MPG.sentAt>1500){ window.MP.state(d); MPG.sent=js; }
+    MPG.sentAt=now;
+  }
+  if(now-MPG.chipAt>400){
+    MPG.chipAt=now;
+    var list=[{n:'You',txt:MPG.done?('done · '+mpTotal()+' hits'):('hole '+(G.lv+1)+' · '+(mpTotal()+G.strokes)+' hits'),me:true}], o=window.MP.others(), i;
+    for(i=0;i<o.length;i++){
+      if(o[i].left) continue;
+      list.push({n:o[i].n,txt:o[i].fin?('done · '+o[i].lbl):(o[i].d?('hole '+Math.min(G.list.length,o[i].d.h+1)+' · '+o[i].d.t+' hits'):'teeing up…')});
+    }
+    var st=$('stage').getBoundingClientRect(); window.MP.stripAt(Math.max(4,st.top+6)+'px'); window.MP.chips(list);
+  }
+}
+function drawGhosts(){
+  var o=window.MP.others(), c=ctx, i, d, g, k;
+  for(i=0;i<o.length;i++){
+    d=o[i].d; if(!d||o[i].left||o[i].fin||d.h!==G.lv||d.k) { delete MPG.shown[o[i].id]; continue; }
+    g=MPG.shown[o[i].id]; if(!g){ g=MPG.shown[o[i].id]={x:d.x,y:d.y}; }
+    k=0.25; g.x+=(d.x-g.x)*k; g.y+=(d.y-g.y)*k;
+    drawBall(g.x,g.y,0.95,0.5);
+    c.font='bold 13px Fredoka, Trebuchet MS, sans-serif'; c.textAlign='center'; c.lineWidth=3; c.strokeStyle='rgba(0,0,0,.55)'; c.fillStyle='#fff';
+    c.strokeText(o[i].n,g.x,g.y-13); c.fillText(o[i].n,g.x,g.y-13);
+  }
+}
+if(window.MP){
+  MP.setup({ g:'golf', title:'Hole-in-One Golf',
+    vLabel:function(v){ return v==='pro'?'Pro Course 🔥':'Course 1'; },
+    onStart:function(room){ closeModal(); MPG.on=true; MPG.done=false; MPG.shown={}; MPG.sent=''; startCourse(room.v==='pro'?'pro':'c1'); },
+    onQuit:function(){ MPG.on=false; MPG.done=false; window.MP.chips(null); G.state='menu'; setCtl(false); closeModal(); menu(); }
+  });
+}
+
 /* ================= MAIN LOOP ================= */
 var prevT=0;
 function frame(ts){
   var dt=prevT?Math.min(0.05,(ts-prevT)/1000):0.016; prevT=ts;
-  update(dt); draw(); requestAnimationFrame(frame);
+  update(dt); if(MPG.on) mpTick(); draw(); requestAnimationFrame(frame);
 }
-window.GOLF={COURSES:COURSES,CLUBS:CLUBS,simulate:simulate,pickClub:pickClub};
+window.GOLF={COURSES:COURSES,CLUBS:CLUBS,simulate:simulate,pickClub:pickClub,G:G,MPG:MPG,mpFinish:mpFinish};
 resize(); G.list=LEVELS; G.lv=0; G.state='menu'; G.ball={x:200,y:560,vx:0,vy:0,ph:0}; hud(); setCtl(false); menu(); requestAnimationFrame(frame);
+if(window.MP&&MP.enabled()&&MP.autoJoin()){ closeModal(); MP.play(null); }
 })();
 </script>
 </body>

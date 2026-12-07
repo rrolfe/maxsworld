@@ -1,0 +1,15 @@
+// Max's Arcade game server. Cloudflare builds and deploys this folder from GitHub
+// (Workers & Pages → max-arcade → Settings → Build: root directory "tools/arcade-server").
+{
+  "name": "max-arcade",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-09-01",
+  "durable_objects": {
+    "bindings": [{ "name": "ARCADE", "class_name": "Arcade" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Arcade"] }],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://rrolfe.github.io"
+  },
+  "observability": { "enabled": true }
+}

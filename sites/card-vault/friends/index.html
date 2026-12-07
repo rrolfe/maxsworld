@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f0b1e">
+<title>Friends' Binders · Max's Card Vault</title>
+<meta name="description" content="Max's friends' Pokémon card binders: tap a binder to see every card, how rare it is and what it's worth.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#16213e;--sky1:#4cc3ff;--sky2:#c9efff;--sun:#ffcb05;--red:#ef3e36;--soft:#5a6a8a;--h:'Lilita One','Arial Rounded MT Bold',system-ui,sans-serif;--f:'Nunito',system-ui,-apple-system,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--ink);font-family:var(--f);line-height:1.5;min-height:100vh;-webkit-text-size-adjust:100%;
+    background:radial-gradient(ellipse 220px 60px at 12% 8%,rgba(255,255,255,.8) 60%,transparent 62%),radial-gradient(ellipse 280px 70px at 85% 5%,rgba(255,255,255,.7) 60%,transparent 62%),linear-gradient(180deg,var(--sky1) 0,var(--sky2) 800px,#e8f8ff 1300px)}
+  main{max-width:1000px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 0}
+  .back{display:inline-block;color:var(--ink);text-decoration:none;background:#fff;border:3px solid var(--ink);border-radius:99px;padding:8px 16px;font:800 15px var(--f);box-shadow:0 4px 0 var(--ink)}
+  .hero{text-align:center;margin:16px 0 8px}
+  h1{font:64px/1 var(--h);font-size:clamp(40px,9vw,76px);color:#fff;margin:10px 0 6px;letter-spacing:1px;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--red),0 10px 0 var(--ink)}
+  h1 .sub{display:block;font-size:.42em;letter-spacing:3px;-webkit-text-stroke:2px var(--ink);text-shadow:0 4px 0 var(--ink);color:var(--sun);margin-top:8px}
+  .tag{display:inline-block;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:10px 18px;font:700 18px/1.4 var(--f);box-shadow:0 5px 0 var(--ink);margin:12px 0 6px;max-width:640px}
+  .count{display:inline-block;font:800 16px var(--f);background:var(--ink);color:#fff;border-radius:99px;padding:6px 14px;margin:10px 0 4px}
+  /* the bookcase */
+  .shelf{background:linear-gradient(180deg,#f6e7cf,#ecd5b0);border:5px solid #6b4423;border-radius:24px;padding:26px 8px 4px 26px;box-shadow:0 8px 0 var(--ink),inset 0 0 0 4px #c89b63;margin:20px 0 0}
+  .shelf .bc{position:relative;margin-right:22px}
+  .shelf .bc .cov{z-index:2}
+  .shelf .bc:before{content:'';position:absolute;z-index:1;left:-14px;right:-26px;top:196px;height:18px;background:linear-gradient(180deg,#c98d4f,#8b5a2b);border-top:3px solid #6b4423;border-bottom:4px solid #4a2d14}
+  .shelf .bc .nm{margin-top:30px;min-height:2.3em}
+  .empty{font:800 18px/1.5 var(--f);text-align:center;margin:6px 0 16px}
+  .ground{height:80px;margin-top:50px;background:radial-gradient(ellipse 60% 70px at 20% 100%,#4ade80 98%,transparent 100%),radial-gradient(ellipse 70% 80px at 85% 100%,#22c55e 98%,transparent 100%),linear-gradient(transparent 55%,#16a34a 55%)}
+  footer{background:#16a34a;color:#eafff0;font:700 13px var(--f);text-align:center;padding:4px 16px 30px}
+  footer a{color:#fff}
+  @media(max-width:520px){.shelf{padding:22px 0 2px 16px}.shelf .bc{margin-right:14px}.shelf .bc:before{right:-18px;left:-8px}}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../">◀ Max's Card Vault</a>
+  <div class="hero">
+    <h1>FRIENDS' BINDERS<span class="sub">IN MAX'S CARD VAULT</span></h1>
+    <div class="tag">Every friend's card collection, all on one shelf. Tap a binder to look inside!</div><br>
+    <span class="count" id="count">Loading the shelf…</span>
+  </div>
+  <div class="shelf" id="shelf"></div>
+</main>
+<div class="ground"></div>
+<footer><a href="../../../">Max's World</a> · Card prices are estimates from PriceCharting. Pokémon and card names belong to their owners. This is a kid's fan site, not an official website.</footer>
+
+<script src="../config.js"></script>
+<script src="../animals.js"></script>
+<script src="../binders.js"></script>
+<script>
+(function(){
+  'use strict';
+  var friends = [], removed = {};
+  function draw(){
+    var n = friends.length;
+    document.getElementById('count').textContent = n ? '📚 ' + n + ' binder' + (n === 1 ? '' : 's') + ' on the shelf' : '📚 The shelf is empty so far';
+    document.getElementById('shelf').innerHTML = (n ? '' : '<p class="empty">No friends\' binders yet. Be the first!</p>') +
+      BinderCovers.html(friends, removed, { sort: 'az', add: '../add/', href: function(f){ return '../?b=' + f.slug; } });
+  }
+  fetch('index.json?t=' + Date.now()).then(function(r){ return r.ok ? r.json() : { friends: [] }; }).then(function(d){
+    friends = (d && d.friends) || []; draw();
+    if (window.AnimalPass && AnimalPass.base()) AnimalPass.removed('').then(function(r){ if (r && r.ok) { removed = r.all || {}; draw(); } }).catch(function(){});
+  }).catch(function(){ draw(); });
+})();
+</script>
+</body>
+</html>

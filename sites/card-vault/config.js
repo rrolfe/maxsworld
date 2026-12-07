@@ -1,6 +1,8 @@
 /* Max's Card Vault settings, shared by the vault and the "Add your binder" page. */
 window.VAULT_CFG = {
-  // The Card Mailbox address (Cloudflare Worker). Empty = uploads not open yet.
+  // The Max's World server: checks friends' secret animals and passes their photos on to the Card Mailbox.
+  vaultUrl: "https://maxsworld.r-rolfe.workers.dev",
+  // The Card Mailbox itself (Cloudflare Worker). Pages don't send to it directly anymore.
   mailboxUrl: "https://max-card-mailbox.r-rolfe.workers.dev",
   // When the hourly Card Robot runs (Pacific time): minute past the hour, first and last hour.
   robotMinute: 17,

@@ -146,6 +146,27 @@ nav.jump a:nth-child(4){background:#a855f7}
 .ftile.add .fn{font-size:28px}
 .fchip{display:inline-block;font:800 12px/1 var(--f);padding:6px 10px;border-radius:99px;background:#e0e7ff;color:#3730a3;margin-top:8px}
 .fchip.work{background:#dcfce7;color:#166534}.fchip.wait{background:#fef3c7;color:#92400e}
+/* Friends' Binders: first button and a sunny row at the top */
+nav.jump a.fr{background:var(--sun)!important;color:var(--ink);-webkit-text-stroke:0;font-size:24px;position:relative;animation:frGlow 1.8s ease-in-out infinite}
+nav.jump a.fr:after{content:'NEW';position:absolute;top:-12px;right:-10px;background:var(--red);color:#fff;font:14px/1 var(--h);-webkit-text-stroke:0;border:2px solid var(--ink);border-radius:8px;padding:3px 6px;transform:rotate(8deg)}
+@keyframes frGlow{50%{box-shadow:0 5px 0 var(--ink),0 0 0 6px rgba(255,203,5,.55)}}
+.fstrip{position:relative;background:linear-gradient(135deg,#fff8d6,#ffe680);border:4px solid var(--ink);border-radius:26px;padding:4px 18px 18px;box-shadow:0 8px 0 var(--ink);margin:8px 0 30px}
+.fstrip h2{margin:14px 0 4px}
+.fstrip .fsub{font:800 17px/1.4 var(--f);margin:0 0 10px}
+.fstrip .newst{position:absolute;top:-16px;right:18px;background:var(--red);color:#fff;font:20px var(--h);border:3px solid var(--ink);border-radius:12px;padding:2px 12px;transform:rotate(6deg);box-shadow:0 3px 0 var(--ink)}
+.frow{overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap;padding:8px 4px 2px;margin:0 -6px}
+.frow .bc{white-space:normal}
+.fbtns>*{margin:6px 10px 0 0}
+/* a friend changing their binder */
+.dlg.key{display:block;background:#fff;max-width:640px}
+.pocket .tk{position:absolute;right:6px;top:6px;z-index:4;font:800 13px/1 var(--f);background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:99px;padding:6px 9px;box-shadow:0 3px 0 var(--ink)}
+.pocket.out{opacity:.55;filter:grayscale(.8)}
+.pocket.out .ph::after{content:'TAKEN OUT';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-18deg);font:22px 'Lilita One',var(--f);color:#fff;background:#16213e;border:3px solid #fff;border-radius:10px;padding:2px 10px;white-space:nowrap}
+.pocket.out .tk{background:#22c55e;color:#fff}
+.editbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--ink);color:#fff;padding:12px 14px calc(12px + env(safe-area-inset-bottom));text-align:center;font:800 16px/1.4 var(--f);box-shadow:0 -6px 0 var(--sun)}
+.editbar .btn{font-size:19px;padding:8px 16px;margin:8px 6px 0}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:60;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 16px;font:800 17px var(--f);box-shadow:0 4px 0 var(--ink)}
+@media(max-width:640px){nav.jump a.fr{font-size:21px}.fstrip{padding:4px 12px 14px}}
 </style>
 </head>
 <body>
@@ -154,8 +175,16 @@ nav.jump a:nth-child(4){background:#a855f7}
   <div class="hero">
     <h1 id="title">MAX'S CARD VAULT<span class="sub">MY CARD COLLECTION</span></h1>
     <div class="tag" id="tagline">See which cards are the rarest, how much they're worth, and learn to read every symbol on a card!</div>
-    <nav class="jump" id="jump"><a href="#binder">🃏 My Binder</a><a href="#school">🎓 Card School</a><a href="#add">📸 Add Cards</a><a href="#friends">👫 Friends' Binders</a></nav>
+    <nav class="jump" id="jump"><a href="#friends" class="fr">👫 Friends' Binders</a><a href="#binder">🃏 My Binder</a><a href="#school">🎓 Card School</a><a href="#add">📸 Add Cards</a></nav>
   </div>
+
+  <section class="fstrip" id="friendsWrap">
+    <span class="newst">NEW!</span>
+    <h2 id="friends">👫 Friends' Binders</h2>
+    <p class="fsub" id="fsub">Max's friends' card collections. Tap a binder to look inside!</p>
+    <div class="frow" id="fgrid"></div>
+    <div class="fbtns"><a class="btn" href="friends/">📚 See all binders</a><a class="btn blue" href="add/">📸 Add your binder</a></div>
+  </section>
 
   <div id="robot" class="robot hidden" aria-live="polite"></div>
 
@@ -181,11 +210,6 @@ nav.jump a:nth-child(4){background:#a855f7}
     <p>Take a photo of your best cards and add them. The Card Agent will figure out what each card is, how rare it is, and what it's worth.</p>
     <a class="btn" href="#add">📸 Add my first card</a>
   </div></div>
-
-  <div id="friendsWrap">
-  <h2 id="friends">👫 Friends' Binders</h2>
-  <div class="fgrid" id="fgrid"><a class="ftile add" href="add/" style="--c:#ffcb05"><span class="fn">📸 Add your binder!</span><span class="fs">Take photos of your binder pages. The Card Robot finds every card and what it's worth.</span></a></div>
-  </div>
 
   <h2 id="school">🎓 Card School</h2>
   <div class="school">
@@ -269,8 +293,11 @@ nav.jump a:nth-child(4){background:#a855f7}
 <footer><a class="mm" href="../../"><img src="../brand/max-logo.svg" alt="" width="22" height="22">Made by Max · Max's World</a><br>Card prices are estimates from PriceCharting, checked weekly. Pokémon and card names belong to their owners. This is a kid's fan site, not an official website.</footer>
 
 <div class="ov hidden" id="ov" role="dialog" aria-modal="true" aria-labelledby="dName"><div class="dlg" id="dlg"></div></div>
+<div class="editbar hidden" id="editBar"><span id="editTxt"></span><br><button class="btn" id="editSave" type="button">💾 Save</button><button class="btn blue" id="editCancel" type="button">Cancel</button></div>
 
 <script src="config.js"></script>
+<script src="animals.js"></script>
+<script src="binders.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -306,7 +333,9 @@ let DATA={cards:[]},sortK='value',query='',typeF='';
 const FRIEND=(location.search.match(/[?&]b=([a-z0-9-]{1,24})(?:&|$)/)||[])[1]||'';
 const BASE=FRIEND?'friends/'+FRIEND+'/':'';
 let OWNER='Max',FRIENDS=[];
-function sorted(){let a=DATA.cards.slice();const q=query.trim().toLowerCase();
+let REMOVED=new Set(),EDIT=null; // cards a friend took out; EDIT={t,out:Set} while they change their binder
+const kept=()=>DATA.cards.filter(c=>!REMOVED.has(c.id));
+function sorted(){let a=(EDIT?DATA.cards:kept()).slice();const q=query.trim().toLowerCase();
  if(q)a=a.filter(c=>(c.name+' '+c.set+' '+(c.rarity||'')+' '+(c.type||'')+' '+(c.lang||'')+' '+(c.localName||'')+(c.fake?' fake':'')).toLowerCase().includes(q));
  if(typeF==='x:fake')a=a.filter(c=>c.fake);else if(typeF==='x:ja')a=a.filter(c=>c.lang==='Japanese');else if(typeF==='x:es')a=a.filter(c=>c.lang==='Spanish');else if(typeF)a=a.filter(c=>c.type===typeF);
  if(sortK==='value')a.sort((x,y)=>(y.value||0)-(x.value||0));
@@ -316,24 +345,24 @@ function sorted(){let a=DATA.cards.slice();const q=query.trim().toLowerCase();
  a.sort((x,y)=>(x.fake?1:0)-(y.fake?1:0));return a;}
 const flag=c=>c.lang==='Japanese'?'🇯🇵 ':c.lang==='Spanish'?'🇪🇸 ':'';
 function photo(c,cls){return c.photo?`<img src="${esc(BASE+c.photo)}" alt="${esc(OWNER)}'s ${esc(c.name)} card" loading="lazy">`:`<div class="back-art">★<small>Photo coming</small></div>`;}
-function render(){const all=DATA.cards,byVal=all.slice().sort((x,y)=>(y.value||0)-(x.value||0)),rank=new Map(byVal.map((c,i)=>[c,i+1]));
+function render(){const all=kept(),byVal=all.slice().sort((x,y)=>(y.value||0)-(x.value||0)),rank=new Map(byVal.map((c,i)=>[c,i+1]));
  const total=all.reduce((s,c)=>s+(c.value||0),0);$('sTotal').textContent=money(total);
  const tchg=all.reduce((s,c)=>s+(change(c)||0),0);$('sTotalChg').innerHTML=all.length?(Math.abs(tchg)>=.01?`${tchg>0?'▲ Up':'▼ Down'} ${money(Math.abs(tchg))} since last week`:'Same as last week'):'';
  $('sCount').textContent=all.length;const rare=all.filter(c=>rar(c).lvl>=4).length;const fk=all.filter(c=>c.fake).length;$('sRare').textContent=all.length?`${rare} shiny or rarer`+(fk?` · 🚩 ${fk} look fake`:''):'';
  if(byVal[0]){$('sTopN').textContent=byVal[0].name;$('sTopV').textContent=money(byVal[0].value)+' · '+(byVal[0].set||'');}
  $('sDate').textContent=fmtDate(DATA.updated);
  renderTypes();const list=sorted();$('empty').classList.toggle('hidden',all.length>0);
- $('grid').innerHTML=list.map(c=>{const r=rank.get(c);return `<button class="pocket${c.fake?' fake':''}" style="--tc:${c.fake?'#ef4444':tinfo(c.type)[1]}" data-id="${esc(c.id)}"><span class="top"><span class="nm">${esc(c.name)}</span><span class="val">${money(c.value)}</span></span><span class="ph">${c.fake?'':`<span class="rank${r<=3?' r'+r:''}">#${r}</span>`}${photo(c)}</span>
+ $('grid').innerHTML=list.map(c=>{const r=rank.get(c),out=EDIT&&EDIT.out.has(c.id);return `<button class="pocket${c.fake?' fake':''}${out?' out':''}" style="--tc:${c.fake?'#ef4444':tinfo(c.type)[1]}" data-id="${esc(c.id)}"><span class="top"><span class="nm">${esc(c.name)}</span><span class="val">${money(c.value)}</span></span><span class="ph">${EDIT?`<span class="tk">${out?'↩ Put back':'✕ Take out'}</span>`:''}${c.fake||!r?'':`<span class="rank${r<=3?' r'+r:''}">#${r}</span>`}${photo(c)}</span>
   <span class="bot"><span class="st">${flag(c)}${esc(c.set||'')}${c.number?' · '+esc(c.number):''}</span><span class="row">${tbadge(c)}${chgHtml(change(c))}</span>${badge(c)}</span></button>`;}).join('')||(all.length?'<p style="color:var(--soft)">No cards match that search.</p>':'');}
-function renderTypes(){const ts=[...new Set(DATA.cards.map(c=>c.type).filter(Boolean))].sort();if(ts.length<2){$('types').innerHTML='';return;}
- $('types').innerHTML=`<button class="tchip${typeF?' off':''}" style="--tc:#16213e" data-t="">All types</button>`+ts.map(t=>{const[i,col]=tinfo(t);const n=DATA.cards.filter(c=>c.type===t).length;return `<button class="tchip${typeF&&typeF!==t?' off':''}" style="--tc:${col}" data-t="${esc(t)}">${i} ${esc(t)} (${n})</button>`;}).join('')
- +[['x:ja','🇯🇵 Japanese','#be123c',c=>c.lang==='Japanese'],['x:es','🇪🇸 Spanish','#c2410c',c=>c.lang==='Spanish'],['x:fake','🚩 Fake check','#ef4444',c=>c.fake]].map(([k,l,col,f])=>{const n=DATA.cards.filter(f).length;return n?`<button class="tchip${typeF&&typeF!==k?' off':''}" style="--tc:${col}" data-t="${k}">${l} (${n})</button>`:'';}).join('');}
+function renderTypes(){const CARDS=EDIT?DATA.cards:kept();const ts=[...new Set(CARDS.map(c=>c.type).filter(Boolean))].sort();if(ts.length<2){$('types').innerHTML='';return;}
+ $('types').innerHTML=`<button class="tchip${typeF?' off':''}" style="--tc:#16213e" data-t="">All types</button>`+ts.map(t=>{const[i,col]=tinfo(t);const n=CARDS.filter(c=>c.type===t).length;return `<button class="tchip${typeF&&typeF!==t?' off':''}" style="--tc:${col}" data-t="${esc(t)}">${i} ${esc(t)} (${n})</button>`;}).join('')
+ +[['x:ja','🇯🇵 Japanese','#be123c',c=>c.lang==='Japanese'],['x:es','🇪🇸 Spanish','#c2410c',c=>c.lang==='Spanish'],['x:fake','🚩 Fake check','#ef4444',c=>c.fake]].map(([k,l,col,f])=>{const n=CARDS.filter(f).length;return n?`<button class="tchip${typeF&&typeF!==k?' off':''}" style="--tc:${col}" data-t="${k}">${l} (${n})</button>`:'';}).join('');}
 function spark(h){const pts=(h||[]).filter(p=>p.v!=null);if(pts.length<2)return'<p style="margin:8px 0 0;color:var(--soft);font-weight:700">📈 A price chart shows up here after the Card Agent checks again next Sunday.</p>';
  const vs=pts.map(p=>p.v),mn=Math.min(...vs),mx=Math.max(...vs),w=300,hh=60;const xy=pts.map((p,i)=>[i/(pts.length-1)*w,hh-6-((p.v-mn)/((mx-mn)||1))*(hh-12)]);
  return `<svg class="spark" viewBox="0 0 ${w} ${hh}" preserveAspectRatio="none" aria-label="Price over the last ${pts.length} weeks"><polyline fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round" points="${xy.map(p=>p.join(',')).join(' ')}"/>${xy.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#ffcb05" stroke="#16213e" stroke-width="2"/>`).join('')}</svg>
  <div style="display:flex;justify-content:space-between;font:700 13px var(--f);color:var(--soft)"><span>${fmtDate(pts[0].d)}</span><span>${fmtDate(pts[pts.length-1].d)}</span></div>`;}
-function open(id){const c=DATA.cards.find(x=>x.id===id);if(!c)return;const r=rar(c),d=change(c),rank=DATA.cards.slice().sort((x,y)=>(y.value||0)-(x.value||0)).indexOf(c)+1;
- $('dlg').style.setProperty('--tc',tinfo(c.type)[1]);
+function open(id){const c=DATA.cards.find(x=>x.id===id);if(!c)return;const r=rar(c),d=change(c),rank=kept().sort((x,y)=>(y.value||0)-(x.value||0)).indexOf(c)+1;
+ $('dlg').className='dlg';$('dlg').style.setProperty('--tc',tinfo(c.type)[1]);
  $('dlg').innerHTML=`<button class="x" id="dx" aria-label="Close">✕</button><div class="big">${c.photo?`<img src="${esc(BASE+c.photo)}" alt="${esc(OWNER)}'s ${esc(c.name)} card">`:'<div class="back-art">★<small>Photo coming</small></div>'}</div>
  <div class="info">${c.fake?'<span class="rb" style="color:#b91c1c">🚩 Probably a fake card</span>':`<span class="rb">🏆 #${rank} most valuable</span>`} ${tbadge(c)}<h3 id="dName">${esc(c.name)}</h3>
  <div class="meta">${flag(c)}${esc(c.set||'')}${c.number?' · Card '+esc(c.number):''}${c.year?' · '+esc(c.year):''}${c.localName?'<br>The card says: <b>'+esc(c.localName)+'</b>':''}</div>
@@ -346,8 +375,10 @@ function open(id){const c=DATA.cards.find(x=>x.id===id);if(!c)return;const r=rar
  $('ov').classList.remove('hidden');document.body.style.overflow='hidden';$('dx').onclick=close;$('dx').focus();}
 function close(){$('ov').classList.add('hidden');document.body.style.overflow='';}
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))close();});addEventListener('keydown',e=>{if(e.key==='Escape')close();});
-$('grid').addEventListener('click',e=>{const b=e.target.closest('.pocket');if(b)open(b.dataset.id);});
-$('sTop').addEventListener('click',()=>{const t=DATA.cards.slice().sort((x,y)=>(y.value||0)-(x.value||0))[0];if(t)open(t.id);});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.pocket');if(!b)return;
+ if(EDIT){const id=b.dataset.id;if(EDIT.out.has(id))EDIT.out.delete(id);else EDIT.out.add(id);editBar();render();return;}
+ open(b.dataset.id);});
+$('sTop').addEventListener('click',()=>{const t=kept().sort((x,y)=>(y.value||0)-(x.value||0))[0];if(t)open(t.id);});
 document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));sortK=b.dataset.s;render();}));
 $('q').addEventListener('input',e=>{query=e.target.value;render();});
 $('types').addEventListener('click',e=>{const b=e.target.closest('.tchip');if(!b)return;typeF=b.dataset.t===typeF?'':b.dataset.t;render();});
@@ -355,10 +386,32 @@ $('rarityTable').innerHTML=Object.entries(RAR).filter(([k])=>!['secret','shiny',
  `<tr><td><span class="rb"><span style="color:#fb7185">ACE</span></span></td><td>${RAR.ace.d}</td></tr><tr><td><span class="rb"><span style="color:#f472b6">PROMO</span></span></td><td>${RAR.promo.d}</td></tr>`;
 function loadCards(){return fetch(BASE+'cards.json?t='+Date.now()).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.cards)){DATA=d;if(d.owner)OWNER=d.owner;}render();return !!(d&&d.cards&&d.cards.length);}).catch(()=>{render();return false;});}
 function loadFriends(){return fetch('friends/index.json?t='+Date.now()).then(r=>r.ok?r.json():{friends:[]}).then(d=>{FRIENDS=(d&&d.friends)||[];return FRIENDS;}).catch(()=>FRIENDS);}
-function friendTiles(){const cols=['#a855f7','#3b82f6','#ef3e36','#22c55e','#f59e0b','#ec4899'];
- $('fgrid').innerHTML=FRIENDS.map((f,i)=>{const st=f.status==='ready'?`<span class="fv">${money(f.value||0)}</span><span class="fs">${f.cards||0} cards${f.top?' · 👑 '+esc(f.top):''}</span>`:f.status==='working'?`<span class="fs">The Card Robot is adding cards…</span><span class="fchip work">🤖 Working: ${f.done||0} of ${f.total||'?'}</span>`:`<span class="fs">${f.photos||''} photo${f.photos==1?'':'s'} in the mailbox</span><span class="fchip wait">⏳ Waiting for the Card Robot</span>`;
-  return `<a class="ftile" style="--c:${cols[i%cols.length]}" href="?b=${esc(f.slug)}"><span class="fn">${esc(f.name)}</span>${st}</a>`;}).join('')
-  +`<a class="ftile add" href="add/" style="--c:#ffcb05"><span class="fn">📸 Add your binder!</span><span class="fs">Take photos of your binder pages. The Card Robot finds every card and what it's worth.</span></a>`;}
+function friendTiles(removed){
+ $('fgrid').innerHTML=window.BinderCovers?BinderCovers.html(FRIENDS,removed||{},{small:true,add:'add/',max:12}):'';
+ const n=FRIENDS.length;
+ $('fsub').textContent=n?(n===1?'1 friend has a binder here.':n+' friends have binders here.')+' Tap one to look inside!':'Be the first friend in Max\'s Card Vault! Take photos of your binder and the Card Robot finds every card and what it\'s worth.';}
+
+// A friend changes their binder: secret animal first, then tap cards to take them out or put them back
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
+function editBar(){const changes=[...EDIT.out].filter(id=>!REMOVED.has(id)).length+[...REMOVED].filter(id=>!EDIT.out.has(id)).length;
+ $('editTxt').innerHTML=`✏️ Tap a card you traded away or that isn't yours to take it out. <b>${EDIT.out.size}</b> taken out${changes?` · ${changes} change${changes>1?'s':''} to save`:''}.`;$('editBar').classList.remove('hidden');}
+function startEdit(t){EDIT={t,out:new Set(REMOVED)};close();editBar();render();document.body.style.paddingBottom='150px';$('binder').scrollIntoView({behavior:'smooth'});}
+function stopEdit(){EDIT=null;$('editBar').classList.add('hidden');document.body.style.paddingBottom='';render();}
+function askAnimal(after){
+ $('dlg').className='dlg key';$('dlg').style.removeProperty('--tc');
+ $('dlg').innerHTML=`<button class="x" id="dx" aria-label="Close">✕</button><h3 id="dName" style="text-align:center;font-size:30px;margin:6px 0 4px">✏️ Change ${esc(OWNER)}'s binder</h3><div id="apBox"><p style="text-align:center;font-weight:800;color:var(--soft)">Checking…</p></div>`;
+ $('ov').classList.remove('hidden');document.body.style.overflow='hidden';$('dx').onclick=close;
+ const go=(r)=>AnimalPass.mount($('apBox'),{slug:FRIEND,name:OWNER,mode:r&&r.has?'check':'set',lock:r&&r.lock,onTicket:t=>setTimeout(()=>after?after(t):startEdit(t),700)});
+ if(AnimalPass.ticket(FRIEND))go({has:true});
+ else AnimalPass.who(FRIEND).then(go).catch(()=>{$('apBox').innerHTML='<p style="text-align:center;font-weight:800">Couldn\'t reach the Card Vault. Check the Wi-Fi and try again.</p>';});}
+$('editCancel').addEventListener('click',stopEdit);
+$('editSave').addEventListener('click',()=>{const rm=[...EDIT.out].filter(id=>!REMOVED.has(id)),back=[...REMOVED].filter(id=>!EDIT.out.has(id));
+ if(!rm.length&&!back.length){stopEdit();return;}
+ $('editSave').disabled=true;
+ AnimalPass.edit(FRIEND,EDIT.t,rm,back).then(r=>{$('editSave').disabled=false;
+  if(r&&r.ok){REMOVED=new Set(r.ids);stopEdit();toast('✅ Saved! Your binder is up to date.');}
+  else if(r&&r.why==='ticket'){AnimalPass.forget(FRIEND);askAnimal(t=>{if(EDIT)EDIT.t=t;close();toast('Unlocked! Tap Save again.');});}
+  else toast((r&&r.error)||'Something went wrong. Try again.');}).catch(()=>{$('editSave').disabled=false;toast('Couldn\'t reach the Card Vault. Try again.');});});
 let robotTimer=null;
 function robotPanel(f,hasCards){const el=$('robot');clearInterval(robotTimer);
  let mine=null;try{mine=JSON.parse(localStorage.getItem('vaultFriend')||'null');}catch(e){}
@@ -377,15 +430,17 @@ function setupFriend(){
  $('title').innerHTML=`${nm}'S BINDER<span class="sub">IN MAX'S CARD VAULT</span>`;document.title=OWNER+"'s Binder · Max's Card Vault";
  $('tagline').textContent=`${OWNER}'s Pokémon cards: which are the rarest, how much they're worth, and what every symbol means!`;
  $('binder').textContent=`🃏 ${OWNER}'s Binder`;$('q').placeholder='🔍 Search '+OWNER+"'s cards...";
- $('jump').innerHTML=`<a href="#binder">🃏 ${esc(OWNER)}'s Binder</a><a href="#school">🎓 Card School</a><a href="add/">📸 Add more cards</a><a href="./">🏠 Max's Binder</a>`;
+ $('jump').innerHTML=`<a href="add/?b=${esc(FRIEND)}">📸 Add more cards</a><a href="#" id="editBtn">✏️ Change my binder</a><a href="friends/">📚 All binders</a><a href="./">🏠 Max's Binder</a>`;
+ $('editBtn').addEventListener('click',e=>{e.preventDefault();if(!EDIT)askAnimal();});
  $('addWrap').classList.add('hidden');$('friendsWrap').classList.add('hidden');
  const eb=document.querySelector('#empty .btn');if(eb){eb.href='add/';eb.textContent='📸 Add cards';}const eh=document.querySelector('#empty h3');if(eh)eh.textContent='No cards here yet!';
  $('sDateNote').textContent='Friends\' prices are updated about once a month';
  return f;}
-if(FRIEND){loadFriends().then(()=>{setupFriend();return loadCards();}).then(has=>{const f=FRIENDS.find(x=>x.slug===FRIEND);robotPanel(f,has);
+const loadRemoved=()=>window.AnimalPass&&AnimalPass.base()?AnimalPass.removed(FRIEND).then(r=>{if(r&&r.ok&&!EDIT){REMOVED=new Set(r.ids||[]);render();}}).catch(()=>{}):Promise.resolve();
+if(FRIEND){loadFriends().then(()=>{setupFriend();loadRemoved();return loadCards();}).then(has=>{const f=FRIENDS.find(x=>x.slug===FRIEND);robotPanel(f,has);
   setInterval(()=>{const before=FRIENDS.find(x=>x.slug===FRIEND);if(before&&before.status==='ready'&&$('robot').classList.contains('hidden'))return;
    loadFriends().then(()=>loadCards()).then(h=>{robotPanel(FRIENDS.find(x=>x.slug===FRIEND),h);});},120000);});}
-else{loadCards();loadFriends().then(friendTiles);}
+else{loadCards();loadFriends().then(()=>{friendTiles({});if(window.AnimalPass&&AnimalPass.base())AnimalPass.removed('').then(r=>{if(r&&r.ok)friendTiles(r.all||{});}).catch(()=>{});});}
 if(!FRIEND)fetch('https://api.github.com/repos/rrolfe/maxsworld/contents/sites/card-vault/inbox').then(r=>r.ok?r.json():[]).then(a=>{const n=(Array.isArray(a)?a:[]).filter(f=>f.type==='file'&&/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name)).length;
  $('inbox').textContent=n?`📥 ${n} photo${n>1?'s':''} waiting for the Card Agent`:'📥 Inbox is empty';}).catch(()=>{});
 render();

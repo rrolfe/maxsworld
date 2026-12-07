@@ -9,6 +9,8 @@ inbox/<slug>__<uploadId>/001.jpg, 002.jpg, …   (about 1800 px; one binder page
 
 Your job is to turn them into binder pages on Max's public site, `rrolfe/maxsworld`, under `sites/card-vault/friends/`.
 
+**Secret animals (added Dec 7):** friends lock their binder with a secret animal. Pages send photos to the Max's World server (`tools/arcade-server`, `/vault/upload`), which checks the animal and passes the photos on to the Card Mailbox, so everything in the inbox has already been checked. Friends can also take cards out of their own binder (traded away, not theirs). That list lives on the server and the page hides those cards; keep them in `cards.json` and don't put anything back or remove anything yourself. Never change `friends/index.html` (the Friends' Binders shelf page).
+
 ## Each run
 
 1. **Attach both repos** with push access (`add_repo`): `rrolfe/maxsworld-inbox` and `rrolfe/maxsworld`. Work on `main`.

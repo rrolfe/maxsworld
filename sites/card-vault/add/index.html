@@ -62,6 +62,8 @@
   .clock span{font:800 14px var(--f)}
   .closed{background:#fff7d6}
   .hidden{display:none!important}
+  .wait{font:800 16px var(--f);color:var(--soft);text-align:center;margin:6px 0}
+  .keyp{background:linear-gradient(180deg,#fff,#fffbe6)}
   .ground{height:80px;margin-top:50px;background:radial-gradient(ellipse 60% 70px at 20% 100%,#4ade80 98%,transparent 100%),radial-gradient(ellipse 70% 80px at 85% 100%,#22c55e 98%,transparent 100%),linear-gradient(transparent 55%,#16a34a 55%)}
   footer{background:#16a34a;color:#eafff0;font:700 13px var(--f);text-align:center;padding:4px 16px 30px}
   footer a{color:#fff}
@@ -89,11 +91,16 @@
         <div class="b"><label class="f" for="init">Last initial</label><input type="text" id="init" maxlength="1" placeholder="B" autocapitalize="characters" spellcheck="false"></div>
       </div>
       <label class="ok"><input type="checkbox" id="grownup"> A grown-up said it's OK to put my card photos on Max's website.</label>
-      <p class="small">We only show your first name and last initial. Only take pictures of cards: no faces or names, please. Added cards before? Use the same name and the new ones join your binder.</p>
+      <p class="small">We only show your first name and last initial. Only take pictures of cards: no faces or names, please. Added cards before? Use the same name and tap your secret animal. The new cards join your binder.</p>
+    </div>
+
+    <div class="panel keyp" id="keyPanel">
+      <h2><span class="n">2</span>Your secret animal</h2>
+      <div id="keyBox"><p class="wait">Type your name in step 1 first.</p></div>
     </div>
 
     <div class="panel">
-      <h2><span class="n">2</span>Take binder photos</h2>
+      <h2><span class="n">3</span>Take binder photos</h2>
       <ul class="tips">
         <li>One binder page per photo. Get the whole page in.</li>
         <li>No flash. Tilt the binder a little so there's no glare.</li>
@@ -105,7 +112,7 @@
     </div>
 
     <div class="panel">
-      <h2><span class="n">3</span>Send it to the Card Robot</h2>
+      <h2><span class="n">4</span>Send it to the Card Robot</h2>
       <button class="btn red" id="send" type="button" disabled>🚀 Send my binder</button>
       <div class="bar hidden" id="bar"><i id="barI"></i></div>
       <p class="msg" id="msg"></p>
@@ -126,6 +133,7 @@
 <footer><a href="../../../">Max's World</a> · Card photos are checked by the Card Robot before anything shows up on the site. Pokémon and card names belong to their owners. This is a kid's fan site, not an official website.</footer>
 
 <script src="../config.js"></script>
+<script src="../animals.js"></script>
 <script>
 (function(){
 'use strict';
@@ -133,6 +141,7 @@ var CFG = window.VAULT_CFG || {}, MAX = CFG.maxPhotos || 40;
 var $ = function(id){ return document.getElementById(id); };
 var photos = []; // {file, thumb}
 var busy = false, job = null, preparing = 0; // job = an upload in progress (so a retry keeps going where it stopped)
+var TICKET = '', keySlug = '', keyT = null; // the secret-animal ticket for the name in step 1
 $('maxN').textContent = MAX;
 
 function slugOf(first, init){
@@ -145,17 +154,47 @@ function cleanInit(){ return $('init').value.replace(/[^A-Za-z]/g, '').toUpperCa
 function displayName(){ var f = cleanFirst().trim(), i = cleanInit(); return f + (i ? ' ' + i + '.' : ''); }
 
 try { var saved = JSON.parse(localStorage.getItem('vaultFriend') || 'null'); if (saved) { $('first').value = saved.first || ''; $('init').value = saved.init || ''; } } catch (e) {}
+// "Add more cards" from a friend's binder page: ?b=liam-b fills in the name
+var fromB = (location.search.match(/[?&]b=([a-z0-9-]{1,24})(?:&|$)/) || [])[1];
+if (fromB) fetch('../friends/index.json?t=' + Date.now()).then(function(r){ return r.json(); }).then(function(d){
+  var f = ((d && d.friends) || []).filter(function(x){ return x.slug === fromB; })[0];
+  if (!f || !f.name) return;
+  var m = f.name.match(/^(.+?)(?: ([A-Za-z])\.)?$/);
+  $('first').value = m ? m[1] : f.name; $('init').value = m && m[2] ? m[2] : '';
+  keySlug = ''; checkName(); refresh();
+}).catch(function(){});
 
 function refresh(){
   var okName = /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' -]{0,15}$/.test(cleanFirst().trim());
-  $('send').disabled = busy || preparing > 0 || !okName || !$('grownup').checked || !photos.length;
+  $('send').disabled = busy || preparing > 0 || !okName || !$('grownup').checked || !photos.length || !TICKET;
   $('pickBtn').style.display = job ? 'none' : '';
   if (!preparing) $('count').textContent = photos.length ? photos.length + ' photo' + (photos.length > 1 ? 's' : '') + ' ready' + (photos.length >= MAX ? ' (that\'s the most at once; send these, then add more!)' : '') : '';
   var hint = '';
-  if (!busy && photos.length) { if (!okName) hint = 'Type your first name in step 1.'; else if (!$('grownup').checked) hint = 'Check the grown-up box in step 1.'; }
+  if (!busy && photos.length) { if (!okName) hint = 'Type your first name in step 1.'; else if (!$('grownup').checked) hint = 'Check the grown-up box in step 1.'; else if (!TICKET) hint = 'Tap your secret animal in step 2.'; }
   if (!busy) { $('msg').className = 'msg'; $('msg').textContent = hint; }
 }
-['first','init'].forEach(function(id){ $(id).addEventListener('input', refresh); });
+['first','init'].forEach(function(id){ $(id).addEventListener('input', function(){ refresh(); clearTimeout(keyT); keyT = setTimeout(checkName, 600); }); });
+
+// Step 2: the secret animal. A new name picks one; a name that has one taps it.
+function checkName(){
+  var first = cleanFirst().trim(), slug = slugOf(first, cleanInit());
+  if (!/^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' -]{0,15}$/.test(first) || !slug) {
+    keySlug = ''; TICKET = ''; $('keyBox').innerHTML = '<p class="wait">Type your name in step 1 first.</p>'; refresh(); return;
+  }
+  if (slug === keySlug) return;
+  keySlug = slug; TICKET = ''; refresh();
+  if (AnimalPass.ticket(slug)) { mountKey(slug, { ok: true, has: true }); return; }
+  $('keyBox').innerHTML = '<p class="wait">Looking up ' + displayName().replace(/</g, '') + '…</p>';
+  AnimalPass.who(slug).then(function(r){ if (slug === keySlug) mountKey(slug, r); }).catch(function(){
+    if (slug !== keySlug) return;
+    $('keyBox').innerHTML = '<p class="wait">Couldn’t reach the Card Vault. Check the Wi-Fi, then <a href="#" id="keyRetry">try again</a>.</p>';
+    $('keyRetry').onclick = function(e){ e.preventDefault(); keySlug = ''; checkName(); };
+  });
+}
+function mountKey(slug, r){
+  if (!r || !r.ok) { $('keyBox').innerHTML = '<p class="wait">' + ((r && r.error) || 'Something went wrong.') + '</p>'; return; }
+  AnimalPass.mount($('keyBox'), { slug: slug, name: displayName(), mode: r.has ? 'check' : 'set', lock: r.lock, onTicket: function(t){ if (slug === keySlug) { TICKET = t; refresh(); } } });
+}
 $('grownup').addEventListener('change', refresh);
 
 // Load a picked file into an <img>
@@ -209,12 +248,13 @@ function uploadId(){
 $('send').addEventListener('click', function(){
   if ($('send').disabled) return;
   if (!job) job = { name: displayName(), slug: slugOf(cleanFirst().trim(), cleanInit()), up: uploadId(), n: photos.length, i: 0 };
-  var name = job.name, slug = job.slug, up = job.up, n = job.n, i = job.i;
+  job.t = TICKET;
+  var name = job.name, slug = job.slug, up = job.up, n = job.n, i = job.i, t = job.t;
   if (!slug) { job = null; return; }
   $('first').disabled = $('init').disabled = true;
   try { localStorage.setItem('vaultFriend', JSON.stringify({ first: cleanFirst().trim(), init: cleanInit(), slug: slug, name: name, sentAt: Date.now() })); } catch (e) {}
   busy = true; drawThumbs(); $('bar').classList.remove('hidden'); $('msg').className = 'msg';
-  var base = CFG.mailboxUrl.replace(/\/+$/, '');
+  var base = AnimalPass.base();
   function fail(text){ job.i = i; busy = false; drawThumbs(); $('msg').className = 'msg err'; $('msg').textContent = text; $('send').textContent = '🔁 Keep sending (' + (i + 1) + ' of ' + n + ')'; }
   function step(){
     if (i >= n) return finished(name, slug, n);
@@ -222,12 +262,13 @@ $('send').addEventListener('click', function(){
     loadImg(photos[i].file, function(img, url){
       if (!img) { i++; return step(); }
       var data = shrink(img, 1800, 0.82).split(',')[1]; (window.URL || window.webkitURL).revokeObjectURL(url);
-      var qs = 'name=' + encodeURIComponent(name) + '&slug=' + slug + '&up=' + up + '&i=' + i + '&n=' + n, tries = 0;
+      var qs = 'name=' + encodeURIComponent(name) + '&slug=' + slug + '&up=' + up + '&i=' + i + '&n=' + n + '&t=' + encodeURIComponent(t), tries = 0;
       (function post(){
-        fetch(base + '/upload?' + qs, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: data })
+        fetch(base + '/vault/upload?' + qs, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: data })
           .then(function(r){ return r.json().then(function(j){ return { status: r.status, j: j }; }); })
           .then(function(res){
             if (res.j && res.j.ok) { i++; job.i = i; $('barI').style.width = Math.round(i / n * 100) + '%'; data = null; step(); }
+            else if (res.status === 401 && res.j && res.j.why === 'ticket') { AnimalPass.forget(slug); TICKET = ''; keySlug = ''; checkName(); fail('Tap your secret animal again in step 2, then tap Keep sending.'); }
             else if ((res.status >= 500 || (res.status === 429 && res.j && res.j.busy)) && ++tries < 3) setTimeout(post, 4000 * tries);
             else fail((res.j && res.j.error) || 'Something went wrong. Please try again.');
           })
@@ -262,10 +303,11 @@ $('again').addEventListener('click', function(){
 
 // Is the mailbox open?
 function closed(text){ $('closed').classList.remove('hidden'); if (text) $('closedMsg').textContent = text; $('form').classList.add('hidden'); }
-if (!CFG.mailboxUrl) closed();
-else fetch(CFG.mailboxUrl.replace(/\/+$/, '') + '/status').then(function(r){ return r.json(); }).then(function(j){
+if (!AnimalPass.base()) closed();
+else fetch(AnimalPass.base() + '/vault/status').then(function(r){ return r.json(); }).then(function(j){
   if (j && j.ok && !j.open) closed('The mailbox is full right now because lots of binders are waiting. Please try again tomorrow!');
 }).catch(function(){});
+checkName();
 refresh();
 })();
 </script>

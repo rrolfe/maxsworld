@@ -1,5 +1,7 @@
 # Setting up the Card Mailbox (one time, about 10 minutes)
 
+> **Since Dec 7:** the pages don't send to the mailbox directly. They send to the Max's World server (`tools/arcade-server`), which checks the friend's secret animal and passes the photos on through a Cloudflare service binding (`MAILBOX` in `wrangler.jsonc`). The mailbox code itself didn't change.
+
 Friends upload binder photos on Max's Card Vault ("Add your binder"). A website on GitHub Pages can't save uploads by itself. This small, free Cloudflare "mailbox" receives the photos and puts them in a **private** GitHub repo, where the hourly Card Robot picks them up. It's easiest on a computer.
 
 ## 1. Make the private mailbox repo (2 min)

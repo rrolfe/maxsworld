@@ -24,7 +24,7 @@
 <body>
 <main>
   <h1>🎮 Arcade controls</h1>
-  <p class="sub">For Max's dad. Playing with friends in Max's Arcade.</p>
+  <p class="sub">For Max's dad. Playing with friends in Max's Arcade, and friends' binders in the Card Vault.</p>
 
   <div class="box" id="keyBox">
     <h2>Your arcade key</h2>
@@ -54,6 +54,16 @@
     <button class="red" id="block">Block</button><button class="ghost" id="unblock">Unblock</button>
     <div class="msg" id="bMsg"></div>
     <div id="blocked"></div>
+  </div>
+
+  <div class="box">
+    <h2>🃏 Card Vault secret animals</h2>
+    <p><small>Friends lock their binder with a secret animal. If someone forgets theirs, reset it here. The next time they add cards, they pick a new one.</small></p>
+    <div id="vkeys"></div>
+    <button class="ghost" id="vShow">Show who has one</button>
+    <input id="vName" placeholder="Name to reset, like Liam B.">
+    <button class="red" id="vReset">Reset their animal</button>
+    <div class="msg" id="vMsg"></div>
   </div>
 
   <div class="box">
@@ -93,6 +103,14 @@
   $('block').onclick=function(){ call({a:'block',name:$('name').value},function(d){ show(d); msg('bMsg','Blocked.'); },'bMsg'); };
   $('unblock').onclick=function(){ call({a:'unblock',name:$('name').value},function(d){ show(d); msg('bMsg','Unblocked.'); },'bMsg'); };
   $('maxBtn').onclick=function(){ call({a:'maxtok'},function(d){ if(!d.tok){ msg('mMsg','Set ADMIN_KEY in Cloudflare first.',true); return; } localStorage.setItem('mw.maxtok',d.tok); localStorage.setItem('mw.name','Max'); localStorage.removeItem('mw.adminKey'); $('key').value=''; msg('mMsg','Done! This iPad now plays as ⭐ Max. (Your key was removed from this iPad.)'); },'mMsg'); };
+  function vlist(d){
+    var k=d.keys||[];
+    $('vkeys').innerHTML=k.length?'<ul>'+k.map(function(x){ return '<li>'+x.name.replace(/[<>&]/g,'')+(x.lock?' · 🔒 waiting '+Math.ceil(x.lock/60)+' min after wrong tries':'')+' <button class="ghost" data-v="'+x.slug+'" style="padding:4px 10px;font-size:14px">Reset</button></li>'; }).join('')+'</ul>':'<p><small>No secret animals yet.</small></p>';
+    var bs=$('vkeys').querySelectorAll('[data-v]'),i;
+    for(i=0;i<bs.length;i++) bs[i].onclick=function(){ var sl=this.getAttribute('data-v'); if(!confirm('Reset the secret animal for '+sl+'?')) return; call({a:'vreset',slug:sl},function(){ msg('vMsg','Reset. They pick a new animal next time.'); call({a:'vkeys'},vlist,'vMsg'); },'vMsg'); };
+  }
+  $('vShow').onclick=function(){ call({a:'vkeys'},vlist,'vMsg'); };
+  $('vReset').onclick=function(){ call({a:'vreset',slug:$('vName').value},function(d){ if(d.reset) msg('vMsg','Reset. They pick a new animal next time.'); else msg('vMsg',d.error||'That name has no secret animal.',true); call({a:'vkeys'},vlist,'vMsg'); },'vMsg'); };
   $('maxOff').onclick=function(){ localStorage.removeItem('mw.maxtok'); msg('mMsg','Removed from this device.'); };
   if(key()) call({a:'state'},show);
 })();

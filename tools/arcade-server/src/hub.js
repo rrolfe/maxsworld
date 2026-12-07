@@ -2,7 +2,11 @@
 // runs inside the Cloudflare Durable Object (worker.js) and in the local test server (test/server.mjs).
 //
 // Everything players need lives here: who is online, waiting rooms, races, results, reactions,
-// name checks, and Rob's controls (switch off, block a name, Max's iPad token).
+// challenges, name checks, and Rob's controls (switch off, block a name, Max's iPad token).
+//
+// Challenges: a player waiting in a room can challenge someone who is online anywhere on Max's World.
+// The friend gets a popup ("Max challenged you to Golf!"). Yes: they are sent to the game and join
+// that room. No, or no answer: the challenger is told and the room opens up to anyone again.
 
 export const GAMES = {
   golf: { max: 4, variants: ['c1', 'pro'], def: 'c1' },
@@ -12,6 +16,11 @@ export const REACTION_COUNT = 6;
 const COUNTDOWN_MS = 5000;
 const MAX_SOCKETS = 300;
 const ROOM_MAX_AGE_MS = 2 * 3600 * 1000;
+const WHO_MAX = 40;            // names shown in "who's here"
+const CH_ANSWER_MS = 30000;    // time to answer a challenge
+const CH_ARRIVE_MS = 45000;    // time to get to the game after saying yes
+const CH_COOL_MS = 60000;      // after "no thanks", the same player can't be challenged by the same friend for a minute
+const CH_GAP_MS = 4000;        // one challenge every few seconds at most
 
 // Names: first name (2 to 10 letters) and an optional last initial. Letters only, so number tricks
 // like "p00p" can't get through; the lists below catch rude words.
@@ -50,6 +59,7 @@ export class Hub {
   // socket = { att (object), setAtt(obj), send(text), close(code, reason) }
   constructor(io) {
     this.io = io;
+    this.cfg = Object.assign({ answer: CH_ANSWER_MS, arrive: CH_ARRIVE_MS, cool: CH_COOL_MS, gap: CH_GAP_MS }, io.cfg || {});
     this.data = null;
     this.rate = new Map(); // socket id -> { st: [count, windowStart], re: lastReactionAt }
   }
@@ -57,7 +67,7 @@ export class Hub {
   async ready() {
     if (this.data) return;
     const d = (await this.io.load()) || {};
-    this.data = { rooms: d.rooms || {}, off: !!d.off, blocked: d.blocked || [] };
+    this.data = { rooms: d.rooms || {}, off: !!d.off, blocked: d.blocked || [], cool: d.cool || {} };
   }
   save() { return this.io.save(this.data); }
 
@@ -80,10 +90,72 @@ export class Hub {
       if (!r.pl.some(p => !p.left) || now - r.made > ROOM_MAX_AGE_MS) { delete this.data.rooms[rid_]; changed = true; continue; }
       if (this.checkDone(r)) changed = true;
     }
+    if (this.sweep(exceptId)) changed = true;
     return changed;
   }
 
-  presence(exceptId) {
+  /* ---------- challenges ---------- */
+  sendDid(did, obj, exceptId) {
+    const msg = JSON.stringify(obj);
+    for (const s of this.live(exceptId)) if (s.att.did === did) s.send(msg);
+  }
+  // can player a challenge socket t? '' = yes, otherwise the reason
+  canInvite(a, t, roomId) {
+    const now = this.io.now();
+    if (this.data.off) return 'off';
+    if (!t || t.att.id === a.id || t.att.did === a.did) return 'gone';
+    if ((this.data.cool[a.did + '>' + t.att.did] || 0) > now) return 'cool';
+    const tr = t.att.rid ? this.data.rooms[t.att.rid] : null;
+    if (tr && tr.st !== 'wait') return 'busy';
+    if (Object.values(this.data.rooms).some(x => x.inv && x.inv.did === t.att.did && x.id !== roomId)) return 'busy2';
+    if (now - (a.chAt || 0) < this.cfg.gap) return 'fast';
+    return '';
+  }
+  invite(s, r, t) {
+    const a = s.att, now = this.io.now();
+    if (r.inv) this.uninvite(r, 'x');
+    const me = r.pl.find(p => p.id === a.id);
+    r.inv = { did: t.att.did, n: t.att.n || '', from: a.id, fd: a.did, fn: me ? me.n : (a.n || ''), fm: !!a.m, until: now + this.cfg.answer, acc: false };
+    r.priv = true;
+    s.setAtt(Object.assign({}, s.att, { chAt: now }));
+    this.sendDid(t.att.did, this.chinMsg(r));
+  }
+  chinMsg(r) {
+    return { t: 'chin', r: r.id, n: r.inv.fn, m: r.inv.fm, g: r.g, v: r.v, until: r.inv.until, now: this.io.now() };
+  }
+  // a challenge ends: why = no (said no thanks), time (no answer), late (said yes, never came), x (cancelled)
+  uninvite(r, why, exceptId) {
+    const inv = r.inv;
+    if (!inv) return;
+    r.inv = null; r.priv = false;
+    if (!inv.acc && why !== 'no') this.sendDid(inv.did, { t: 'chend', r: r.id, n: inv.fn, why }, exceptId);
+    if (why !== 'x') {
+      const c = this.byId(inv.from, exceptId);
+      if (c) c.send(JSON.stringify({ t: 'chno', n: inv.n, why }));
+    }
+    this.sendRoom(r, exceptId);
+  }
+  sweep(exceptId) {
+    const now = this.io.now();
+    let changed = false;
+    for (const r of Object.values(this.data.rooms)) {
+      if (r.inv && now > r.inv.until) { this.uninvite(r, r.inv.acc ? 'late' : 'time', exceptId); changed = true; }
+    }
+    for (const k of Object.keys(this.data.cool)) if (this.data.cool[k] <= now) { delete this.data.cool[k]; changed = true; }
+    return changed;
+  }
+
+  // the same name rules everywhere: Max only on Max's iPad, rude and blocked names refused
+  checkName(a, raw) {
+    if (a.m) return { ok: true, name: 'Max' };
+    const c = cleanName(raw);
+    if (!c.ok) return c;
+    if (c.first === 'max') return { ok: false, why: 'Max is already taken on this site. Try a nickname!' };
+    if (this.data.blocked.indexOf(c.key) >= 0 || this.data.blocked.indexOf(c.first) >= 0) return { ok: false, why: 'Please pick a different name.' };
+    return c;
+  }
+
+  presence(exceptId, withWho) {
     const socks = this.live(exceptId);
     const devices = new Set(socks.map(s => s.att.did || s.att.id));
     const games = {};
@@ -91,18 +163,27 @@ export class Hub {
     for (const r of Object.values(this.data.rooms)) {
       const n = r.pl.filter(p => !p.left).length;
       if (!games[r.g]) continue;
-      if (r.st === 'wait') games[r.g].w += n; else games[r.g].p += n;
+      if (r.st === 'wait') { if (!r.priv) games[r.g].w += n; } else games[r.g].p += n;
     }
-    return { t: 'pres', on: devices.size, games, off: this.data.off };
+    const out = { t: 'pres', on: devices.size, games, off: this.data.off };
+    if (withWho) {
+      // who's here: first name (or nothing), the page they're on, and whether they're in a friends game
+      out.who = socks.slice(0, WHO_MAX).map(s => {
+        const r = s.att.rid ? this.data.rooms[s.att.rid] : null;
+        return { i: s.att.id, n: s.att.n || '', m: !!s.att.m, pg: s.att.pg || '', s: r ? (r.st === 'wait' ? 'w' : 'p') : '' };
+      });
+    }
+    return out;
   }
   broadcastPresence(exceptId) {
-    const msg = JSON.stringify(this.presence(exceptId));
+    const msg = JSON.stringify(this.presence(exceptId, true));
     for (const s of this.live(exceptId)) s.send(msg);
   }
 
   roomMsg(r) {
     return JSON.stringify({ t: 'room', now: this.io.now(), room: {
       id: r.id, g: r.g, v: r.v, st: r.st, at: r.at || 0, round: r.round || 1,
+      inv: r.inv ? { n: r.inv.n, acc: r.inv.acc, until: r.inv.until } : null,
       pl: r.pl.map(p => ({ id: p.id, n: p.n, m: !!p.m, fin: !!p.fin, sc: p.sc, lbl: p.lbl || '', again: !!p.again, left: !!p.left })),
     } });
   }
@@ -145,6 +226,7 @@ export class Hub {
     const r = this.data.rooms[a.rid];
     s.setAtt(Object.assign({}, a, { rid: '' }));
     if (!r) return;
+    if (r.inv && r.inv.from === a.id) this.uninvite(r, 'x', exceptId);
     const p = r.pl.find(q => q.id === a.id);
     if (p) {
       if (r.st === 'wait') r.pl = r.pl.filter(q => q.id !== a.id);
@@ -172,50 +254,97 @@ export class Hub {
       if (this.live().length > MAX_SOCKETS) { s.send(JSON.stringify({ t: 'full' })); s.close(4001, 'full'); return; }
       const tok = await this.io.maxToken();
       const did = String(m.did || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || rid(12);
-      const att = { id: a.id || rid(10), did, pg: String(m.pg || '').slice(0, 20), m: !!(tok && m.tok && m.tok === tok), rid: a.rid || '' };
+      const att = { id: a.id || rid(10), did, pg: String(m.pg || '').replace(/[^a-z0-9-]/g, '').slice(0, 20), m: !!(tok && m.tok && m.tok === tok), rid: a.rid || '', n: '' };
+      if (att.m) att.n = 'Max';
+      else if (m.n) { const c = this.checkName(att, m.n); if (c.ok) att.n = c.name; }
       s.setAtt(att);
       // the same device opened the site again (a second tab or a reload): close the old connection
       for (const o of this.live(att.id)) {
         if (o.att.did === did) { this.leaveRoom(o, o.att.id); o.close(4000, 'replaced'); }
       }
-      s.send(JSON.stringify({ t: 'hi', id: att.id, m: att.m, off: this.data.off, now: this.io.now() }));
+      s.send(JSON.stringify({ t: 'hi', id: att.id, m: att.m, n: att.n, off: this.data.off, now: this.io.now() }));
       if (this.tidy()) await this.save();
+      // a challenge that came in while this device was switching pages
+      for (const r of Object.values(this.data.rooms)) {
+        if (r.inv && !r.inv.acc && r.inv.did === did) { if (!r.inv.n && att.n) r.inv.n = att.n; s.send(JSON.stringify(this.chinMsg(r))); }
+      }
       this.broadcastPresence();
       return;
     }
     if (!a.id) return; // must say hello first
+    if (this.sweep()) await this.save();
+
+    if (m.t === 'me') {
+      const c = this.checkName(a, m.n);
+      if (!c.ok) { s.send(JSON.stringify({ t: 'mename', ok: false, why: c.why })); return; }
+      s.setAtt(Object.assign({}, a, { n: c.name }));
+      s.send(JSON.stringify({ t: 'mename', ok: true, n: c.name }));
+      this.broadcastPresence();
+      return;
+    }
+
+    if (m.t === 'cha') { // the answer to a challenge
+      const r = this.data.rooms[String(m.r || '')];
+      if (!r || !r.inv || r.inv.did !== a.did || r.inv.acc || this.data.off) { s.send(JSON.stringify({ t: 'chgone', r: String(m.r || '').slice(0, 12) })); return; }
+      if (!m.ok) {
+        this.data.cool[r.inv.fd + '>' + a.did] = this.io.now() + this.cfg.cool;
+        if (!r.inv.n && a.n) r.inv.n = a.n;
+        this.uninvite(r, 'no');
+      } else {
+        if (!r.inv.n && a.n) r.inv.n = a.n;
+        r.inv.acc = true; r.inv.until = this.io.now() + this.cfg.arrive;
+        this.sendRoom(r);
+        s.send(JSON.stringify({ t: 'chgo', r: r.id, g: r.g, v: r.v }));
+      }
+      await this.save();
+      this.broadcastPresence();
+      return;
+    }
 
     if (m.t === 'join') {
       if (this.data.off) { s.send(JSON.stringify({ t: 'closed' })); return; }
       const g = GAMES[m.g] ? m.g : null;
       if (!g) return;
-      let name;
-      if (a.m) name = 'Max';
-      else {
-        const c = cleanName(m.n);
-        if (!c.ok) { s.send(JSON.stringify({ t: 'name', why: c.why })); return; }
-        if (c.first === 'max') { s.send(JSON.stringify({ t: 'name', why: 'Max is already taken on this site. Try a nickname!' })); return; }
-        if (this.data.blocked.indexOf(c.key) >= 0 || this.data.blocked.indexOf(c.first) >= 0) { s.send(JSON.stringify({ t: 'name', why: 'Please pick a different name.' })); return; }
-        name = c.name;
-      }
+      const c = this.checkName(a, m.n || a.n);
+      if (!c.ok) { s.send(JSON.stringify({ t: 'name', why: c.why })); return; }
+      const name = c.name;
+      if (a.n !== name) s.setAtt(Object.assign({}, s.att, { n: name }));
       this.leaveRoom(s);
       const cfg = GAMES[g];
       const now = this.io.now();
       const want = g === 'golf' && cfg.variants.indexOf(m.v) >= 0 ? m.v : null;
-      const open = Object.values(this.data.rooms)
-        .filter(r => r.g === g && (!want || r.v === want) && r.pl.filter(p => !p.left).length < cfg.max &&
-          (r.st === 'wait' || (r.st === 'go' && r.at - now > 1500)))
-        .sort((x, y) => (y.st === 'go') - (x.st === 'go') || x.made - y.made);
-      let r = open[0];
+      const fresh = () => {
+        const x = { id: rid(8), g, v: g === 'golf' ? (want || cfg.def) : pick(cfg.levels), st: 'wait', at: 0, made: now, round: 1, pl: [] };
+        this.data.rooms[x.id] = x;
+        return x;
+      };
+      let r = null, target = null, chWhy = '';
+      // coming to play a friend who challenged me
+      if (m.room) {
+        const x = this.data.rooms[String(m.room)];
+        if (x && x.g === g && x.st === 'wait' && x.inv && x.inv.acc && x.inv.did === s.att.did) { r = x; r.inv = null; r.priv = false; }
+        else s.send(JSON.stringify({ t: 'chgone', r: String(m.room).slice(0, 12) }));
+      }
+      // challenging someone: a room of my own, kept for the two of us
+      if (!r && m.ch) {
+        target = this.byId(String(m.ch).slice(0, 20));
+        chWhy = this.canInvite(s.att, target, '');
+        if (!chWhy) r = fresh();
+      }
       if (!r) {
-        r = { id: rid(8), g, v: g === 'golf' ? (want || cfg.def) : pick(cfg.levels), st: 'wait', at: 0, made: now, round: 1, pl: [] };
-        this.data.rooms[r.id] = r;
+        const open = Object.values(this.data.rooms)
+          .filter(x => x.g === g && !x.priv && (!want || x.v === want) && x.pl.filter(p => !p.left).length < cfg.max &&
+            (x.st === 'wait' || (x.st === 'go' && x.at - now > 1500)))
+          .sort((x, y) => (y.st === 'go') - (x.st === 'go') || x.made - y.made);
+        r = open[0] || fresh();
       }
       // two players with the same name in one game get a number
       let shown = name, k = 2;
       while (r.pl.some(p => !p.left && p.n === shown)) shown = name + ' ' + (k++);
       r.pl.push({ id: a.id, n: shown, m: !!a.m, fin: false, sc: null, lbl: '', again: false, left: false });
-      s.setAtt(Object.assign({}, a, { rid: r.id }));
+      s.setAtt(Object.assign({}, s.att, { rid: r.id }));
+      if (m.ch && !chWhy && target) this.invite(s, r, target);
+      else if (m.ch) s.send(JSON.stringify({ t: 'chfail', why: chWhy || 'gone', n: target ? target.att.n : '' }));
       if (r.st === 'wait' && r.pl.filter(p => !p.left).length >= 2) { r.st = 'go'; r.at = now + COUNTDOWN_MS; }
       await this.save();
       this.sendRoom(r);
@@ -230,6 +359,23 @@ export class Hub {
       s.send(JSON.stringify({ t: 'left' }));
       await this.save();
       this.broadcastPresence();
+      return;
+    }
+
+    if (m.t === 'ch') { // challenge someone from the waiting room
+      if (!r || r.st !== 'wait' || r.pl.filter(p => !p.left).length !== 1) return;
+      const t = this.byId(String(m.to || '').slice(0, 20));
+      const why = this.canInvite(a, t, r.id);
+      if (why) { s.send(JSON.stringify({ t: 'chfail', why, n: t ? t.att.n : '' })); return; }
+      this.invite(s, r, t);
+      await this.save();
+      this.sendRoom(r);
+      this.broadcastPresence();
+      return;
+    }
+
+    if (m.t === 'chx') { // cancel my challenge
+      if (r && r.inv && r.inv.from === a.id) { this.uninvite(r, 'x'); await this.save(); this.broadcastPresence(); }
       return;
     }
 
@@ -313,6 +459,7 @@ export class Hub {
     if (act === 'off' || act === 'on') {
       this.data.off = act === 'off';
       if (this.data.off) {
+        for (const r of Object.values(this.data.rooms)) if (r.inv) this.uninvite(r, 'x');
         for (const s of this.live()) {
           if (s.att.rid) { this.leaveRoom(s); s.send(JSON.stringify({ t: 'closed' })); }
         }
@@ -335,6 +482,10 @@ export class Hub {
               if (s) { this.leaveRoom(s); s.send(JSON.stringify({ t: 'kicked' })); }
             }
           }
+        }
+        for (const s of this.live()) {
+          const sc = s.att.n ? cleanName(s.att.n) : null;
+          if (sc && sc.ok && (sc.key === key || sc.first === key)) s.setAtt(Object.assign({}, s.att, { n: '' }));
         }
       }
       await this.save();

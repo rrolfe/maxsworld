@@ -269,5 +269,6 @@ fetch('sites/card-vault/cards.json?t='+Date.now()).then(function(r){return r.jso
   document.getElementById('vTotal').textContent='$'+tot.toFixed(2);if(top)document.getElementById('vTop').textContent=top.name;
 }).catch(function(){});
 </script>
+<script src="games/mp/config.js"></script><script src="games/mp/mp.js"></script><script>window.MP&&MP.enabled()&&MP.here('home')</script>
 </body>
 </html>

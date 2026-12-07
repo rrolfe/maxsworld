@@ -12,12 +12,35 @@
      MP.quit()            leave the game
      MP.others()          [{id, n, m, d (their last state), fin, sc, lbl, left}]
      MP.chips(list)       small score strip: [{n, txt, me}]
+
+   On any other page: MP.here('turbo-kart') shows the player in "who's here" and lets challenges pop up.
+   Challenges: anyone waiting in a friends game (or using MP.lobby() on the arcade page) can challenge
+   someone who is online. The friend gets a popup; "Play!" takes them to the game and into that room.
 */
 (function () {
   'use strict';
   var CFG = window.MP_CFG || {};
   var REACT = ['👍', 'GG!', 'Rematch?', 'Nice one!', '😂', '🔥'];
-  var MP = window.MP = { ready: false, id: null, isMax: false, off: false, pres: null, room: null, inGame: false };
+  var MP = window.MP = { ready: false, id: null, isMax: false, n: '', off: false, pres: null, room: null, inGame: false };
+  // the games folder, worked out from where this file was loaded (works from the home page and every game)
+  var BASE = (function () {
+    var sc = document.currentScript || (function () { var a = document.getElementsByTagName('script'); return a[a.length - 1]; })();
+    var src = (sc && sc.src) || '';
+    return src.replace(/mp\/mp\.js(\?.*)?$/, '');
+  })();
+  var GAMES = {
+    golf: { t: 'Hole-in-One Golf', dir: 'hole-in-one-golf', e: '⛳', v: function (v) { return v === 'pro' ? 'Pro Course 🔥' : 'Course 1'; } },
+    sjb: { t: 'Super Jacob Brothers', dir: 'super-jacob-brothers', e: '🏃', v: function (v) { return v ? 'World ' + v + ' race' : 'Race'; } }
+  };
+  var PAGES = {
+    arcade: 'in the arcade', home: 'on Max’s World', golf: 'in Hole-in-One Golf', sjb: 'in Super Jacob Brothers',
+    'turbo-kart': 'playing Turbo Kart Worlds', 'galaxy-strike': 'playing Galaxy Strike', 'paper-plane': 'playing Paper Plane',
+    'critter-quest': 'playing Critter Quest', 'pixel-kickball': 'playing Pixel Kickball', 'pixel-wrestling': 'playing Pixel Wrestling',
+    'sky-hero': 'playing Sky Hero', 'sky-hero-classic': 'playing Sky Hero Classic', 'sky-strike': 'playing Sky Strike',
+    'sneaky-santa': 'playing Sneaky Santa', 'pixel-football': 'playing Pixel Football', 'pixel-soccer': 'playing Pixel Soccer'
+  };
+  function qp(k) { var m = location.search.match(new RegExp('[?&]' + k + '=([^&]*)')); return m ? decodeURIComponent(m[1]).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20) : ''; }
+  var qRoom = qp('room'), qCh = qp('ch'), qV = qp('v');
 
   function ls(k, v) {
     try {
@@ -58,7 +81,7 @@
     var me = ws;
     ws.onopen = function () {
       retry = 0;
-      me.send(JSON.stringify({ t: 'hi', did: did(), pg: page, tok: ls('mw.maxtok') || '' }));
+      me.send(JSON.stringify({ t: 'hi', did: did(), pg: page, tok: ls('mw.maxtok') || '', n: ls('mw.name') || '' }));
       clearInterval(pingT);
       pingT = setInterval(function () { if (me.readyState === 1) me.send('ping'); }, 25000);
     };
@@ -82,11 +105,32 @@
   function handle(m) {
     if (typeof m.now === 'number') offset = m.now - Date.now();
     if (m.t === 'hi') {
-      MP.ready = true; MP.id = m.id; MP.isMax = !!m.m; MP.off = !!m.off;
+      MP.ready = true; MP.id = m.id; MP.isMax = !!m.m; MP.off = !!m.off; MP.n = m.n || '';
       emit('ready');
       var p = pending; pending = []; for (var i = 0; i < p.length; i++) send(p[i]);
     } else if (m.t === 'pres') {
-      MP.pres = m; MP.off = !!m.off; emit('pres', m);
+      MP.pres = m; MP.off = !!m.off; emit('pres', m); friendsRefresh();
+    } else if (m.t === 'chin') {
+      chPopup(m);
+    } else if (m.t === 'chend') {
+      if (chCur && chCur.r === m.r) { chClose(); if (m.why === 'x') bubble((m.n || 'Your friend') + ' cancelled the challenge', 4000); }
+    } else if (m.t === 'chgo') {
+      var gi = GAMES[m.g];
+      if (gi) { chClose(); location.href = BASE + gi.dir + '/?mp=1&room=' + encodeURIComponent(m.r); }
+    } else if (m.t === 'chgone') {
+      if (chCur) { chClose(); bubble('That challenge is over', 4000); }
+      else bubble('That challenge ended. Finding you another game!', 4000);
+    } else if (m.t === 'chno') {
+      var who = m.n || 'Your friend';
+      bubble(m.why === 'no' ? who + ' can’t play right now' : m.why === 'late' ? who + ' didn’t make it' : who + ' didn’t answer', 4500);
+    } else if (m.t === 'chfail') {
+      var w2 = m.n || 'That player';
+      bubble(m.why === 'busy' ? w2 + ' is playing with friends right now' : m.why === 'busy2' ? w2 + ' already has a challenge waiting' :
+        m.why === 'cool' ? w2 + ' said not right now. Try again in a minute!' : m.why === 'fast' ? 'Wait a few seconds, then try again' :
+        m.why === 'off' ? 'Playing with friends is turned off right now' : w2 + ' isn’t here anymore', 4500);
+    } else if (m.t === 'mename') {
+      if (m.ok) { MP.n = m.n; ls('mw.name', m.n); }
+      if (lobbyOpen) lobby(m.ok ? '' : m.why);
     } else if (m.t === 'room') {
       var prev = MP.room; MP.room = m.room; roomChanged(prev, m.room);
     } else if (m.t === 'st') {
@@ -148,7 +192,26 @@
     '#mpv .msg{position:absolute;left:0;right:0;text-align:center;color:#fff;font-size:15px;font-weight:600;text-shadow:0 2px 3px #000;pointer-events:none}' +
     '#mpv .ft{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;padding:4px;background:#2f3a78}' +
     '#mpv .ft button{margin:2px;font-size:16px;padding:4px 8px}' +
-    '#mpv.mini canvas,#mpv.mini .ft,#mpv.mini .msg{display:none}';
+    '#mpv.mini canvas,#mpv.mini .ft,#mpv.mini .msg{display:none}' +
+    '#mpo .mp-fr{margin:12px 0 4px;text-align:left}' +
+    '#mpo .mp-fr h3{margin:0 0 4px;font-size:16px;text-align:center}' +
+    '#mpo .mp-fr li{background:#fff4e0}' +
+    '#mpo .mp-fr li b{margin:0 6px}' +
+    '#mpo .mp-fr li span.w{display:block;font-size:13px;color:#4a5280;font-weight:400}' +
+    '#mpo .mp-ch{font:inherit;font-size:15px;font-weight:600;padding:7px 9px;border:2px solid #1b2140;border-radius:12px;background:#ff6b5b;color:#fff;cursor:pointer;white-space:nowrap}' +
+    '#mpo .mp-none{font-size:15px;color:#4a5280;text-align:center}' +
+    '#mpo .mp-row{display:-webkit-flex;display:flex;gap:6px;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}' +
+    '#mpo .mp-row input{width:60%;margin:4px 0;font-size:19px}' +
+    '#mpo .mp-row .mp-btn{width:auto;margin:4px 0;padding:9px 14px;font-size:17px}' +
+    '#mpc{position:fixed;left:50%;top:10px;-webkit-transform:translateX(-50%);transform:translateX(-50%);z-index:9996;width:94%;max-width:360px;box-sizing:border-box;background:#fff;color:#1b2140;border:4px solid #1b2140;border-radius:18px;box-shadow:0 6px 0 #1b2140;padding:10px 12px 12px;text-align:center;font-family:"Fredoka","Trebuchet MS",system-ui,sans-serif;-webkit-animation:mpcIn .35s ease-out;animation:mpcIn .35s ease-out;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}' +
+    '@-webkit-keyframes mpcIn{from{-webkit-transform:translate(-50%,-140%)}to{-webkit-transform:translate(-50%,0)}}@keyframes mpcIn{from{transform:translate(-50%,-140%)}to{transform:translate(-50%,0)}}' +
+    '#mpc .t{font-size:20px;font-weight:700;line-height:1.2}' +
+    '#mpc .g{font-size:16px;margin:4px 0 6px}' +
+    '#mpc .bar{height:6px;background:#e3e8ff;border-radius:3px;overflow:hidden;margin:4px 0 8px}' +
+    '#mpc .bar i{display:block;height:100%;background:#ff6b5b;width:100%}' +
+    '#mpc .row{display:-webkit-flex;display:flex}' +
+    '#mpc button{-webkit-flex:1;flex:1;font:inherit;font-size:18px;font-weight:600;padding:10px 6px;margin:0 4px;border:3px solid #1b2140;border-radius:14px;cursor:pointer;box-shadow:0 3px 0 #1b2140}' +
+    '#mpc .yes{background:#19b394;color:#fff}#mpc .no{background:#fff;color:#1b2140}#mpc button:disabled{opacity:.6}';
 
   var root = null, bub = null, strip = null;
   function build() {
@@ -222,12 +285,12 @@
   function camStop() { clearInterval(camT); camT = null; if (cam) cam.style.display = 'none'; }
   window.addEventListener('resize', function () { if (cam && MP.inGame) setTimeout(camPlace, 120); });
   function card(html) { build(); root.innerHTML = '<div class="mp-card">' + html + '</div>'; root.className = 'on'; }
-  function hide() { if (root) { root.className = ''; root.innerHTML = ''; } }
+  function hide() { lobbyOpen = false; if (root) { root.className = ''; root.innerHTML = ''; } }
   function bind(id, fn) { var e = $(id); if (e) e.onclick = fn; }
-  function bubble(text) {
+  function bubble(text, ms) {
     build();
     var d = document.createElement('div'); d.textContent = text; bub.appendChild(d);
-    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 2600);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, ms || 2600);
     while (bub.childNodes.length > 3) bub.removeChild(bub.firstChild);
   }
   MP.toast = bubble;
@@ -283,12 +346,14 @@
     connect();
   };
   MP.watch = function (pg, fn) { page = pg; on('pres', fn); connect(); };
+  MP.here = function (pg) { page = pg; connect(); };
   MP.enabled = function () { return !!serverUrl() && !!window.WebSocket; };
 
   function vLabel(v) { return game && game.vLabel ? game.vLabel(v) : ''; }
 
   MP.play = function (v) {
     lastV = v === undefined ? null : v;
+    if (lastV == null && qV) lastV = qV;
     if (!MP.enabled()) return;
     if (!MP.ready) {
       card('<h2>👥 Play with friends</h2><p>Connecting to the arcade<span class="mp-dots"></span></p><button class="mp-btn ghost" id="mpX">Cancel</button>');
@@ -312,7 +377,7 @@
     if (n && !why) { join(); return; }
     showName(why || '');
   }
-  function showName(why) {
+  function showName(why, then) {
     card('<div class="mp-big">👥</div><h2>Play with friends</h2><p>What’s your name?</p>' +
       '<input id="mpN" maxlength="13" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Like: Liam B." value="' + esc(myName()) + '">' +
       '<div class="mp-err" id="mpE">' + esc(why || '') + '</div>' +
@@ -322,7 +387,7 @@
     function go() {
       var v = (inp.value || '').replace(/\s+/g, ' ').replace(/^\s|\s$/g, '');
       if (!/^[A-Za-z]{2,10}( [A-Za-z]\.?)?$/.test(v)) { $('mpE').textContent = 'Letters only: your first name, and a last initial if you want. Like: Liam B.'; return; }
-      ls('mw.name', v); join();
+      ls('mw.name', v); (then || join)();
     }
     bind('mpGo', go); bind('mpX', hide);
     inp.onkeydown = function (e) { if (e.keyCode === 13) go(); };
@@ -330,8 +395,11 @@
   }
   function join() {
     others = {}; finished = false;
-    card('<h2>👥 ' + esc(game ? game.title : '') + '</h2><p>Finding a game<span class="mp-dots"></span></p>');
-    send({ t: 'join', g: game.g, v: lastV, n: myName() });
+    var o = { t: 'join', g: game.g, v: lastV, n: myName() };
+    if (qRoom) { o.room = qRoom; qRoom = ''; } else if (qCh) { o.ch = qCh; qCh = ''; }
+    card('<h2>👥 ' + esc(game ? game.title : '') + '</h2><p>' + (o.room ? 'Joining your friend' : o.ch ? 'Sending your challenge' : 'Finding a game') + '<span class="mp-dots"></span></p>');
+    send(o);
+    try { if (o.room || o.ch) history.replaceState(null, '', location.pathname + '?mp=1'); } catch (e) { /* old browser */ }
   }
 
   function roomChanged(prev, r) {
@@ -362,16 +430,173 @@
     if (r.st === 'done') { results(r); }
   }
 
+  var invT = null, invChecked = false;
   function waiting(r) {
-    var v = vLabel(r.v);
+    var v = vLabel(r.v), inv = r.inv;
+    clearInterval(invT); invT = null;
+    if (inv) {
+      var who = esc(inv.n || 'your friend');
+      card('<div class="mp-big">⚔️</div><h2>' + esc(game.title) + '</h2>' + (v ? '<p><b>' + esc(v) + '</b></p>' : '') +
+        (inv.acc ? '<p>✅ <b>' + who + '</b> said yes!</p><p>On the way<span class="mp-dots"></span></p>'
+          : '<p>You challenged <b>' + who + '</b>!</p><p>Waiting for an answer<span class="mp-dots"></span> <b id="mpCt"></b></p>') +
+        playerList(r, false) +
+        '<button class="mp-btn coral" id="mpCx">Cancel challenge</button><button class="mp-btn ghost" id="mpX">Leave</button>');
+      bind('mpCx', function () { send({ t: 'chx' }); });
+      bind('mpX', MP.quit);
+      invChecked = false;
+      var tick = function () {
+        var left = Math.ceil((inv.until - MP.time()) / 1000), e = $('mpCt');
+        if (e) e.textContent = left > 0 ? left : '';
+        if (left < -1 && !invChecked) { invChecked = true; send({ t: 'chk' }); }
+      };
+      tick(); invT = setInterval(tick, 500);
+      return;
+    }
     card('<h2>👥 ' + esc(game.title) + '</h2>' + (v ? '<p><b>' + esc(v) + '</b></p>' : '') +
       '<p>Waiting for a friend to join<span class="mp-dots"></span></p>' + playerList(r, false) +
-      '<p style="font-size:14px;color:#4a5280">Friends can join from Max’s Arcade: tap <b>👥 Join</b> on ' + esc(game.title) + '.</p>' +
+      '<div class="mp-fr" id="mpF">' + friendsHtml(r, false) + '</div>' +
       reactRow() + '<button class="mp-btn ghost" id="mpX">Cancel</button>');
-    bindReacts();
+    bindReacts(); bindFriends();
     bind('mpX', MP.quit);
   }
-  function stopTimers() { clearTimeout(startT); clearInterval(cdT); startT = null; cdT = null; }
+
+  /* ---------------- who's here and challenges ---------------- */
+  function whereLabel(w) {
+    if (w.s === 'p') return 'playing with friends';
+    if (w.s === 'w') return 'waiting for friends';
+    return PAGES[w.pg] || 'on Max’s World';
+  }
+  // the people online I could challenge (not me, not the people already in my game)
+  function friendsHtml(r, lobbyMode) {
+    var who = (MP.pres && MP.pres.who) || [], mine = {}, i, list = [], h = '';
+    if (r) for (i = 0; i < r.pl.length; i++) mine[r.pl[i].id] = 1;
+    for (i = 0; i < who.length; i++) if (who[i].i !== MP.id && !mine[who[i].i]) list.push(who[i]);
+    list.sort(function (a, b) { return (a.s === 'p') - (b.s === 'p') || (b.n ? 1 : 0) - (a.n ? 1 : 0); });
+    if (!list.length) {
+      return lobbyMode ? '<p class="mp-none">Nobody else is here right now. When a friend opens Max’s World, they’ll show up here.</p>'
+        : '<p class="mp-none" style="font-size:14px">Friends can join from Max’s Arcade: tap <b>👥 Join</b> on ' + esc(game ? game.title : 'the game') + '. Or challenge someone when they’re online.</p>';
+    }
+    h += '<h3>' + (lobbyMode ? 'Online now' : 'Challenge someone who’s online:') + '</h3><ul class="mp-pl">';
+    for (i = 0; i < list.length && i < 8; i++) {
+      var w = list[i];
+      h += '<li><span>' + (w.m ? '⭐' : '🙂') + '</span><b>' + esc(w.n || 'Someone') + (w.m ? '<span class="mp-badge">MAX</span>' : '') +
+        '<span class="w">' + esc(whereLabel(w)) + '</span></b>' +
+        (w.s === 'p' ? '' : '<button class="mp-ch" data-ch="' + esc(w.i) + '" data-cn="' + esc(w.n) + '">⚔️ Challenge</button>') + '</li>';
+    }
+    if (list.length > 8) h += '<li><b>and ' + (list.length - 8) + ' more</b></li>';
+    return h + '</ul>';
+  }
+  function bindFriends() {
+    var bs = root ? root.querySelectorAll('[data-ch]') : [], i;
+    for (i = 0; i < bs.length; i++) bs[i].onclick = function () {
+      var id = this.getAttribute('data-ch'), n = this.getAttribute('data-cn');
+      if (lobbyOpen) { pickGame(id, n); return; }
+      this.disabled = true; this.textContent = 'Sending…';
+      send({ t: 'ch', to: id });
+    };
+  }
+  function friendsRefresh() {
+    var f = $('mpF');
+    if (!f) return;
+    if (lobbyOpen) { f.innerHTML = friendsHtml(null, true); bindFriends(); return; }
+    if (MP.room && MP.room.st === 'wait' && !MP.room.inv) { f.innerHTML = friendsHtml(MP.room, false); bindFriends(); }
+  }
+
+  // the arcade's "who's here" list
+  var lobbyOpen = false;
+  function lobby(why) {
+    lobbyOpen = true;
+    var me = MP.isMax ? 'Max' : MP.n, meHtml;
+    if (me && !why) meHtml = '<p>You: <b>' + esc(me) + '</b>' + (MP.isMax ? ' ⭐' : ' <a href="#" id="mpLc" style="font-size:14px">change</a>') + '</p>';
+    else meHtml = '<p style="font-size:15px">Add your name so friends know it’s you:</p><div class="mp-row"><input id="mpLn" maxlength="13" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Like: Liam B." value="' + esc(ls('mw.name') || '') + '"><button class="mp-btn" id="mpLs">Save</button></div><div class="mp-err" id="mpLe">' + esc(why || '') + '</div>';
+    card('<div class="mp-big">👀</div><h2>Who’s here</h2>' + meHtml + '<div class="mp-fr" id="mpF">' + friendsHtml(null, true) + '</div>' +
+      '<button class="mp-btn ghost" id="mpX">Close</button>');
+    bindFriends();
+    bind('mpX', function () { lobbyOpen = false; hide(); });
+    bind('mpLc', function (e) { if (e) e.preventDefault(); MP.n = ''; lobby(); });
+    var inp = $('mpLn');
+    var save = function () {
+      var v = (inp.value || '').replace(/\s+/g, ' ').replace(/^\s|\s$/g, '');
+      if (!/^[A-Za-z]{2,10}( [A-Za-z]\.?)?$/.test(v)) { $('mpLe').textContent = 'Letters only: your first name, and a last initial if you want.'; return; }
+      send({ t: 'me', n: v });
+    };
+    bind('mpLs', save);
+    if (inp) inp.onkeydown = function (e) { if (e.keyCode === 13) save(); };
+  }
+  MP.lobby = function () { if (MP.ready) lobby(); };
+  function pickGame(id, n) {
+    var nm = esc(n || 'them');
+    card('<div class="mp-big">⚔️</div><h2>Challenge ' + nm + '</h2><p>Pick a game:</p>' +
+      '<button class="mp-btn" data-pg="golf" data-v="c1">⛳ Golf · Course 1</button>' +
+      '<button class="mp-btn coral" data-pg="golf" data-v="pro">⛳ Golf · Pro Course 🔥</button>' +
+      '<button class="mp-btn blue" data-pg="sjb" data-v="">🏃 Super Jacob race</button>' +
+      '<button class="mp-btn ghost" id="mpB">◀ Back</button>');
+    bind('mpB', function () { lobby(); });
+    var bs = root.querySelectorAll('[data-pg]'), i;
+    for (i = 0; i < bs.length; i++) bs[i].onclick = function () {
+      var g = this.getAttribute('data-pg'), v = this.getAttribute('data-v');
+      var go = function () { lobbyOpen = false; location.href = BASE + GAMES[g].dir + '/?mp=1&ch=' + encodeURIComponent(id) + (v ? '&v=' + v : ''); };
+      if (MP.isMax || myName()) go(); else { lobbyOpen = false; showName('', go); }
+    };
+  }
+
+  // the popup on the friend's screen
+  var chCur = null, chT = null, chEl = null, chWait = null;
+  function chime() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      var ac = MP._ac || (MP._ac = new AC()), t = ac.currentTime;
+      [660, 880, 1175].forEach(function (f, k) {
+        var o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'triangle'; o.frequency.value = f; o.connect(g); g.connect(ac.destination);
+        g.gain.setValueAtTime(0.0001, t + k * 0.12); g.gain.exponentialRampToValueAtTime(0.18, t + k * 0.12 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + k * 0.12 + 0.25);
+        o.start(t + k * 0.12); o.stop(t + k * 0.12 + 0.3);
+      });
+    } catch (e) { /* no sound */ }
+  }
+  // a button that works even on game pages that block normal taps
+  function tap(el, fn) {
+    if (!el) return;
+    el.addEventListener('touchend', function (e) { e.preventDefault(); e.stopPropagation(); fn(); });
+    el.addEventListener('click', function (e) { e.stopPropagation(); fn(); });
+  }
+  function chPopup(m) {
+    var gi = GAMES[m.g];
+    if (!gi || MP.inGame) return;
+    build(); chClose();
+    chCur = m;
+    var off = m.now ? m.now - Date.now() : offset, until = m.until;
+    chEl = document.createElement('div'); chEl.id = 'mpc';
+    chEl.innerHTML = '<div class="t">⚔️ ' + esc(m.n || 'A friend') + (m.m ? ' ⭐' : '') + ' challenged you!</div>' +
+      '<div class="g">' + gi.e + ' ' + esc(gi.t) + ' · ' + esc(gi.v(m.v)) + '</div><div class="bar"><i id="mpcB"></i></div>' +
+      '<div class="row"><button class="yes" id="mpcY">▶ Play!</button><button class="no" id="mpcN">No thanks</button></div>';
+    document.body.appendChild(chEl);
+    ['touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup', 'pointerdown', 'pointerup'].forEach(function (ev) {
+      chEl.addEventListener(ev, function (e) { e.stopPropagation(); });
+    });
+    var total = Math.max(1000, until - (Date.now() + off));
+    tap($('mpcY'), function () {
+      if (!chCur) return;
+      $('mpcY').disabled = true; $('mpcN').disabled = true; $('mpcY').textContent = 'Let’s go!';
+      send({ t: 'cha', r: m.r, ok: true });
+      clearTimeout(chWait);
+      chWait = setTimeout(function () { if (chCur === m) { chClose(); bubble('Couldn’t reach the game. Try again!', 4000); } }, 8000);
+    });
+    tap($('mpcN'), function () { if (!chCur) return; send({ t: 'cha', r: m.r, ok: false }); chClose(); });
+    chT = setInterval(function () {
+      var left = until - (Date.now() + off), b = $('mpcB');
+      if (b) b.style.width = Math.max(0, Math.min(100, 100 * left / total)) + '%';
+      if (left <= 0 && !($('mpcY') && $('mpcY').disabled)) chClose();
+    }, 200);
+    chime();
+  }
+  function chClose() {
+    clearInterval(chT); clearTimeout(chWait); chT = null; chCur = null;
+    if (chEl && chEl.parentNode) chEl.parentNode.removeChild(chEl);
+    chEl = null;
+  }
+  function stopTimers() { clearTimeout(startT); clearInterval(cdT); clearInterval(invT); startT = null; cdT = null; invT = null; }
   function countdown(r) {
     stopTimers();
     var v = vLabel(r.v);

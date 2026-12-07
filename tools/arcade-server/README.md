@@ -19,9 +19,11 @@ Lets friends play the arcade games together from their own homes: who's online, 
 
 ## Protocol (JSON over the WebSocket)
 
-From the browser: `hi {did, pg, tok}`, `join {g, v, n}`, `leave`, `st {d}` (progress, at most 15 a second), `fin {sc, lbl}` (lower score wins), `re {i}` (reactions 0–5), `again` (rematch), and the plain text `ping` every 25 s.
+From the browser: `hi {did, pg, tok, n}`, `join {g, v, n, room?, ch?}`, `me {n}` (set my name for the list), `ch {to}` (challenge from the waiting room), `chx` (cancel it), `cha {r, ok}` (answer a challenge), `chk` (check a challenge's time), `leave`, `st {d}` (progress, at most 15 a second), `fin {sc, lbl}` (lower score wins), `re {i}` (reactions 0–5), `again` (rematch), and the plain text `ping` every 25 s.
 
-From the server: `hi {id, m, off, now}`, `pres {on, games:{golf:{p,w}, sjb:{p,w}}, off}`, `room {room:{id,g,v,st:'wait'|'go'|'done',at,round,pl:[…]}}`, `st {id, d}`, `re {id, n, i}`, `name {why}`, `closed`, `kicked`, `left`, `full`.
+From the server: `hi {id, m, n, off, now}`, `pres {on, games:{golf:{p,w}, sjb:{p,w}}, off, who:[{i,n,m,pg,s}]}`, `room {room:{id,g,v,st:'wait'|'go'|'done',at,round,inv,pl:[…]}}`, `chin {r,n,m,g,v,until}` (you were challenged), `chgo {r,g,v}` (go to the game), `chend`, `chgone`, `chno {n, why}`, `chfail {n, why}`, `mename {ok, n, why}`, `st {id, d}`, `re {id, n, i}`, `name {why}`, `closed`, `kicked`, `left`, `full`.
+
+Challenges: a player waiting alone can challenge one person who is online (anywhere on Max's World: every game page and the home page connect). The friend has 30 seconds to answer and 45 seconds to arrive after saying yes. One challenge per person at a time; after "No thanks" the same friend can't ask again for a minute. A challenge room is kept for the two of them; if the answer is no, it opens up to anyone again.
 
 Games: `golf` (variants `c1`, `pro`), `sjb` (the server picks a level from 1-1 … 4-2; boss levels are left out). Up to 4 players per game. When the second player joins, a 5-second countdown starts.
 
@@ -30,6 +32,7 @@ Games: `golf` (variants `c1`, `pro`), `sjb` (the server picks a level from 1-1 �
 ```
 node test/server.mjs 8899 ../..    # local copy of the server, also serves the site
 node test/hub.test.mjs             # 44 protocol checks
+node test/challenge.test.mjs       # challenges, with a pretend clock (no server needed)
 ```
 
 Open a page with `?mpserver=http://127.0.0.1:8899` once to point that browser at the local server (stored in localStorage `mw.mpServer`; clear it to go back).

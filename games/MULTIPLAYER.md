@@ -27,6 +27,7 @@ Agreed with Rob on Dec 7, 2026. **Step 1 is built** (Dec 7): the online counter,
 - **Super Jacob Brothers:** everyone races the same level (picked at random, no boss levels). Other racers show as see-through Jacobs with their names. Shop power-ups are off in a race, falling just sends you back (no lives lost), and the secret world warps are closed. The strip shows how far along each player is and the race clock. First to the goal pole wins.
 - After every game: results, reactions and Rematch (a new random level for Super Jacob).
 - **Friend cam** (added Dec 7): a small window in the corner shows a friend's game live: in Golf their hole, ball and aim line; in Super Jacob the level around them as they run (enemies left out, because each player has their own). ⇄ switches between friends, – shrinks the window. **😀 Send a reaction** under it sends emojis during play.
+- **Challenges** (added Dec 7): friends don't have to press Play at the same moment. The arcade shows who's here ("Here now: Liam B. and 1 more") with **⚔️ Challenge a friend**, and the waiting room lists everyone online with a ⚔️ Challenge button. The friend gets a popup wherever they are on Max's World (any game or the home page): "Max challenged you! Golf · Pro Course" with **▶ Play!** / **No thanks** and 30 seconds to answer. Play takes them straight into the game with the challenger. Players with no name show as "Someone" and can add a name from the list.
 
 ## Which games, in order
 

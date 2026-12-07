@@ -49,6 +49,9 @@
   .soon:hover{transform:none}
   .online{display:none;margin:-14px 0 24px;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-size:16px;color:#fff;width:fit-content}
   .online.on{display:block}
+  .online .names{display:block;margin-top:6px;font-size:14px;color:var(--soft)}
+  .online .chal{display:none;margin-top:10px;background:#ff6b5b;color:#fff;border:0;border-radius:8px;padding:9px 12px;font-size:10px;cursor:pointer;font-family:inherit}
+  .online.others .chal{display:inline-block}
   .online b{color:#5dff9b}
   .online .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#5dff9b;margin-right:8px;box-shadow:0 0 8px #5dff9b;animation:blink 1.6s infinite}
   @keyframes blink{50%{opacity:.35}}
@@ -63,7 +66,7 @@
   <a class="back px" href="../">◀ Max's World</a>
   <h1 class="px">Max's Arcade</h1>
   <p class="tag">Every game Max makes shows up here.</p>
-  <div class="online" id="online"><span class="dot"></span><b id="onN">1</b> <span id="onT">online now</span></div>
+  <div class="online" id="online"><span class="dot"></span><b id="onN">1</b> <span id="onT">online now</span><span class="names" id="onW"></span><button class="chal px" id="onC">⚔️ CHALLENGE A FRIEND</button></div>
   <div class="grid">
     <a class="card" href="hole-in-one-golf/">
       <img src="../previews/hole-in-one-golf.png" alt="Hole-in-One Golf: a smooth golf course with a pond, a wooden bridge and a dotted line leading the ball to the flag" width="1280" height="720">
@@ -193,6 +196,7 @@
       if(card) location.href=card.getAttribute('href')+'?mp=1';
     });
   }
+  document.getElementById('onC').addEventListener('click',function(){ MP.lobby(); });
   MP.watch('arcade',function(p){
     var box=document.getElementById('online');
     if(!p){ box.className='online'; for(i=0;i<pills.length;i++) pills[i].className='mpj px'; return; }
@@ -200,7 +204,17 @@
     var playing=0, k; for(k in p.games){ playing+=p.games[k].p; }
     document.getElementById('onN').textContent=p.on;
     document.getElementById('onT').textContent=(p.on===1?'player online':'players online')+(playing?' · '+playing+' playing together':'');
-    box.className='online on';
+    // the names of the others here
+    var who=(p.who||[]).filter(function(w){ return w.i!==MP.id; }), named=[], anon=0;
+    for(k=0;k<who.length;k++){ if(who[k].n) named.push(who[k].n+(who[k].m?' ⭐':'')); else anon++; }
+    var txt='';
+    if(named.length||anon){
+      if(named.length>4){ anon+=named.length-4; named=named.slice(0,4); }
+      if(anon) named.push(named.length?(anon===1?'1 more':anon+' more'):(anon===1?'someone':anon+' players'));
+      txt='Here now: '+(named.length>1?named.slice(0,-1).join(', ')+' and '+named[named.length-1]:named[0]);
+    }
+    document.getElementById('onW').textContent=txt;
+    box.className='online on'+(who.length?' others':'');
     for(i=0;i<pills.length;i++){
       var g=p.games[pills[i].getAttribute('data-mp')]||{p:0,w:0};
       if(g.w>0){ pills[i].textContent='👥 '+g.w+' WAITING · JOIN!'; pills[i].className='mpj px on hot'; }

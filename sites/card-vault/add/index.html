@@ -170,7 +170,7 @@ function refresh(){
   $('pickBtn').style.display = job ? 'none' : '';
   if (!preparing) $('count').textContent = photos.length ? photos.length + ' photo' + (photos.length > 1 ? 's' : '') + ' ready' + (photos.length >= MAX ? ' (that\'s the most at once; send these, then add more!)' : '') : '';
   var hint = '';
-  if (!busy && photos.length) { if (!okName) hint = 'Type your first name in step 1.'; else if (!$('grownup').checked) hint = 'Check the grown-up box in step 1.'; else if (!TICKET) hint = 'Tap your secret animal in step 2.'; }
+  if (!busy && photos.length) { if (!okName) hint = 'Type your first name in step 1.'; else if (!$('grownup').checked) hint = 'Check the grown-up box in step 1.'; else if (!TICKET) hint = document.querySelector('#keyBox .an.on') ? '👆 Almost! Tap the same animal again in step 2 to save it.' : 'Tap your secret animal in step 2.'; }
   if (!busy) { $('msg').className = 'msg'; $('msg').textContent = hint; }
 }
 ['first','init'].forEach(function(id){ $(id).addEventListener('input', function(){ refresh(); clearTimeout(keyT); keyT = setTimeout(checkName, 600); }); });
@@ -193,7 +193,7 @@ function checkName(){
 }
 function mountKey(slug, r){
   if (!r || !r.ok) { $('keyBox').innerHTML = '<p class="wait">' + ((r && r.error) || 'Something went wrong.') + '</p>'; return; }
-  AnimalPass.mount($('keyBox'), { slug: slug, name: displayName(), mode: r.has ? 'check' : 'set', lock: r.lock, onTicket: function(t){ if (slug === keySlug) { TICKET = t; refresh(); } } });
+  AnimalPass.mount($('keyBox'), { slug: slug, name: displayName(), mode: r.has ? 'check' : 'set', lock: r.lock, onPick: refresh, onTicket: function(t){ if (slug === keySlug) { TICKET = t; refresh(); } } });
 }
 $('grownup').addEventListener('change', refresh);
 

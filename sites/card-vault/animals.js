@@ -20,7 +20,7 @@
     ['turtle', '🐢', 'Turtle'], ['octopus', '🐙', 'Octopus'], ['shark', '🦈', 'Shark'], ['dino', '🦖', 'Dino'], ['capybara', CAPY, 'Capybara']
   ];
   var CSS = '.ap{text-align:center}.ap h3{font:26px/1.15 "Lilita One",system-ui,sans-serif;margin:0 0 6px}' +
-    '.ap .say{font:800 16px/1.45 Nunito,system-ui,sans-serif;margin:4px 0 10px;min-height:1.4em}.ap .say.bad{color:#dc2626}.ap .say.good{color:#15803d}' +
+    '.ap .say{font:800 16px/1.45 Nunito,system-ui,sans-serif;margin:4px 0 10px;min-height:1.4em}.ap .say.bad{color:#dc2626}.ap .say.good{color:#15803d}.ap .say.next{color:#16213e;background:#fff3c4;border:2px solid #f59e0b;border-radius:12px;padding:6px 10px}' +
     '.ap .grid5{display:grid;grid-template-columns:repeat(5,1fr);grid-gap:8px;gap:8px;max-width:520px;margin:0 auto}' +
     '.ap .an{display:block;width:100%;background:#fff;border:3px solid #16213e;border-radius:16px;padding:6px 2px 4px;cursor:pointer;box-shadow:0 4px 0 #16213e;font-family:Nunito,system-ui,sans-serif;color:#16213e;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}' +
     '.ap .an .e{display:block;font-size:34px;line-height:1.15;height:40px}.ap .an .e svg{width:38px;height:38px;display:inline-block;vertical-align:top}' +
@@ -85,7 +85,7 @@
       if (busy) return;
       var a = labelOf(id);
       if (o.mode === 'set') {
-        if (!first) { first = id; mark(id); say('Now tap the <b>same animal</b> again to be sure.'); return; }
+        if (!first) { first = id; mark(id); say('👆 Good pick! Now tap the <b>' + a[2] + '</b> one more time to save it.', 'next'); if (o.onPick) o.onPick(id); return; }
         if (first !== id) { first = null; mark(''); shake(); say('Those didn’t match. Pick your animal again.', 'bad'); return; }
         busy = true; disable(true); say('Saving your secret animal…');
         postJSON('/vault/key', { slug: o.slug, name: o.name, a: id, set: true }).then(function (r) {

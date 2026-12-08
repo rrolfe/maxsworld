@@ -177,7 +177,7 @@ nav.jump a.fr:after{content:'NEW';position:absolute;top:-12px;right:-10px;backgr
   <div class="hero">
     <h1 id="title">MAX'S CARD VAULT<span class="sub">MY CARD COLLECTION</span></h1>
     <div class="tag" id="tagline">See which cards are the rarest, how much they're worth, and learn to read every symbol on a card!</div>
-    <nav class="jump" id="jump"><a href="#friends" class="fr">👫 Friends' Binders</a><a href="#binder">🃏 My Binder</a><a href="#school">🎓 Card School</a><a href="#add">📸 Add Cards</a></nav>
+    <nav class="jump" id="jump"><a href="#friends" class="fr">👫 Friends' Binders</a><a href="#binder">🃏 My Binder</a><a href="#school">🎓 Card School</a><a href="#add">📸 Add Cards</a><a href="#" id="editBtn">✏️ Change my binder</a></nav>
   </div>
 
   <section class="fstrip" id="friendsWrap">
@@ -335,6 +335,7 @@ function chgHtml(d){if(d==null||Math.abs(d)<.005)return'';return `<span class="c
 let DATA={cards:[]},sortK='value',query='',typeF='';
 const FRIEND=(location.search.match(/[?&]b=([a-z0-9-]{1,24})(?:&|$)/)||[])[1]||'';
 const BASE=FRIEND?'friends/'+FRIEND+'/':'';
+const OWNKEY=FRIEND||(window.VAULT_CFG&&window.VAULT_CFG.maxSlug)||'max-r'; // whose secret animal unlocks "Change my binder"
 let OWNER='Max',FRIENDS=[];
 let REMOVED=new Set(),EDIT=null; // cards a friend took out; EDIT={t,out:Set} while they change their binder
 const kept=()=>DATA.cards.filter(c=>!REMOVED.has(c.id));
@@ -404,16 +405,16 @@ function askAnimal(after){
  $('dlg').className='dlg key';$('dlg').style.removeProperty('--tc');
  $('dlg').innerHTML=`<button class="x" id="dx" aria-label="Close">✕</button><h3 id="dName" style="text-align:center;font-size:30px;margin:6px 0 4px">✏️ Change ${esc(OWNER)}'s binder</h3><div id="apBox"><p style="text-align:center;font-weight:800;color:var(--soft)">Checking…</p></div>`;
  $('ov').classList.remove('hidden');document.body.style.overflow='hidden';$('dx').onclick=close;
- const go=(r)=>AnimalPass.mount($('apBox'),{slug:FRIEND,name:OWNER,mode:r&&r.has?'check':'set',lock:r&&r.lock,onTicket:t=>setTimeout(()=>after?after(t):startEdit(t),700)});
- if(AnimalPass.ticket(FRIEND))go({has:true});
- else AnimalPass.who(FRIEND).then(go).catch(()=>{$('apBox').innerHTML='<p style="text-align:center;font-weight:800">Couldn\'t reach the Card Vault. Check the Wi-Fi and try again.</p>';});}
+ const go=(r)=>AnimalPass.mount($('apBox'),{slug:OWNKEY,name:OWNER,mode:r&&r.has?'check':'set',lock:r&&r.lock,onTicket:t=>setTimeout(()=>after?after(t):startEdit(t),700)});
+ if(AnimalPass.ticket(OWNKEY))go({has:true});
+ else AnimalPass.who(OWNKEY).then(go).catch(()=>{$('apBox').innerHTML='<p style="text-align:center;font-weight:800">Couldn\'t reach the Card Vault. Check the Wi-Fi and try again.</p>';});}
 $('editCancel').addEventListener('click',stopEdit);
 $('editSave').addEventListener('click',()=>{const rm=[...EDIT.out].filter(id=>!REMOVED.has(id)),back=[...REMOVED].filter(id=>!EDIT.out.has(id));
  if(!rm.length&&!back.length){stopEdit();return;}
  $('editSave').disabled=true;
- AnimalPass.edit(FRIEND,EDIT.t,rm,back).then(r=>{$('editSave').disabled=false;
+ AnimalPass.edit(OWNKEY,EDIT.t,rm,back).then(r=>{$('editSave').disabled=false;
   if(r&&r.ok){REMOVED=new Set(r.ids);stopEdit();toast('✅ Saved! Your binder is up to date.');}
-  else if(r&&r.why==='ticket'){AnimalPass.forget(FRIEND);askAnimal(t=>{if(EDIT)EDIT.t=t;close();toast('Unlocked! Tap Save again.');});}
+  else if(r&&r.why==='ticket'){AnimalPass.forget(OWNKEY);askAnimal(t=>{if(EDIT)EDIT.t=t;close();toast('Unlocked! Tap Save again.');});}
   else toast((r&&r.error)||'Something went wrong. Try again.');}).catch(()=>{$('editSave').disabled=false;toast('Couldn\'t reach the Card Vault. Try again.');});});
 let robotTimer=null;
 let MINE=false;
@@ -440,13 +441,13 @@ function setupFriend(){
  const eb=document.querySelector('#empty .btn');if(eb){eb.href='add/';eb.textContent='📸 Add cards';}const eh=document.querySelector('#empty h3');if(eh)eh.textContent='No cards here yet!';
  $('sDateNote').textContent='Friends\' prices are updated about once a month';
  return f;}
-const loadRemoved=()=>window.AnimalPass&&AnimalPass.base()?AnimalPass.removed(FRIEND).then(r=>{if(r&&r.ok&&!EDIT){REMOVED=new Set(r.ids||[]);render();}}).catch(()=>{}):Promise.resolve();
+const loadRemoved=()=>window.AnimalPass&&AnimalPass.base()?AnimalPass.removed(OWNKEY).then(r=>{if(r&&r.ok&&!EDIT){REMOVED=new Set(r.ids||[]);render();}}).catch(()=>{}):Promise.resolve();
 window.onRobotDone=()=>{loadCards();if(FRIEND)loadFriends();};
 if(window.RobotStatus)MINE=RobotStatus.mount($('robot'),FRIEND||window.VAULT_CFG.maxSlug,FRIEND?'add/?b='+FRIEND:'add/');
 if(FRIEND){loadFriends().then(()=>{setupFriend();loadRemoved();return loadCards();}).then(has=>{const f=FRIENDS.find(x=>x.slug===FRIEND);robotPanel(f,has);
   setInterval(()=>{const before=FRIENDS.find(x=>x.slug===FRIEND);if(before&&before.status==='ready'&&$('robot').classList.contains('hidden'))return;
    loadFriends().then(()=>loadCards()).then(h=>{robotPanel(FRIENDS.find(x=>x.slug===FRIEND),h);});},120000);});}
-else{loadCards();loadFriends().then(()=>{friendTiles({});if(window.AnimalPass&&AnimalPass.base())AnimalPass.removed('').then(r=>{if(r&&r.ok)friendTiles(r.all||{});}).catch(()=>{});});}
+else{$('editBtn').addEventListener('click',e=>{e.preventDefault();if(!EDIT)askAnimal();});loadRemoved();loadCards();loadFriends().then(()=>{friendTiles({});if(window.AnimalPass&&AnimalPass.base())AnimalPass.removed('').then(r=>{if(r&&r.ok)friendTiles(r.all||{});}).catch(()=>{});});}
 if(!FRIEND)fetch('https://api.github.com/repos/rrolfe/maxsworld/contents/sites/card-vault/inbox').then(r=>r.ok?r.json():[]).then(a=>{const n=(Array.isArray(a)?a:[]).filter(f=>f.type==='file'&&/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name)).length;
  $('inbox').textContent=n?`📥 ${n} photo${n>1?'s':''} waiting for the Card Agent`:'📥 Inbox is empty';}).catch(()=>{});
 render();

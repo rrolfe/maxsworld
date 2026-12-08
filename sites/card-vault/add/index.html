@@ -122,7 +122,7 @@
   <div class="panel done hidden" id="done">
     <div class="big" id="doneBig">Got it!</div>
     <p style="margin:0;font:800 18px var(--f)" id="doneSub"></p>
-    <div class="clock"><span>🤖 The Card Robot's next check</span><b id="clock">--:--</b><span id="clockNote">It checks the mailbox every hour from 7 AM to 9 PM.</span></div>
+    <div class="clock"><span>🤖 When the Card Robot starts</span><b id="clock">Right away!</b><span id="clockNote">The Card Robot starts on your binder as soon as all your photos arrive.</span></div>
     <p style="font:700 16px/1.5 var(--f);margin:10px 0 16px"><span id="estimate">After that, a whole binder takes about <b>30–60 minutes</b>.</span> Your binder page fills up with your cards, their rarity and what they're worth.</p>
     <a class="btn" id="myBinder" href="../">👀 See my binder page</a>
     <p class="small">Tip: bookmark your binder page so you can come back to it.</p>
@@ -283,18 +283,18 @@ var timer = null;
 function finished(name, slug, n){
   busy = false; photos = []; job = null; $('first').disabled = $('init').disabled = false;
   var per = CFG.pagesPerHour || 40, hrs = Math.ceil(n / per);
-  $('estimate').innerHTML = n <= per ? 'After that, a whole binder takes about <b>30–60 minutes</b>.' : 'Big binder! The Card Robot does about ' + per + ' pages an hour, so yours will take about <b>' + hrs + ' hours</b> (it works from 7 AM to 9 PM). Your cards show up as it goes.';
+  $('estimate').innerHTML = n <= per ? 'After that, a whole binder takes about <b>30–60 minutes</b>.' : 'Big binder! The Card Robot does about ' + per + ' pages an hour, so yours will take about <b>' + hrs + ' hours</b>. Your cards show up as it goes.';
   $('form').classList.add('hidden'); $('done').classList.remove('hidden');
   $('doneBig').textContent = '✅ Got all ' + n + ' photo' + (n > 1 ? 's' : '') + ', ' + name.split(' ')[0] + '!';
   $('doneSub').textContent = 'They\'re safe in the Card Mailbox.';
-  $('myBinder').href = '../?b=' + slug;
+  $('myBinder').href = slug === CFG.maxSlug ? '../' : '../?b=' + slug;
   tick(); clearInterval(timer); timer = setInterval(tick, 1000);
   window.scrollTo(0, 0);
 }
 function tick(){
-  var ms = window.nextRobotMs(new Date());
-  $('clock').textContent = window.robotWhen(ms).replace(/^in /, '');
-  $('clockNote').textContent = ms > 3 * 3600e3 ? 'The Card Robot is asleep 💤 Your photos are safe until morning.' : 'It checks the mailbox every hour from 7 AM to 9 PM.';
+  var r = window.robotSoon();
+  $('clock').textContent = r.big;
+  $('clockNote').textContent = r.note;
 }
 $('again').addEventListener('click', function(){
   clearInterval(timer); job = null; $('done').classList.add('hidden'); $('form').classList.remove('hidden');

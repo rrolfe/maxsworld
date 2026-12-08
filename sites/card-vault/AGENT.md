@@ -1,8 +1,8 @@
-# Card Agent instructions (weekly)
+# Card Agent instructions (monthly price check, and adding Max's cards)
 
 You maintain **Max's Card Vault** (`sites/card-vault/` in the `rrolfe/maxsworld` repo, live at https://rrolfe.github.io/maxsworld/sites/card-vault/). Max is 7. Write everything he reads in short, simple, cheerful sentences.
 
-Each run does two jobs: **add new cards from the inbox**, then **update every price**. Finish by committing and pushing to `main`.
+The monthly run (the 1st of each month) does two jobs: **add any new cards from the inbox**, then **update prices** for Max and every friend. Finish by committing and pushing to `main`. Max's new cards usually arrive through the "Add your binder" page instead, and the Card Robot adds them right away (see `FRIENDS-ROBOT.md`); the robot also uses section 1 below for identifying cards.
 
 ## 1. Add new cards from `inbox/`
 
@@ -23,13 +23,14 @@ If you can't identify a card confidently, still add it with your best guess, and
 
 **Basic Energy** cards get `"noPrice": true`, `"value": null` and an empty `history`.
 
-## 2. Update prices (every card)
+## 2. Update prices (monthly)
 
 - Skip cards with `"fake": true` or `"noPrice": true`.
+- To save time, skip cards whose `value` is under $1 **unless** their `checked` date is 6 or more months old (or missing). Cards with a `null` value are always tried.
 - For each other card, fetch `sourceUrl` and read the **Ungraded** price in USD. If there's no `sourceUrl`, or it is a `search-products` link, find the exact product page for that set and number and replace `sourceUrl` with it. A fast way is the set's list page, `https://www.pricecharting.com/console/<set-slug>`, which is sorted by price; add `?cursor=150` or `?cursor=300` for cheaper cards. If the page 404s, search and fix the URL.
 - If `value` is `null` and you find a price, set it and remove the "No price found yet" sentence from `note`. If a card has a "Needs a check" note and you can confirm it, fix the card and clear that note.
-- Set `value` to that price (a number), set `checked` to today's date (YYYY-MM-DD), and append `{"d": "<today>", "v": <value>}` to `history`. Keep at most 52 history entries, and never add two entries with the same date.
-- If a price can't be found this week, keep the old `value`, don't add a history entry, and leave `checked` as it was.
+- Set `value` to that price (a number), set `checked` to today's date (YYYY-MM-DD), and append `{"d": "<today>", "v": <value>}` to `history`. Keep at most 60 history entries, and never add two entries with the same date.
+- If a price can't be found this time, keep the old `value`, don't add a history entry, and leave `checked` as it was.
 - Set the top-level `"updated"` to today's date.
 
 ## Card object schema (`cards.json` → `cards[]`)
@@ -73,4 +74,4 @@ Optional fields: `lang`, `localName`, `fake`, `fakeWhy`, `noPrice`. `type` can a
 
 ## Friends' binders (monthly)
 
-Friends' binders live in `sites/card-vault/friends/<slug>/cards.json`. The hourly Card Robot adds them by following `FRIENDS-ROBOT.md`. During your weekly run, refresh a friend's prices **only** if their `updated` date is 28 or more days old. Use the same pricing rules as above. Afterward, update that friend's entry in `friends/index.json`: `value` (sum, not counting fakes), `top` and `updated`. Don't change `status`, and don't touch a friend whose status is `working`.
+Friends' binders live in `sites/card-vault/friends/<slug>/cards.json`. The Card Robot adds them by following `FRIENDS-ROBOT.md`, pricing every card as it adds it. In the monthly run, update every friend's prices with the same rules as section 2 (including the under-$1 rule), and set their top-level `updated`. Afterward, update that friend's entry in `friends/index.json`: `value` (sum, not counting fakes), `top` and `updated`. Don't change `status`, and skip a friend whose status is `working` or `waiting` (the robot is busy with them). Leave cards a friend took out alone; that list lives on the server.

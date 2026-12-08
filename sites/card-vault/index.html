@@ -420,9 +420,9 @@ function robotPanel(f,hasCards){const el=$('robot');clearInterval(robotTimer);
  if(f&&f.status==='working'){const pct=f.total?Math.round((f.done||0)/f.total*100):5;
   el.innerHTML=`<h3>🤖 The Card Robot is working on this binder!</h3><div class="pbar"><i style="width:${pct}%"></i></div><p>${f.done||0} of ${f.total||'?'} cards done. This page updates by itself.</p>`;el.classList.remove('hidden');return;}
  if(!f&&!sentHere&&hasCards){el.classList.add('hidden');return;}
- const draw=()=>{const ms=window.nextRobotMs(new Date());el.innerHTML=`<h3>${f||sentHere?'⏳ Your photos are in the Card Mailbox!':'🔎 This binder is empty so far'}</h3>
-  <div class="clock"><span>🤖 The Card Robot's next check</span><b>${window.robotWhen(ms).replace(/^in /,'')}</b><span>${ms>3*3600e3?'The robot is asleep 💤 until morning.':'It checks every hour from 7 AM to 9 PM.'}</span></div>
-  <p>${f||sentHere?'After that, the robot does about '+(window.VAULT_CFG.pagesPerHour||40)+' binder pages an hour. Cards show up as it goes, and this page updates by itself.':'If you just sent photos, they\'ll show up after the Card Robot\'s next check. Or <a href="add/">add your binder</a>!'}</p>`;};
+ const draw=()=>{const r=window.robotSoon();el.innerHTML=`<h3>${f||sentHere?'⏳ Your photos are in the Card Mailbox!':'🔎 This binder is empty so far'}</h3>
+  <div class="clock"><span>🤖 When the Card Robot starts</span><b>${r.big}</b><span>${r.note}</span></div>
+  <p>${f||sentHere?'The robot does about '+(window.VAULT_CFG.pagesPerHour||40)+' binder pages an hour. Cards show up as it goes, and this page updates by itself.':'If you just sent photos, the Card Robot is starting on them. Or <a href="add/">add your binder</a>!'}</p>`;};
  draw();robotTimer=setInterval(draw,1000);el.classList.remove('hidden');}
 function setupFriend(){
  const f=FRIENDS.find(x=>x.slug===FRIEND);if(f&&f.name)OWNER=f.name;

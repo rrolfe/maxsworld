@@ -1,6 +1,6 @@
 # Card Robot: friends' binders
 
-The robot runs every hour, 7 AM to 9 PM Pacific. Friends upload binder photos on `sites/card-vault/add/`. The **Card Mailbox** (a Cloudflare Worker, `tools/card-mailbox/worker.js`) saves them to the **private** repo `rrolfe/maxsworld-inbox`, as:
+The robot starts by itself as soon as an upload has fully arrived in the mailbox (a GitHub Action in `rrolfe/maxsworld-inbox`, `.github/workflows/card-robot.yml`), any time of day. Friends upload binder photos on `sites/card-vault/add/`. The **Card Mailbox** (a Cloudflare Worker, `tools/card-mailbox/worker.js`) saves them to the **private** repo `rrolfe/maxsworld-inbox`, as:
 
 ```
 inbox/<slug>__<uploadId>/info.json   {"name":"Liam B.","slug":"liam-b","upload":"…","photos":12,"at":"ISO time"}
@@ -11,11 +11,13 @@ Your job is to turn them into binder pages on Max's public site, `rrolfe/maxswor
 
 **Secret animals (added Dec 7):** friends lock their binder with a secret animal. Pages send photos to the Max's World server (`tools/arcade-server`, `/vault/upload`), which checks the animal and passes the photos on to the Card Mailbox, so everything in the inbox has already been checked. Friends can also take cards out of their own binder (traded away, not theirs). That list lives on the server and the page hides those cards; keep them in `cards.json` and don't put anything back or remove anything yourself. Never change `friends/index.html` (the Friends' Binders shelf page).
 
+**Max's own cards (added Dec 8):** Max uses the same page under the name **Max R.** (slug `max-r`, set in `config.js` as `maxSlug`). An upload with that slug is **not** a friend's binder: add its cards to Max's own `sites/card-vault/cards.json` and `sites/card-vault/photos/`, exactly as `AGENT.md` section 1 says (one card per crop, long side 700 px), with the same safety check. Don't give Max an entry in `friends/index.json`. Commit "Card Robot: added N cards to Max's binder".
+
 ## Each run
 
 1. **Attach both repos** with push access (`add_repo`): `rrolfe/maxsworld-inbox` and `rrolfe/maxsworld`. Work on `main`.
 2. **Check the mailbox.** If `inbox/` in maxsworld-inbox is missing or empty, **stop right away**: no commits, and reply "Mailbox empty."
-3. **Pick the work.** Take uploads oldest first, by `info.json` `at`. Do up to **40 photos** per run, so a run finishes in about an hour. Leave the rest for the next run.
+3. **Pick the work.** Take uploads oldest first, by `info.json` `at`. Do up to the number of photos your instructions give for this run. Leave the rest for the next run.
 4. **Post the status first,** so kids see that the robot started. In `sites/card-vault/friends/index.json` (`{"updated": "...", "friends": [...]}`):
    - Every upload still in the mailbox gets an entry `{"slug","name","status":"waiting","photos","updated"}`.
    - The one you're working on gets `"status":"working","done":0,"total":<about 9 × photos>`.
@@ -37,7 +39,7 @@ Your job is to turn them into binder pages on Max's public site, `rrolfe/maxswor
 7. **Finish.**
    - Set the entry to `"status":"ready"`, with `cards` (count), `value` (sum, not counting fakes, rounded to cents), `top` (name of the most valuable real card) and `updated` (ISO time). Remove `done` and `total`.
    - Delete the processed upload folder from maxsworld-inbox, then commit and push there.
-   - Commit and push maxsworld: "Card Robot: added Liam B.'s binder (N cards)". If `git push` is rejected because the weekly Card Agent pushed first, pull with `--rebase` and push again.
+   - Commit and push maxsworld: "Card Robot: added Liam B.'s binder (N cards)". If `git push` is rejected because something else pushed first, pull with `--rebase` and push again.
 8. **Reply** with a short summary: whose binders you did, card counts and totals, anything that needs a check, and any photo you rejected and why.
 
 ## Rules
@@ -45,4 +47,4 @@ Your job is to turn them into binder pages on Max's public site, `rrolfe/maxswor
 - In maxsworld, only change `sites/card-vault/friends/**`. In maxsworld-inbox, only change `inbox/**`.
 - Show friends only by the name in `info.json` (first name and last initial). Never publish an uploaded photo as it is. Only card crops go public.
 - If something fails partway, set the friend back to `"waiting"` and leave the upload in the mailbox, so the next run tries again.
-- Keep each run under about an hour. It's fine to finish a big binder over several runs: the upload stays in the mailbox until it's done. Track progress with a `progress.json` in the upload folder that lists the photos already processed.
+- It's fine to finish a big binder over several runs: the upload stays in the mailbox until it's done. Track progress with a `progress.json` in the upload folder that lists the photos already processed.

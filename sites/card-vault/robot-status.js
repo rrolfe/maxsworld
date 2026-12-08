@@ -79,16 +79,32 @@
         if (!u || u.state !== 'done') timer = setTimeout(poll, 20000);
       });
     }
+    // The bar moves with time, based on how many photos were sent, and never falls behind the robot's own count.
+    var STAGES = [[8, '📬 Opening the mailbox…'], [20, '✂️ Cutting out each card…'], [45, '🔍 Figuring out which card it is…'], [60, '🕵️ Checking that it’s real…'], [80, '💰 Looking up what it’s worth…'], [101, '🗂️ Putting it in your binder…']];
+    var last = null, ticker = null;
+    function estMs() { var n = (thumbs && thumbs.length) || mine.n || 1; return Math.max(4, 1.5 + 2.2 * n) * 60000; }
+    function tick() {
+      var bar = el.querySelector('.rs-bar'); if (!bar) return;
+      var t = Date.now() - mine.sentAt, est = estMs();
+      var pct = t < est ? 3 + 87 * t / est : 90 + 8 * (1 - Math.exp(-(t - est) / est));
+      if (last && last.total) pct = Math.max(pct, Math.min(98, 100 * (last.done || 0) / last.total));
+      bar.style.width = pct.toFixed(1) + '%';
+      var st = STAGES[0][1]; for (var k = 0; k < STAGES.length; k++) if (pct < STAGES[k][0]) { st = STAGES[k][1]; break; }
+      el.querySelector('.rs-stage').textContent = st;
+      var left = Math.ceil((est - t) / 60000), ago = Math.floor(t / 60000);
+      el.querySelector('.rs-left').textContent = (left >= 1 ? 'About ' + left + ' min left' : 'Almost done…') + (ago >= 1 ? ' · sent ' + ago + ' min ago' : '');
+    }
     function draw(u) {
+      last = u;
       var html;
-      if (!u) {
-        var mins = Math.max(0, Math.round((Date.now() - mine.sentAt) / 60000));
-        html = '<div class="bot">🤖</div><h3>Your photos are in the Card Mailbox!</h3><p>The Card Robot is starting on them' + (mins >= 1 ? ' (sent ' + mins + ' min ago)' : '') + '. This page checks by itself, so you can leave it open.</p>' +
-          '<div class="pbar"><i style="width:4%"></i></div><p style="font-size:14px;color:#5a6a8a">A few photos take about 5 minutes. A whole binder can take an hour or more.</p>';
-      } else if (u.state !== 'done') {
-        var pct = u.total ? Math.max(4, Math.round((u.done || 0) / u.total * 100)) : 8;
-        html = '<div class="bot">🤖</div><h3>The Card Robot is working on your cards!</h3><div class="pbar"><i style="width:' + pct + '%"></i></div>' +
-          '<p>' + (u.done || 0) + ' of about ' + (u.total || '?') + ' cards done. New cards show up below as it goes.</p>' + skips(u);
+      if (!u || u.state !== 'done') {
+        html = '<div class="bot">🤖</div><h3>' + (u ? 'The Card Robot is working on your cards!' : 'Your photos are in the Card Mailbox!') + '</h3>' +
+          '<p class="rs-stage" style="font-size:19px">📬 Opening the mailbox…</p>' +
+          '<div class="pbar"><i class="rs-bar" style="width:3%"></i></div>' +
+          '<p class="rs-left" style="font-size:15px"></p>' +
+          (u && u.total ? '<p>' + (u.done || 0) + ' of about ' + u.total + ' cards done. New cards show up below as they’re added.</p>' : '') +
+          '<p style="font-size:14px;color:#5a6a8a">Why does it take a while? For every card, the robot cuts it out, figures out exactly which card it is, checks that it’s real and looks up today’s price, just like a card expert. You can leave this page open: it updates by itself.</p>' +
+          (u ? skips(u) : '');
       } else {
         var n = u.added || 0, sk = (u.skipped || []).length;
         html = (n ? '<div class="party">🎉</div><h3>Your cards are in!</h3><p>The Card Robot added <b>' + n + ' card' + (n === 1 ? '' : 's') + '</b>. Scroll down to see them!</p>'
@@ -96,11 +112,12 @@
           skips(u) + '<div class="btns">' + (sk ? '<a class="b blue" href="' + esc(addHref) + '">📸 Send new photos</a>' : '') + '<button type="button" class="b gray" data-ok="1">Got it!</button></div>';
       }
       el.innerHTML = '<div class="rs">' + html + '</div>';
+      clearInterval(ticker); if (!u || u.state !== 'done') { tick(); ticker = setInterval(tick, 1000); }
       el.classList.remove('hidden');
       var bs = el.querySelectorAll('.sk'), i;
       for (i = 0; i < bs.length; i++) bs[i].onclick = function () { var k = +this.getAttribute('data-k'); showSkip(u.skipped[k], thumbs[(u.skipped[k].photo || 0) - 1], addHref); };
       var ok = el.querySelector('[data-ok]');
-      if (ok) ok.onclick = function () { markSeen(up); clearTimeout(timer); el.classList.add('hidden'); };
+      if (ok) ok.onclick = function () { markSeen(up); clearTimeout(timer); clearInterval(ticker); el.classList.add('hidden'); };
     }
     function skips(u) {
       var s = u.skipped || [];

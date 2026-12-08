@@ -253,7 +253,7 @@ $('send').addEventListener('click', function(){
   var name = job.name, slug = job.slug, up = job.up, n = job.n, i = job.i, t = job.t;
   if (!slug) { job = null; return; }
   $('first').disabled = $('init').disabled = true;
-  try { localStorage.setItem('vaultFriend', JSON.stringify({ first: cleanFirst().trim(), init: cleanInit(), slug: slug, name: name, up: up, sentAt: Date.now() })); } catch (e) {}
+  try { localStorage.setItem('vaultFriend', JSON.stringify({ first: cleanFirst().trim(), init: cleanInit(), slug: slug, name: name, up: up, n: photos.length, sentAt: Date.now() })); } catch (e) {}
   busy = true; drawThumbs(); $('bar').classList.remove('hidden'); $('msg').className = 'msg';
   var base = AnimalPass.base();
   function fail(text){ job.i = i; busy = false; drawThumbs(); $('msg').className = 'msg err'; $('msg').textContent = text; $('send').textContent = '🔁 Keep sending (' + (i + 1) + ' of ' + n + ')'; }

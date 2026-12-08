@@ -194,7 +194,7 @@ nav.jump a.fr:after{content:'NEW';position:absolute;top:-12px;right:-10px;backgr
     <div class="stat" style="--c:#ffcb05"><div class="k">💰 Whole binder is worth about</div><div class="v money" id="sTotal">$0</div><div class="s" id="sTotalChg"></div></div>
     <div class="stat" style="--c:#3b82f6"><div class="k">🃏 Cards in the vault</div><div class="v" id="sCount">0</div><div class="s" id="sRare"></div></div>
     <div class="stat top" style="--c:#ef3e36" id="sTop" role="button" tabindex="0"><div class="k">👑 Most valuable card</div><div class="v" id="sTopN">-</div><div class="s" id="sTopV">Add cards to find out!</div></div>
-    <div class="stat" style="--c:#22c55e"><div class="k">📅 Prices last checked</div><div class="v" id="sDate" style="font-size:30px">Not yet</div><div class="s" id="sDateNote">The Card Agent checks every Sunday</div></div>
+    <div class="stat" style="--c:#22c55e"><div class="k">📅 Prices last checked</div><div class="v" id="sDate" style="font-size:30px">Not yet</div><div class="s" id="sDateNote">The Card Agent checks on the 1st of every month</div></div>
   </section>
 
   <h2 id="binder">🃏 My Binder</h2>
@@ -272,8 +272,8 @@ nav.jump a.fr:after{content:'NEW';position:absolute;top:-12px;right:-10px;backgr
     </div>
     <div class="lesson">
       <h3><span class="ic">🤖</span>Where do the prices come from?</h3>
-      <p>Every Sunday the <b>Card Agent</b>, a helper robot, looks up what each card has really sold for online and updates the prices here.</p>
-      <p>Prices are for cards that are <b>not graded</b>, in very good shape. They're good guesses, not promises. Prices go up and down every week!</p>
+      <p>On the 1st of every month the <b>Card Agent</b>, a helper robot, looks up what each card has really sold for online and updates the prices here.</p>
+      <p>Prices are for cards that are <b>not graded</b>, in very good shape. They're good guesses, not promises. Prices go up and down all the time!</p>
     </div>
   </div>
 
@@ -282,17 +282,16 @@ nav.jump a.fr:after{content:'NEW';position:absolute;top:-12px;right:-10px;backgr
   <div class="lesson">
     <ol class="steps">
       <li><b>Take a photo</b> of one card or a whole binder page. Good light, no flash, and tilt a little so there's no glare.</li>
-      <li><b>Upload it</b> with the button below (Dad needs to be logged in). You can add lots of photos at once.</li>
-      <li><b>Wait for Sunday!</b> The Card Agent figures out each card, adds it to the binder and finds its price. Can't wait? Ask Dad to have Claude add it right away.</li>
+      <li><b>Send it</b> with the button below. Type your name and tap your secret animal. You can send lots of photos at once.</li>
+      <li><b>Watch the Card Robot!</b> It starts right away, figures out each card, adds it to the binder and finds its price. A few photos take about 5 minutes.</li>
     </ol>
-    <a class="btn" id="upBtn" href="https://github.com/rrolfe/maxsworld/upload/main/sites/card-vault/inbox" target="_blank" rel="noopener">📸 Upload card photos</a>
-    <span class="inbox" id="inbox"></span>
+    <a class="btn" id="upBtn" href="add/">📸 Add card photos</a>
   </div>
   </div>
 
 </main>
 <div class="ground"></div>
-<footer><a class="mm" href="../../"><img src="../brand/max-logo.svg" alt="" width="22" height="22">Made by Max · Max's World</a><br>Card prices are estimates from PriceCharting, checked weekly. Pokémon and card names belong to their owners. This is a kid's fan site, not an official website.</footer>
+<footer><a class="mm" href="../../"><img src="../brand/max-logo.svg" alt="" width="22" height="22">Made by Max · Max's World</a><br>Card prices are estimates from PriceCharting, checked on the 1st of every month. Pokémon and card names belong to their owners. This is a kid's fan site, not an official website.</footer>
 
 <div class="ov hidden" id="ov" role="dialog" aria-modal="true" aria-labelledby="dName"><div class="dlg" id="dlg"></div></div>
 <div class="editbar hidden" id="editBar"><span id="editTxt"></span><br><button class="btn" id="editSave" type="button">💾 Save</button><button class="btn blue" id="editCancel" type="button">Cancel</button></div>
@@ -351,7 +350,7 @@ const flag=c=>c.lang==='Japanese'?'🇯🇵 ':c.lang==='Spanish'?'🇪🇸 ':'';
 function photo(c,cls){return c.photo?`<img src="${esc(BASE+c.photo)}" alt="${esc(OWNER)}'s ${esc(c.name)} card" loading="lazy">`:`<div class="back-art">★<small>Photo coming</small></div>`;}
 function render(){const all=kept(),byVal=all.slice().sort((x,y)=>(y.value||0)-(x.value||0)),rank=new Map(byVal.map((c,i)=>[c,i+1]));
  const total=all.reduce((s,c)=>s+(c.value||0),0);$('sTotal').textContent=money(total);
- const tchg=all.reduce((s,c)=>s+(change(c)||0),0);$('sTotalChg').innerHTML=all.length?(Math.abs(tchg)>=.01?`${tchg>0?'▲ Up':'▼ Down'} ${money(Math.abs(tchg))} since last week`:'Same as last week'):'';
+ const tchg=all.reduce((s,c)=>s+(change(c)||0),0);$('sTotalChg').innerHTML=all.length?(Math.abs(tchg)>=.01?`${tchg>0?'▲ Up':'▼ Down'} ${money(Math.abs(tchg))} since last check`:'Same as last check'):'';
  $('sCount').textContent=all.length;const rare=all.filter(c=>rar(c).lvl>=4).length;const fk=all.filter(c=>c.fake).length;$('sRare').textContent=all.length?`${rare} shiny or rarer`+(fk?` · 🚩 ${fk} look fake`:''):'';
  if(byVal[0]){$('sTopN').textContent=byVal[0].name;$('sTopV').textContent=money(byVal[0].value)+' · '+(byVal[0].set||'');}
  $('sDate').textContent=fmtDate(DATA.updated);
@@ -361,7 +360,7 @@ function render(){const all=kept(),byVal=all.slice().sort((x,y)=>(y.value||0)-(x
 function renderTypes(){const CARDS=EDIT?DATA.cards:kept();const ts=[...new Set(CARDS.map(c=>c.type).filter(Boolean))].sort();if(ts.length<2){$('types').innerHTML='';return;}
  $('types').innerHTML=`<button class="tchip${typeF?' off':''}" style="--tc:#16213e" data-t="">All types</button>`+ts.map(t=>{const[i,col]=tinfo(t);const n=CARDS.filter(c=>c.type===t).length;return `<button class="tchip${typeF&&typeF!==t?' off':''}" style="--tc:${col}" data-t="${esc(t)}">${i} ${esc(t)} (${n})</button>`;}).join('')
  +[['x:ja','🇯🇵 Japanese','#be123c',c=>c.lang==='Japanese'],['x:es','🇪🇸 Spanish','#c2410c',c=>c.lang==='Spanish'],['x:fake','🚩 Fake check','#ef4444',c=>c.fake]].map(([k,l,col,f])=>{const n=CARDS.filter(f).length;return n?`<button class="tchip${typeF&&typeF!==k?' off':''}" style="--tc:${col}" data-t="${k}">${l} (${n})</button>`:'';}).join('');}
-function spark(h){const pts=(h||[]).filter(p=>p.v!=null);if(pts.length<2)return'<p style="margin:8px 0 0;color:var(--soft);font-weight:700">📈 A price chart shows up here after the Card Agent checks again next Sunday.</p>';
+function spark(h){const pts=(h||[]).filter(p=>p.v!=null);if(pts.length<2)return'<p style="margin:8px 0 0;color:var(--soft);font-weight:700">📈 A price chart shows up here after the next price check on the 1st of the month.</p>';
  const vs=pts.map(p=>p.v),mn=Math.min(...vs),mx=Math.max(...vs),w=300,hh=60;const xy=pts.map((p,i)=>[i/(pts.length-1)*w,hh-6-((p.v-mn)/((mx-mn)||1))*(hh-12)]);
  return `<svg class="spark" viewBox="0 0 ${w} ${hh}" preserveAspectRatio="none" aria-label="Price over the last ${pts.length} weeks"><polyline fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round" points="${xy.map(p=>p.join(',')).join(' ')}"/>${xy.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#ffcb05" stroke="#16213e" stroke-width="2"/>`).join('')}</svg>
  <div style="display:flex;justify-content:space-between;font:700 13px var(--f);color:var(--soft)"><span>${fmtDate(pts[0].d)}</span><span>${fmtDate(pts[pts.length-1].d)}</span></div>`;}
@@ -439,7 +438,7 @@ function setupFriend(){
  $('editBtn').addEventListener('click',e=>{e.preventDefault();if(!EDIT)askAnimal();});
  $('addWrap').classList.add('hidden');$('friendsWrap').classList.add('hidden');
  const eb=document.querySelector('#empty .btn');if(eb){eb.href='add/';eb.textContent='📸 Add cards';}const eh=document.querySelector('#empty h3');if(eh)eh.textContent='No cards here yet!';
- $('sDateNote').textContent='Friends\' prices are updated about once a month';
+ $('sDateNote').textContent='Prices are checked on the 1st of every month';
  return f;}
 const loadRemoved=()=>window.AnimalPass&&AnimalPass.base()?AnimalPass.removed(OWNKEY).then(r=>{if(r&&r.ok&&!EDIT){REMOVED=new Set(r.ids||[]);render();}}).catch(()=>{}):Promise.resolve();
 window.onRobotDone=()=>{loadCards();if(FRIEND)loadFriends();};
@@ -448,8 +447,6 @@ if(FRIEND){loadFriends().then(()=>{setupFriend();loadRemoved();return loadCards(
   setInterval(()=>{const before=FRIENDS.find(x=>x.slug===FRIEND);if(before&&before.status==='ready'&&$('robot').classList.contains('hidden'))return;
    loadFriends().then(()=>loadCards()).then(h=>{robotPanel(FRIENDS.find(x=>x.slug===FRIEND),h);});},120000);});}
 else{$('editBtn').addEventListener('click',e=>{e.preventDefault();if(!EDIT)askAnimal();});loadRemoved();loadCards();loadFriends().then(()=>{friendTiles({});if(window.AnimalPass&&AnimalPass.base())AnimalPass.removed('').then(r=>{if(r&&r.ok)friendTiles(r.all||{});}).catch(()=>{});});}
-if(!FRIEND)fetch('https://api.github.com/repos/rrolfe/maxsworld/contents/sites/card-vault/inbox').then(r=>r.ok?r.json():[]).then(a=>{const n=(Array.isArray(a)?a:[]).filter(f=>f.type==='file'&&/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name)).length;
- $('inbox').textContent=n?`📥 ${n} photo${n>1?'s':''} waiting for the Card Agent`:'📥 Inbox is empty';}).catch(()=>{});
 render();
 </script>
 </body>

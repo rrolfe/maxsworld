@@ -72,7 +72,7 @@
   .pocket .nm{display:block;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:18px/1.15 var(--h);letter-spacing:.2px;min-height:2.3em;max-height:2.3em;word-wrap:break-word;overflow-wrap:break-word}
   .pocket .val{display:block;font:17px/1.25 var(--h);color:#b45309;white-space:nowrap;margin-top:1px}
   .pocket .ph{display:block;position:relative;height:0;padding-top:139.7%;margin-top:6px;border-radius:10px;overflow:hidden;background:#0b1437;border:2px solid #fff8}
-  .pocket .ph img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;display:block}
+  .pocket .ph img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;display:block}
   .pocket .bot{display:block;margin-top:6px;background:#fff;border-radius:10px;padding:6px 8px 4px}
   .pocket .st{display:block;font:700 12.5px/1.3 var(--f);color:var(--soft);margin-bottom:4px}
   .pocket .row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
@@ -113,7 +113,8 @@
   .ov.hidden,.hidden{display:none!important}
   .dlg{--tc:#b8b8c8;margin:auto;grid-gap:16px;background:var(--tc);border:4px solid var(--ink);border-radius:26px;max-width:860px;width:100%;padding:14px;display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:16px;position:relative;box-shadow:0 10px 0 var(--ink)}
   .dlg .big{position:relative;height:0;padding-top:139.7%;border-radius:14px;overflow:hidden;background:#0b1437;border:3px solid var(--ink)}
-  .dlg .big img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;display:block}
+  .dlg .big img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;display:block}
+  @supports (aspect-ratio:5/7){.dlg .big{height:auto;padding-top:0;aspect-ratio:5/7}}
   .dlg .info{background:#fff;border-radius:18px;border:3px solid var(--ink);padding:16px}
   .dlg h3{font-size:36px;margin:6px 0 2px}
   .dlg .meta{color:var(--soft);font:700 16px var(--f);margin-bottom:8px}

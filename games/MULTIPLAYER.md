@@ -37,7 +37,7 @@ Check each game's code before committing to it.
 2. **Ghost races** (you see the other player, no bumping): Super Jacob Brothers (first to the flag) **first**, then Turbo Kart (first across the line) and Paper Plane (farthest flight).
 3. **Same waves, highest score wins** (both players get identical enemies): Galaxy Strike, Sky Strike.
 4. **Real head-to-head, later**, once the rest is solid (lag on home internet and the old iPad could feel unfair): Pixel Wrestling first, then Soccer, Football, Kickball.
-5. **Single-player for now:** Sneaky Santa, Critter Quest, Sky Hero.
+5. **Single-player for now:** Sneaky Santa, Sky Hero.
 
 **Step 1 to build:** the online counter and tile counts, Hole-in-One Golf and Super Jacob Brothers racing.
 

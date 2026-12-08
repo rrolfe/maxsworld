@@ -119,6 +119,7 @@
   .dlg h3{font-size:36px;margin:6px 0 2px}
   .dlg .meta{color:var(--soft);font:700 16px var(--f);margin-bottom:8px}
   .dlg .price{font:48px/1 var(--h);color:#b45309}
+  .dlg .takeout{background:none;border:0;color:#b91c1c;font:800 15px var(--f);text-decoration:underline;cursor:pointer;padding:4px 0}
   .dlg .box{background:#f1f5fb;border-radius:14px;padding:12px 14px;margin-top:10px;font:600 16px/1.45 var(--f)}
   .x{position:absolute;top:-14px;right:-10px;width:48px;height:48px;border-radius:50%;border:3px solid var(--ink);background:#fff;color:var(--ink);font:24px var(--h);cursor:pointer;box-shadow:0 3px 0 var(--ink);z-index:2}
   .spark{width:100%;height:64px;display:block;margin-top:8px}
@@ -178,7 +179,7 @@ nav.jump a.fr:after{content:'NEW';position:absolute;top:-12px;right:-10px;backgr
   <div class="hero">
     <h1 id="title">MAX'S CARD VAULT<span class="sub">MY CARD COLLECTION</span></h1>
     <div class="tag" id="tagline">See which cards are the rarest, how much they're worth, and learn to read every symbol on a card!</div>
-    <nav class="jump" id="jump"><a href="#friends" class="fr">👫 Friends' Binders</a><a href="#binder">🃏 My Binder</a><a href="#school">🎓 Card School</a><a href="#add">📸 Add Cards</a><a href="#" id="editBtn">✏️ Change my binder</a></nav>
+    <nav class="jump" id="jump"><a href="#friends" class="fr">👫 Friends' Binders</a><a href="#binder">🃏 My Binder</a><a href="#school">🎓 Card School</a><a href="#add">📸 Add Cards</a><a href="#" id="editBtn">✏️ Change my binder</a><a href="friends/">📚 Binder shelf</a></nav>
   </div>
 
   <section class="fstrip" id="friendsWrap">
@@ -375,8 +376,9 @@ function open(id){const c=DATA.cards.find(x=>x.id===id);if(!c)return;const r=rar
  ${c.fake?`<div class="box">📁 <b>What to do:</b> Move it to your fakes folder. It's fun to keep, but it's worth $0 and can't be used in real tournaments.</div>`:`<div class="box">${badge(c)}<br>${esc(r.d)}</div>
  ${c.fun?`<div class="box">✨ <b>Why it's special:</b> ${esc(c.fun)}</div>`:''}`}
  <div class="box">🔍 <b>Condition:</b> ${esc(c.condition||'Not checked yet')}<br>💵 <b>Price from:</b> ${esc(c.source||'Not checked yet')}${c.checked?' on '+fmtDate(c.checked):''}${c.note?'<br>📝 '+esc(c.note):''}</div>
- ${c.sourceUrl?`<p style="margin:14px 0 0"><a class="btn blue" href="${esc(c.sourceUrl)}" target="_blank" rel="noopener">🔎 ${c.fake?'See the REAL card online':'See this card online'}</a></p>`:''}</div>`;
- $('ov').classList.remove('hidden');document.body.style.overflow='hidden';$('dx').onclick=close;$('dx').focus();}
+ ${c.sourceUrl?`<p style="margin:14px 0 0"><a class="btn blue" href="${esc(c.sourceUrl)}" target="_blank" rel="noopener">🔎 ${c.fake?'See the REAL card online':'See this card online'}</a></p>`:''}
+ <p style="margin:12px 0 0"><button type="button" class="takeout" id="takeOut">🗑️ Take this card out of ${esc(OWNER)}'s binder</button></p></div>`;
+ $('ov').classList.remove('hidden');document.body.style.overflow='hidden';$('dx').onclick=close;$('dx').focus();$('takeOut').onclick=()=>takeOut(c);}
 function close(){$('ov').classList.add('hidden');document.body.style.overflow='';}
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))close();});addEventListener('keydown',e=>{if(e.key==='Escape')close();});
 $('grid').addEventListener('click',e=>{const b=e.target.closest('.pocket');if(!b)return;
@@ -391,7 +393,7 @@ $('rarityTable').innerHTML=Object.entries(RAR).filter(([k])=>!['secret','shiny',
 function loadCards(){return fetch(BASE+'cards.json?t='+Date.now()).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.cards)){DATA=d;if(d.owner)OWNER=d.owner;}render();return !!(d&&d.cards&&d.cards.length);}).catch(()=>{render();return false;});}
 function loadFriends(){return fetch('friends/index.json?t='+Date.now()).then(r=>r.ok?r.json():{friends:[]}).then(d=>{FRIENDS=(d&&d.friends)||[];return FRIENDS;}).catch(()=>FRIENDS);}
 function friendTiles(removed){
- $('fgrid').innerHTML=window.BinderCovers?BinderCovers.html(FRIENDS,removed||{},{small:true,add:'add/',max:12}):'';
+ $('fgrid').innerHTML=window.BinderCovers?BinderCovers.html(FRIENDS,removed||{},{small:true,add:'add/',max:12,base:''}):'';
  const n=FRIENDS.length;
  $('fsub').textContent=n?(n===1?'1 friend has a binder here.':n+' friends have binders here.')+' Tap one to look inside!':'Be the first friend in Max\'s Card Vault! Take photos of your binder and the Card Robot finds every card and what it\'s worth.';}
 
@@ -416,6 +418,13 @@ $('editSave').addEventListener('click',()=>{const rm=[...EDIT.out].filter(id=>!R
   if(r&&r.ok){REMOVED=new Set(r.ids);stopEdit();toast('✅ Saved! Your binder is up to date.');}
   else if(r&&r.why==='ticket'){AnimalPass.forget(OWNKEY);askAnimal(t=>{if(EDIT)EDIT.t=t;close();toast('Unlocked! Tap Save again.');});}
   else toast((r&&r.error)||'Something went wrong. Try again.');}).catch(()=>{$('editSave').disabled=false;toast('Couldn\'t reach the Card Vault. Try again.');});});
+// One card out, straight from its big view: secret animal (if this device isn't unlocked yet), then done.
+function takeOut(c){if(!confirm('Take '+c.name+' out of '+OWNER+'\'s binder? Only the binder\'s owner can do this.'))return;
+ const go=t=>AnimalPass.edit(OWNKEY,t,[c.id],[]).then(r=>{
+  if(r&&r.ok){REMOVED=new Set(r.ids);close();render();toast('✅ '+c.name+' is out of the binder.');}
+  else if(r&&r.why==='ticket'){AnimalPass.forget(OWNKEY);askAnimal(go);}
+  else toast((r&&r.error)||'Something went wrong. Try again.');}).catch(()=>toast('Couldn\'t reach the Card Vault. Try again.'));
+ const t=AnimalPass.ticket(OWNKEY);if(t)go(t);else askAnimal(go);}
 let robotTimer=null;
 let MINE=false;
 function robotPanel(f,hasCards){if(MINE)return;const el=$('robot');clearInterval(robotTimer);
@@ -435,7 +444,7 @@ function setupFriend(){
  $('title').innerHTML=`${nm}'S BINDER<span class="sub">IN MAX'S CARD VAULT</span>`;document.title=OWNER+"'s Binder · Max's Card Vault";
  $('tagline').textContent=`${OWNER}'s Pokémon cards: which are the rarest, how much they're worth, and what every symbol means!`;
  $('binder').textContent=`🃏 ${OWNER}'s Binder`;$('q').placeholder='🔍 Search '+OWNER+"'s cards...";
- $('jump').innerHTML=`<a href="add/?b=${esc(FRIEND)}">📸 Add more cards</a><a href="#" id="editBtn">✏️ Change my binder</a><a href="friends/">📚 All binders</a><a href="./">🏠 Max's Binder</a>`;
+ $('jump').innerHTML=`<a href="add/?b=${esc(FRIEND)}">📸 Add more cards</a><a href="add/?b=${esc(FRIEND)}#coverPanel">📒 My binder cover</a><a href="#" id="editBtn">✏️ Change my binder</a><a href="friends/">📚 Binder shelf</a><a href="./">🏠 Max's Binder</a>`;
  $('editBtn').addEventListener('click',e=>{e.preventDefault();if(!EDIT)askAnimal();});
  $('addWrap').classList.add('hidden');$('friendsWrap').classList.add('hidden');
  const eb=document.querySelector('#empty .btn');if(eb){eb.href='add/';eb.textContent='📸 Add cards';}const eh=document.querySelector('#empty h3');if(eh)eh.textContent='No cards here yet!';

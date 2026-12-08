@@ -21,6 +21,8 @@
     '.bc .pl{position:absolute;left:38px;right:8px;bottom:14px;background:#fff;border:3px solid #16213e;border-radius:10px;padding:5px 3px;font:800 14px/1.15 Nunito,system-ui,sans-serif}' +
     '.bc .pl b{display:block;font:22px/1 "Lilita One",system-ui,sans-serif}' +
     '.bc .nm{display:block;margin-top:13px;font:18px/1.15 "Lilita One",system-ui,sans-serif;letter-spacing:.3px;word-wrap:break-word}' +
+    '.bc .cov img.ph{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block}' +
+    '.bc.photo .sp{background:rgba(0,0,0,.35)}.bc.photo .gl{background:rgba(255,255,255,.08)}' +
     '.bc.add .cov{background:repeating-linear-gradient(135deg,#fffbe6 0 14px,#fff3c4 14px 28px);border-style:dashed}' +
     '.bc.add .em{background:#fff;font-size:30px}' +
     '.bc.add .pl{background:#22c55e;color:#fff}' +
@@ -61,9 +63,11 @@
       plate = '<b>' + n + '</b>card' + (n === 1 ? '' : 's');
     } else if (f.status === 'working') plate = '🤖 Adding<br>cards…';
     else plate = '⏳ Coming<br>soon';
-    var href = opts && opts.href ? opts.href(f) : '?b=' + f.slug;
-    return '<a class="bc" href="' + esc(href) + '" style="--b1:' + c[0] + ';--b2:' + c[1] + '"><span class="cov">' + rings() +
-      '<span class="em">' + em + '</span><span class="pl">' + plate + '</span></span>' +
+    var href = f.href || (opts && opts.href ? opts.href(f) : '?b=' + f.slug);
+    var pre = (opts && opts.base) || '';
+    return '<a class="bc' + (f.cover ? ' photo' : '') + '" href="' + esc(href) + '" style="--b1:' + c[0] + ';--b2:' + c[1] + '"><span class="cov">' +
+      (f.cover ? '<img class="ph" src="' + esc(pre + f.cover) + '" alt="" loading="lazy" onerror="this.parentNode.parentNode.className=\'bc\';this.remove()">' : '') + rings() +
+      (f.cover ? '' : '<span class="em">' + em + '</span>') + '<span class="pl">' + plate + '</span></span>' +
       '<span class="nm">' + esc(owner(f, all)) + ' Pokémon Collection!</span></a>';
   }
   function addCover(href) {
@@ -77,6 +81,7 @@
       var list = (friends || []).slice(), h = '', i, cmap = colorMap(friends || []);
       if (opts.sort === 'az') list.sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
       else list.sort(function (a, b) { return String(b.updated || '').localeCompare(String(a.updated || '')); });
+      list.sort(function (a, b) { return (b.pin ? 1 : 0) - (a.pin ? 1 : 0); }); // Max's binder first
       if (opts.max && list.length > opts.max) list = list.slice(0, opts.max);
       for (i = 0; i < list.length; i++) h += cover(list[i], friends, removed, opts, cmap);
       if (opts.add) h += addCover(opts.add);

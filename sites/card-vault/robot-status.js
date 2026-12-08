@@ -82,7 +82,7 @@
     // The bar moves with time, based on how many photos were sent, and never falls behind the robot's own count.
     var STAGES = [[8, '📬 Opening the mailbox…'], [20, '✂️ Cutting out each card…'], [45, '🔍 Figuring out which card it is…'], [60, '🕵️ Checking that it’s real…'], [80, '💰 Looking up what it’s worth…'], [101, '🗂️ Putting it in your binder…']];
     var last = null, ticker = null;
-    function estMs() { var n = (thumbs && thumbs.length) || mine.n || 1; return Math.max(4, 1.5 + 2.2 * n) * 60000; }
+    function estMs() { var n = (thumbs && thumbs.length) || mine.n || 1; return (mine.cover ? 3 : Math.max(4, 1.5 + 2.2 * n)) * 60000; }
     function tick() {
       var bar = el.querySelector('.rs-bar'); if (!bar) return;
       var t = Date.now() - mine.sentAt, est = estMs();
@@ -98,7 +98,7 @@
       last = u;
       var html;
       if (!u || u.state !== 'done') {
-        html = '<div class="bot">🤖</div><h3>' + (u ? 'The Card Robot is working on your cards!' : 'Your photos are in the Card Mailbox!') + '</h3>' +
+        html = '<div class="bot">🤖</div><h3>' + (mine.cover ? 'The Card Robot is checking your binder cover!' : u ? 'The Card Robot is working on your cards!' : 'Your photos are in the Card Mailbox!') + '</h3>' +
           '<p class="rs-stage" style="font-size:19px">📬 Opening the mailbox…</p>' +
           '<div class="pbar"><i class="rs-bar" style="width:3%"></i></div>' +
           '<p class="rs-left" style="font-size:15px"></p>' +
@@ -107,7 +107,9 @@
           (u ? skips(u) : '');
       } else {
         var n = u.added || 0, sk = (u.skipped || []).length;
-        html = (n ? '<div class="party">🎉</div><h3>Your cards are in!</h3><p>The Card Robot added <b>' + n + ' card' + (n === 1 ? '' : 's') + '</b>. Scroll down to see them!</p>'
+        html = u.kind === 'cover' ? (n ? '<div class="party">📒</div><h3>Your binder cover is on the shelf!</h3><p><a href="friends/">See it on the binder shelf</a></p>' : '<div class="party">🤔</div><h3>The Card Robot couldn’t use your cover photo</h3>') + skips(u) +
+            '<div class="btns">' + ((u.skipped || []).length ? '<a class="b blue" href="' + esc(addHref) + '#coverPanel">📒 Try another cover photo</a>' : '') + '<button type="button" class="b gray" data-ok="1">Got it!</button></div>' :
+          (n ? '<div class="party">🎉</div><h3>Your cards are in!</h3><p>The Card Robot added <b>' + n + ' card' + (n === 1 ? '' : 's') + '</b>. Scroll down to see them!</p>'
                   : '<div class="party">🤔</div><h3>The Card Robot couldn’t add any cards this time</h3>') +
           skips(u) + '<div class="btns">' + (sk ? '<a class="b blue" href="' + esc(addHref) + '">📸 Send new photos</a>' : '') + '<button type="button" class="b gray" data-ok="1">Got it!</button></div>';
       }

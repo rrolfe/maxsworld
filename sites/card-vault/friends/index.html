@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f0b1e">
-<title>Friends' Binders · Max's Card Vault</title>
+<title>The Binder Shelf · Max's Card Vault</title>
 <meta name="description" content="Max's friends' Pokémon card binders: tap a binder to see every card, how rare it is and what it's worth.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,8 +38,8 @@
 <main>
   <a class="back" href="../">◀ Max's Card Vault</a>
   <div class="hero">
-    <h1>FRIENDS' BINDERS<span class="sub">IN MAX'S CARD VAULT</span></h1>
-    <div class="tag">Every friend's card collection, all on one shelf. Tap a binder to look inside!</div><br>
+    <h1>THE BINDER SHELF<span class="sub">IN MAX'S CARD VAULT</span></h1>
+    <div class="tag">Everyone's card collections, all on one shelf. Tap a binder to look inside!</div><br>
     <span class="count" id="count">Loading the shelf…</span>
   </div>
   <div class="shelf" id="shelf"></div>
@@ -53,13 +53,19 @@
 <script>
 (function(){
   'use strict';
-  var friends = [], removed = {};
+  var friends = [], removed = {}, max = null;
   function draw(){
-    var n = friends.length;
+    var all = max ? [max].concat(friends) : friends, n = all.length;
     document.getElementById('count').textContent = n ? '📚 ' + n + ' binder' + (n === 1 ? '' : 's') + ' on the shelf' : '📚 The shelf is empty so far';
-    document.getElementById('shelf').innerHTML = (n ? '' : '<p class="empty">No friends\' binders yet. Be the first!</p>') +
-      BinderCovers.html(friends, removed, { sort: 'az', add: '../add/', href: function(f){ return '../?b=' + f.slug; } });
+    document.getElementById('shelf').innerHTML = (friends.length ? '' : '<p class="empty">No friends\' binders yet. Be the first!</p>') +
+      BinderCovers.html(all, removed, { sort: 'az', add: '../add/', base: '../', href: function(f){ return '../?b=' + f.slug; } });
   }
+  // Max's own binder sits on the shelf too (first)
+  fetch('../cards.json?t=' + Date.now()).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+    if (!d || !d.cards) return;
+    max = { slug: (window.VAULT_CFG && VAULT_CFG.maxSlug) || 'max-r', name: 'Max', status: 'ready', cards: d.cards.length, cover: d.cover || '', href: '../', pin: true };
+    draw();
+  }).catch(function(){});
   fetch('index.json?t=' + Date.now()).then(function(r){ return r.ok ? r.json() : { friends: [] }; }).then(function(d){
     friends = (d && d.friends) || []; draw();
     if (window.AnimalPass && AnimalPass.base()) AnimalPass.removed('').then(function(r){ if (r && r.ok) { removed = r.all || {}; draw(); } }).catch(function(){});

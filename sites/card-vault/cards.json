@@ -4663,31 +4663,6 @@
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
       "lang": "Japanese"
-    },
-    {
-      "id": "evolving-skies-49",
-      "name": "Pikachu",
-      "set": "Evolving Skies",
-      "number": "049/203",
-      "year": 2021,
-      "type": "Lightning",
-      "rarity": "Common",
-      "rarityKey": "common",
-      "condition": "Looks great (from photo)",
-      "photo": "photos/evolving-skies-49.jpg",
-      "value": 1.4,
-      "source": "PriceCharting (ungraded)",
-      "sourceUrl": "https://www.pricecharting.com/game/pokemon-evolving-skies/pikachu-49",
-      "checked": "2026-12-08",
-      "history": [
-        {
-          "d": "2026-12-08",
-          "v": 1.4
-        }
-      ],
-      "fun": "This Pikachu can use Energize to bring an Energy card back from the discard pile. Zap!",
-      "added": "2026-12-08",
-      "note": ""
     }
   ]
 }

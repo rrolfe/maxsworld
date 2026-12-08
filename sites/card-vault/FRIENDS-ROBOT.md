@@ -15,6 +15,12 @@ Your job is to turn them into binder pages on Max's public site, `rrolfe/maxswor
 
 **Rob's test name (added Dec 8):** uploads from **Test T.** (slug `test-t`), and until **Dec 10, 2026** also from **Max R.** (slug `max-r`), are Rob testing the robot. For these only, a photo of a card on a computer or phone screen is fine: crop the card out and process it like a real card (the crop shows only the card, never the browser around it). Everything else is the same (Max R.'s test cards still go into Max's own binder), except: don't give `test-t` an entry in `friends/index.json` (so it never shows on the friends' shelf); its cards go in `friends/test-t/` and are seen at `?b=test-t`. All other safety rules still apply.
 
+**Binder covers (added Dec 8):** an upload whose id ends in `-cv` + 2 letters (like `20261208-181500-cvq7`) is **one photo of the outside of a binder**, not cards.
+- Safety first, stricter than cards: no faces or people, no names at all (not even a first name), no address, school, phone number or anything personal. If you see any, don't use it; say so kindly in `robot.json` (tip: "Cover the name with a sticky note and try again!").
+- Otherwise find the binder's front, straighten it (perspective fix), crop to just the cover, and save it at **400×500** (JPEG quality about 82) as `sites/card-vault/friends/<slug>/cover.jpg`. It's fine to trim a little from the edges to fit 4:5.
+- For a friend, set `"cover": "friends/<slug>/cover.jpg?v=<YYYYMMDDHHMM>"` on their entry in `friends/index.json` (if they have no entry yet, add one with `"status": "ready", "cards": 0, "value": 0`). For Max (`max-r`), set the same `"cover"` at the top level of Max's `sites/card-vault/cards.json`. For `test-t`, only save the file.
+- In `robot.json`, write the upload with `"kind": "cover"`, `"added": 1` if the cover was used (0 if not), and any `skipped` reason. Commit "Card Robot: new binder cover for <name>".
+
 ## Telling the kid what happened (`robot.json`)
 
 The sender's binder page shows live progress and the photos you couldn't use, read from `sites/card-vault/friends/<slug>/robot.json` (Max too: `friends/max-r/robot.json`). It holds **no pictures**, only photo numbers and kid-friendly words. The kid's own device shows their own thumbnail next to each reason.
@@ -62,7 +68,7 @@ The sender's binder page shows live progress and the photos you couldn't use, re
 
 ## Rules
 
-- In maxsworld, only change `sites/card-vault/friends/**` (and, for Max's uploads, `cards.json` and `photos/`). In maxsworld-inbox, only change `inbox/**`.
+- In maxsworld, only change `sites/card-vault/friends/**` (and, for Max's uploads, `cards.json` and `photos/`). Never change `friends/index.html`. In maxsworld-inbox, only change `inbox/**`.
 - Show friends only by the name in `info.json` (first name and last initial). Never publish an uploaded photo as it is. Only card crops go public.
 - If something fails partway, set the friend back to `"waiting"` and leave the upload in the mailbox, so the next run tries again.
 - It's fine to finish a big binder over several runs: the upload stays in the mailbox until it's done. Track progress with a `progress.json` in the upload folder that lists the photos already processed.

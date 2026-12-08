@@ -88,6 +88,8 @@
   .back-art small{position:absolute;bottom:10px;left:0;right:0;text-align:center;font:800 13px var(--f);color:#dbeafe}
   .empty{text-align:center;padding:30px 16px;background:#fff;border-radius:18px;border:3px solid var(--ink)}
   .empty .big{font-size:64px;line-height:1}
+  .nomatch{grid-column:1/-1;text-align:center;padding:24px 16px;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink)}
+  .nomatch .big{font-size:48px;line-height:1}.nomatch h3{font:26px/1.2 var(--h);margin:8px 0 4px;overflow-wrap:anywhere}.nomatch p{font:800 18px/1.4 var(--f);margin:0 0 14px}
   .empty p{color:var(--soft);font:700 18px var(--f);max-width:560px;margin:10px auto}
   .btn{display:inline-flex;align-items:center;gap:8px;font:22px var(--h);letter-spacing:.5px;color:#fff;background:#22c55e;border:3px solid var(--ink);border-radius:16px;padding:10px 20px;text-decoration:none;box-shadow:0 5px 0 var(--ink);cursor:pointer;-webkit-text-stroke:1px var(--ink);paint-order:stroke fill}
   .btn.blue{background:#3b82f6}
@@ -353,7 +355,7 @@ function render(){const all=kept(),byVal=all.slice().sort((x,y)=>(y.value||0)-(x
  $('sDate').textContent=fmtDate(DATA.updated);
  renderTypes();const list=sorted();$('empty').classList.toggle('hidden',all.length>0);
  $('grid').innerHTML=list.map(c=>{const r=rank.get(c),out=EDIT&&EDIT.out.has(c.id);return `<button class="pocket${c.fake?' fake':''}${out?' out':''}" style="--tc:${c.fake?'#ef4444':tinfo(c.type)[1]}" data-id="${esc(c.id)}"><span class="top"><span class="nm">${esc(c.name)}</span><span class="val">${money(c.value)}</span></span><span class="ph">${EDIT?`<span class="tk">${out?'↩ Put back':'✕ Take out'}</span>`:''}${c.fake||!r?'':`<span class="rank${r<=3?' r'+r:''}">#${r}</span>`}${photo(c)}</span>
-  <span class="bot"><span class="st">${flag(c)}${esc(c.set||'')}${c.number?' · '+esc(c.number):''}</span><span class="row">${tbadge(c)}${chgHtml(change(c))}</span>${badge(c)}</span></button>`;}).join('')||(all.length?'<p style="color:var(--soft)">No cards match that search.</p>':'');}
+  <span class="bot"><span class="st">${flag(c)}${esc(c.set||'')}${c.number?' · '+esc(c.number):''}</span><span class="row">${tbadge(c)}${chgHtml(change(c))}</span>${badge(c)}</span></button>`;}).join('')||(all.length?`<div class="nomatch"><div class="big">🔍</div><h3>No cards match "${esc(query)}"</h3><p>Check the spelling, or try a Pokémon name like Pikachu.</p><button type="button" class="btn" onclick="var q=document.getElementById('q');q.value='';q.dispatchEvent(new Event('input'));q.focus()">Show all cards</button></div>`:'');}
 function renderTypes(){const CARDS=EDIT?DATA.cards:kept();const ts=[...new Set(CARDS.map(c=>c.type).filter(Boolean))].sort();if(ts.length<2){$('types').innerHTML='';return;}
  $('types').innerHTML=`<button class="tchip${typeF?' off':''}" style="--tc:#16213e" data-t="">All types</button>`+ts.map(t=>{const[i,col]=tinfo(t);const n=CARDS.filter(c=>c.type===t).length;return `<button class="tchip${typeF&&typeF!==t?' off':''}" style="--tc:${col}" data-t="${esc(t)}">${i} ${esc(t)} (${n})</button>`;}).join('')
  +[['x:ja','🇯🇵 Japanese','#be123c',c=>c.lang==='Japanese'],['x:es','🇪🇸 Spanish','#c2410c',c=>c.lang==='Spanish'],['x:fake','🚩 Fake check','#ef4444',c=>c.fake]].map(([k,l,col,f])=>{const n=CARDS.filter(f).length;return n?`<button class="tchip${typeF&&typeF!==k?' off':''}" style="--tc:${col}" data-t="${k}">${l} (${n})</button>`:'';}).join('');}

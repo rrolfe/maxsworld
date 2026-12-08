@@ -62,7 +62,7 @@
       for (i = 0; i < LIST.length; i++) h += '<button type="button" class="an" data-a="' + LIST[i][0] + '" aria-label="' + LIST[i][2] + '"><span class="e">' + LIST[i][1] + '</span><span class="l">' + LIST[i][2] + '</span></button>';
       return h + '</div>';
     }
-    function say(text, cls) { var s = el.querySelector('.say'); if (s) { s.className = 'say' + (cls ? ' ' + cls : ''); s.innerHTML = text; } }
+    function say(text, cls) { var s = el.querySelector('.say'); if (s) { s.className = 'say' + (cls ? ' ' + cls : ''); s.innerHTML = text; } if (o.onPick) setTimeout(o.onPick, 0); }
     function disable(on) { var bs = el.querySelectorAll('.an'), i; for (i = 0; i < bs.length; i++) bs[i].disabled = on; }
     function mark(id) { var bs = el.querySelectorAll('.an'), i; for (i = 0; i < bs.length; i++) bs[i].className = 'an' + (bs[i].getAttribute('data-a') === id ? ' on' : ''); }
     function shake() { el.firstChild.className = 'ap'; void el.firstChild.offsetWidth; el.firstChild.className = 'ap shake'; }
@@ -85,7 +85,7 @@
       if (busy) return;
       var a = labelOf(id);
       if (o.mode === 'set') {
-        if (!first) { first = id; mark(id); say('👆 Good pick! Now tap the <b>' + a[2] + '</b> one more time to save it.', 'next'); if (o.onPick) o.onPick(id); return; }
+        if (!first) { first = id; mark(id); say('👆 Good pick! Now tap the <b>' + a[2] + '</b> one more time to save it.', 'next'); return; }
         if (first !== id) { first = null; mark(''); shake(); say('Those didn’t match. Pick your animal again.', 'bad'); return; }
         busy = true; disable(true); say('Saving your secret animal…');
         postJSON('/vault/key', { slug: o.slug, name: o.name, a: id, set: true }).then(function (r) {

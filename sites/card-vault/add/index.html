@@ -170,7 +170,7 @@ function refresh(){
   $('pickBtn').style.display = job ? 'none' : '';
   if (!preparing) $('count').textContent = photos.length ? photos.length + ' photo' + (photos.length > 1 ? 's' : '') + ' ready' + (photos.length >= MAX ? ' (that\'s the most at once; send these, then add more!)' : '') : '';
   var hint = '';
-  if (!busy && photos.length) { if (!okName) hint = 'Type your first name in step 1.'; else if (!$('grownup').checked) hint = 'Check the grown-up box in step 1.'; else if (!TICKET) hint = document.querySelector('#keyBox .an.on') ? '👆 Almost! Tap the same animal again in step 2 to save it.' : 'Tap your secret animal in step 2.'; }
+  if (!busy && photos.length) { if (!okName) hint = 'Type your first name in step 1.'; else if (!$('grownup').checked) hint = 'Check the grown-up box in step 1.'; else if (!TICKET) { var said = document.querySelector('#keyBox .say.bad'); hint = said ? 'Step 2 says: ' + said.textContent : document.querySelector('#keyBox .an.on') ? '👆 Almost! Tap the same animal again in step 2 to save it.' : 'Tap your secret animal in step 2.'; } }
   if (!busy) { $('msg').className = 'msg'; $('msg').textContent = hint; }
 }
 ['first','init'].forEach(function(id){ $(id).addEventListener('input', function(){ refresh(); clearTimeout(keyT); keyT = setTimeout(checkName, 600); }); });

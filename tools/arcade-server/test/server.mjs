@@ -57,14 +57,17 @@ function frame(text) {
 
 function makeSocket(sock) {
   const s = {
-    att: {}, closed: false,
+    att: {}, closed: false, last: Date.now(),
+    seen() { return s.last; },
     setAtt(a) { s.att = a; },
-    send(t) { if (!s.closed) try { sock.write(frame(t)); } catch (e) { /* gone */ } },
+    send(t) { if (!s.closed && !s.dead) try { sock.write(frame(t)); } catch (e) { /* gone */ } },
     close(code) { if (s.closed) return; const b = Buffer.alloc(4); b[0] = 0x88; b[1] = 2; b.writeUInt16BE(code || 1000, 2); try { sock.write(b); sock.end(); } catch (e) { /* gone */ } finish(); },
   };
   let buf = Buffer.alloc(0);
   async function finish() { if (s.closed) return; s.closed = true; sockets.delete(s); await hub.ready(); await hub.close(s); }
   sock.on('data', async chunk => {
+    if (s.dead) return; // a test pretending this connection died without closing (an iPad asleep)
+    s.last = Date.now();
     buf = Buffer.concat([buf, chunk]);
     while (buf.length >= 2) {
       const op = buf[0] & 15, masked = buf[1] & 128;
@@ -91,6 +94,11 @@ const server = http.createServer(async (req, res) => {
   const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store' };
   if (req.method === 'OPTIONS') { res.writeHead(204, cors); res.end(); return; }
   if (url.pathname === '/status') { await hub.ready(); res.writeHead(200, { ...cors, 'Content-Type': 'application/json' }); res.end(JSON.stringify(hub.presence())); return; }
+  // test only: make a player's connection go silent, like an iPad that fell asleep (?id=player id)
+  if (url.pathname === '/test/deaden') {
+    let n = 0; for (const x of sockets) if (x.att && x.att.id === url.searchParams.get('id')) { x.dead = true; n++; }
+    res.writeHead(200, { ...cors, 'Content-Type': 'application/json' }); res.end(JSON.stringify({ deadened: n })); return;
+  }
   if (url.pathname === '/vault/uploads') { res.writeHead(200, { ...cors, 'Content-Type': 'application/json' }); res.end(JSON.stringify(uploads)); return; }
   if (url.pathname.startsWith('/vault/')) {
     const r = await vaultHttp(await toFetchRequest(req, url), vault, ADMIN_KEY, fakeMailbox, jsonRes);

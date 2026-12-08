@@ -95,9 +95,9 @@ ok(E.room.pl.map(p => p.n).join() === 'Ava,Ava 2', 'same names get a number');
 F.send({ t: 'join', g: 'sjb', n: 'Noah' }); await sleep(150);
 ok(F.room.id === D.room.id && F.room.pl.length === 3, 'third player joins during the countdown');
 
-// closing a connection leaves the room
+// a dropped connection: the player is "reconnecting" for a little while (they can come back), not gone
 F.ws.close(); await sleep(250);
-ok(D.room.pl.find(p => p.n === 'Noah').left === true, 'a dropped player shows as left');
+ok(D.room.pl.find(p => p.n === 'Noah').away === true && !D.room.pl.find(p => p.n === 'Noah').left, 'a dropped player shows as reconnecting');
 
 // admin: block a name, turn off
 let st = await admin({ a: 'block', name: 'Ava' }); await sleep(200);

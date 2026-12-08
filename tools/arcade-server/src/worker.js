@@ -69,9 +69,17 @@ async function maxToken(env) {
   return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
 }
 
-function wrap(ws) {
+// when each connection was last heard from (messages here; pings are answered by Cloudflare itself)
+const heard = new WeakMap();
+function wrap(ws, ctx) {
   return {
     ws,
+    seen() {
+      let t = heard.get(ws) || 0;
+      try { const p = ctx && ctx.getWebSocketAutoResponseTimestamp(ws); if (p && p.getTime() > t) t = p.getTime(); } catch (e) { /* not available */ }
+      if (!t) { try { t = (ws.deserializeAttachment() || {}).t0 || 0; } catch (e) { /* closed */ } }
+      return t;
+    },
     get att() { try { return ws.deserializeAttachment() || {}; } catch (e) { return {}; } },
     setAtt(a) { try { ws.serializeAttachment(a); } catch (e) { /* socket already closed */ } },
     send(t) { try { ws.send(t); } catch (e) { /* closed */ } },
@@ -83,10 +91,10 @@ export class Arcade {
   constructor(ctx, env) {
     this.ctx = ctx;
     this.env = env;
-    // the browsers send "ping" every 25 seconds; Cloudflare answers without waking the object up
+    // the browsers send "ping" every 10 seconds; Cloudflare answers without waking the object up
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
     this.hub = new Hub({
-      sockets: () => ctx.getWebSockets().map(wrap),
+      sockets: () => ctx.getWebSockets().map(w => wrap(w, ctx)),
       load: async () => (await ctx.storage.get('data')) || null,
       save: d => ctx.storage.put('data', d),
       now: () => Date.now(),
@@ -117,18 +125,19 @@ export class Arcade {
 
   async webSocketMessage(ws, msg) {
     await this.hub.ready();
-    await this.hub.message(wrap(ws), typeof msg === 'string' ? msg : '');
+    heard.set(ws, Date.now());
+    await this.hub.message(wrap(ws, this.ctx), typeof msg === 'string' ? msg : '');
   }
 
   async webSocketClose(ws, code, reason, wasClean) {
     await this.hub.ready();
-    await this.hub.close(wrap(ws));
+    await this.hub.close(wrap(ws, this.ctx));
     try { ws.close(1000, 'bye'); } catch (e) { /* already closed */ }
   }
 
   async webSocketError(ws) {
     await this.hub.ready();
-    await this.hub.close(wrap(ws));
+    await this.hub.close(wrap(ws, this.ctx));
   }
 }
 

@@ -64,6 +64,17 @@
 
   /* ---------------- connection ---------------- */
   var ws = null, retry = 0, pingT = null, offset = 0, page = '', listeners = {}, pending = [];
+  // lastRx: when the server last answered. A connection can die without telling the page (an iPad going to
+  // sleep, Wi-Fi switching), so the page pings every 10 seconds and starts over if nothing comes back.
+  // resumeInfo: the game this device was in when its connection dropped; it asks to come back to it.
+  var lastRx = 0, resumeInfo = null, RESUME_MS = 30000;
+  function saveResume() {
+    try {
+      if (MP.room && MP.room.st !== 'wait' && game) sessionStorage.setItem('mw.resume', JSON.stringify({ rid: MP.room.id, pid: MP.id, g: game.g, t: Date.now() }));
+      else sessionStorage.removeItem('mw.resume');
+    } catch (e) { /* private mode */ }
+  }
+  function clearResume() { resumeInfo = null; try { sessionStorage.removeItem('mw.resume'); } catch (e) { /* private mode */ } }
   function on(ev, fn) { (listeners[ev] = listeners[ev] || []).push(fn); }
   function emit(ev, a, b) { var l = listeners[ev] || [], i; for (i = 0; i < l.length; i++) { try { l[i](a, b); } catch (e) { if (window.console) console.error(e); } } }
   MP.on = on;
@@ -71,7 +82,8 @@
 
   function send(o) {
     if (ws && ws.readyState === 1 && MP.ready) { ws.send(JSON.stringify(o)); return true; }
-    if (o.t === 'join') pending.push(o);
+    // while getting back into a game, keep the things that matter for when the connection is back
+    if (o.t === 'join' || (resumeInfo && (o.t === 'fin' || o.t === 'again'))) pending.push(o);
     return false;
   }
   function connect() {
@@ -80,34 +92,79 @@
     try { ws = new WebSocket(url.replace(/^http/, 'ws').replace(/\/+$/, '') + '/ws'); } catch (e) { ws = null; return; }
     var me = ws;
     ws.onopen = function () {
-      retry = 0;
-      me.send(JSON.stringify({ t: 'hi', did: did(), pg: page, tok: ls('mw.maxtok') || '', n: ls('mw.name') || '' }));
+      retry = 0; lastRx = Date.now();
+      var hi = { t: 'hi', did: did(), pg: page, tok: ls('mw.maxtok') || '', n: ls('mw.name') || '' };
+      if (resumeInfo) { hi.rid = resumeInfo.rid; hi.pid = resumeInfo.pid; }
+      me.send(JSON.stringify(hi));
       clearInterval(pingT);
-      pingT = setInterval(function () { if (me.readyState === 1) me.send('ping'); }, 25000);
+      pingT = setInterval(function () {
+        if (ws !== me) return;
+        if (Date.now() - lastRx > 25000) { kill(me); return; }
+        if (me.readyState === 1) me.send('ping');
+      }, 10000);
     };
     ws.onmessage = function (e) {
+      lastRx = Date.now();
       if (e.data === 'pong') return;
       var m; try { m = JSON.parse(e.data); } catch (x) { return; }
       handle(m);
     };
-    ws.onclose = function (ev) {
-      if (ws !== me) return;
-      clearInterval(pingT); ws = null; MP.ready = false;
-      var had = MP.room; MP.room = null;
-      emit('pres', null);
-      if (had) lost();
-      if (ev && ev.code === 4000) return; // this device opened the arcade somewhere else
-      setTimeout(connect, Math.min(20000, 1500 * Math.pow(2, retry++)));
-    };
+    ws.onclose = function (ev) { dropped(me, ev); };
   }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && !ws) { retry = 0; connect(); } });
+  // a connection that went quiet: close it and start over
+  function kill(me) {
+    try { me.onclose = null; me.onmessage = null; me.close(); } catch (e) { /* already gone */ }
+    dropped(me, null);
+  }
+  function dropped(me, ev) {
+    if (ws !== me) return;
+    clearInterval(pingT); ws = null; MP.ready = false;
+    var had = MP.room;
+    if (ev && ev.code === 4000) { // this device opened the arcade somewhere else
+      MP.room = null; clearResume(); emit('pres', null); if (had) lost(); return;
+    }
+    if (had && game) {
+      // in a game: keep playing and get back in
+      if (!resumeInfo) { resumeInfo = { rid: had.id, pid: MP.id, since: Date.now() }; bubble('📡 Reconnecting…', 3000); }
+      if (Date.now() - resumeInfo.since > RESUME_MS) { clearResume(); MP.room = null; emit('pres', null); lost(); setTimeout(connect, 3000); return; }
+      setTimeout(connect, Math.min(4000, 600 * Math.pow(2, retry++)));
+      return;
+    }
+    MP.room = null; emit('pres', null);
+    if (had) lost();
+    setTimeout(connect, Math.min(20000, 1500 * Math.pow(2, retry++)));
+  }
+  // back from sleep, another app or a Wi-Fi change: make sure the connection still works
+  function wake() {
+    if (!serverUrl() || !window.WebSocket) return;
+    if (!ws) { retry = 0; connect(); return; }
+    if (Date.now() - lastRx > 12000) {
+      var me = ws;
+      try { if (me.readyState === 1) me.send('ping'); } catch (e) { /* dead */ }
+      setTimeout(function () { if (ws === me && Date.now() - lastRx > 12000) { retry = 0; kill(me); } }, 3500);
+    }
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
+  window.addEventListener('pageshow', wake);
+  window.addEventListener('online', wake);
+  window.addEventListener('focus', wake);
+  MP.wake = wake;
 
   function handle(m) {
     if (typeof m.now === 'number') offset = m.now - Date.now();
     if (m.t === 'hi') {
       MP.ready = true; MP.id = m.id; MP.isMax = !!m.m; MP.off = !!m.off; MP.n = m.n || '';
+      var was = resumeInfo, p = pending, i;
+      resumeInfo = null; pending = [];
+      MP.resumed = !!(was && m.resumed);
+      if (was && !m.resumed) {
+        // too late to get back in: the game moved on
+        for (i = p.length - 1; i >= 0; i--) if (p[i].t === 'fin' || p[i].t === 'again') p.splice(i, 1);
+        var had = MP.room; MP.room = null; clearResume();
+        if (had && had.st === 'wait' && game) join(); else if (had) lost();
+      } else if (MP.resumed && MP.room) bubble('✅ Back in the game!', 2500);
       emit('ready');
-      var p = pending; pending = []; for (var i = 0; i < p.length; i++) send(p[i]);
+      for (i = 0; i < p.length; i++) send(p[i]);
     } else if (m.t === 'pres') {
       MP.pres = m; MP.off = !!m.off; emit('pres', m); friendsRefresh();
     } else if (m.t === 'chin') {
@@ -116,7 +173,7 @@
       if (chCur && chCur.r === m.r) { chClose(); if (m.why === 'x') bubble((m.n || 'Your friend') + ' cancelled the challenge', 4000); }
     } else if (m.t === 'chgo') {
       var gi = GAMES[m.g];
-      if (gi) { chClose(); location.href = BASE + gi.dir + '/?mp=1&room=' + encodeURIComponent(m.r); }
+      if (gi) { chClose(); clearResume(); location.href = BASE + gi.dir + '/?mp=1&room=' + encodeURIComponent(m.r); }
     } else if (m.t === 'chgone') {
       if (chCur) { chClose(); bubble('That challenge is over', 4000); }
       else bubble('That challenge ended. Finding you another game!', 4000);
@@ -132,7 +189,7 @@
       if (m.ok) { MP.n = m.n; ls('mw.name', m.n); }
       if (lobbyOpen) lobby(m.ok ? '' : m.why);
     } else if (m.t === 'room') {
-      var prev = MP.room; MP.room = m.room; roomChanged(prev, m.room);
+      var prev = MP.room; MP.room = m.room; saveResume(); roomChanged(prev, m.room); awayWatch(MP.room);
     } else if (m.t === 'st') {
       var o = others[m.id] || (others[m.id] = {});
       o.d = m.d; o.at = Date.now();
@@ -297,7 +354,8 @@
   window.addEventListener('resize', function () { if (cam && MP.inGame) setTimeout(camPlace, 120); });
   function card(html) { build(); root.innerHTML = '<div class="mp-card">' + html + '</div>'; root.className = 'on'; }
   function hide() { lobbyOpen = false; if (root) { root.className = ''; root.innerHTML = ''; } }
-  function bind(id, fn) { var e = $(id); if (e) e.onclick = fn; }
+  // every button also checks the connection is still alive (a tap on a dead connection gets it back fast)
+  function bind(id, fn) { var e = $(id); if (e) e.onclick = function (ev) { wake(); return fn.call(this, ev); }; }
   function bubble(text, ms) {
     build();
     var d = document.createElement('div'); d.textContent = text; bub.appendChild(d);
@@ -342,8 +400,9 @@
     for (i = 0; i < list.length; i++) {
       p = list[i];
       var right = '';
-      if (showScore) right = p.fin ? p.lbl : (p.left ? 'left' : 'still playing<span class="mp-dots"></span>');
+      if (showScore) right = p.fin ? p.lbl : (p.left ? 'left' : p.away ? '📡 reconnecting…' : 'still playing<span class="mp-dots"></span>');
       else if (p.again) right = '🔁 wants a rematch';
+      if (p.away && !p.left && p.id !== MP.id && (!showScore || p.fin)) right = (right ? right + ' · ' : '') + '📡 reconnecting…';
       h += '<li class="' + (p.id === MP.id ? 'me' : '') + (p.left ? ' gone' : '') + '"><span>' + (showScore && p.fin ? medals[i] || '🏅' : (p.m ? '⭐' : '🙂')) + '</span><b>' + esc(p.n) +
         (p.m ? '<span class="mp-badge">MAX</span>' : '') + (p.id === MP.id ? ' (you)' : '') + '</b><small>' + right + '</small></li>';
     }
@@ -354,6 +413,10 @@
   var game = null, others = {}, startT = null, cdT = null, lastV = null, finished = false;
   MP.setup = function (opts) {
     game = opts; page = opts.g || 'arcade';
+    try {
+      var r = JSON.parse(sessionStorage.getItem('mw.resume') || 'null');
+      if (r && r.g === opts.g && Date.now() - r.t < 60000) resumeInfo = { rid: r.rid, pid: r.pid, since: Date.now() };
+    } catch (e) { /* private mode */ }
     connect();
   };
   MP.watch = function (pg, fn) { page = pg; on('pres', fn); connect(); };
@@ -370,7 +433,7 @@
       card('<h2>👥 Play with friends</h2><p>Connecting to the arcade<span class="mp-dots"></span></p><button class="mp-btn ghost" id="mpX">Cancel</button>');
       bind('mpX', function () { pending = []; hide(); });
       if (!ws) { retry = 0; connect(); }
-      on('ready', function once() { if (root && root.className === 'on' && !MP.room && $('mpX') && !$('mpN')) askName(); });
+      on('ready', function once() { if (MP.resumed) return; if (root && root.className === 'on' && !MP.room && $('mpX') && !$('mpN')) askName(); });
       setTimeout(function () {
         if (!MP.ready && root && root.className === 'on' && !$('mpN')) {
           card('<div class="mp-big">📡</div><h2>Can’t reach the arcade</h2><p>Playing with friends isn’t working right now. Try again in a little while!</p><button class="mp-btn" id="mpOk">OK</button>');
@@ -475,6 +538,7 @@
   function whereLabel(w) {
     if (w.s === 'p') return 'playing with friends';
     if (w.s === 'w') return 'waiting for friends';
+    if (w.s === 'd') return 'just finished a game';
     return PAGES[w.pg] || 'on Max’s World';
   }
   // the people online I could challenge (not me, not the people already in my game)
@@ -648,6 +712,7 @@
     if (!MP.room || finished) return;
     finished = true;
     send({ t: 'fin', sc: sc, lbl: lbl });
+    awayWatch(MP.room);
     // show "waiting" straight away; the server's update fills in the rest
     var r = JSON.parse(JSON.stringify(MP.room)), i;
     for (i = 0; i < r.pl.length; i++) if (r.pl[i].id === MP.id) { r.pl[i].fin = true; r.pl[i].sc = sc; r.pl[i].lbl = lbl; }
@@ -678,8 +743,11 @@
         : '<p>Everyone else left.</p><button class="mp-btn blue" id="mpN2">👥 Find a new game</button>') +
       '<button class="mp-btn ghost" id="mpX">Leave</button>');
     bindReacts();
-    bind('mpR', function () { send({ t: 'again' }); this.disabled = true; this.innerHTML = 'Waiting for a rematch<span class="mp-dots"></span>'; });
-    bind('mpN2', function () { send({ t: 'leave' }); MP.room = null; join(); });
+    bind('mpR', function () {
+      if (!send({ t: 'again' }) && !resumeInfo) { bubble('📡 Reconnecting… tap Rematch again in a moment', 3500); wake(); return; }
+      this.disabled = true; this.innerHTML = 'Waiting for a rematch<span class="mp-dots"></span>';
+    });
+    bind('mpN2', function () { send({ t: 'leave' }); MP.room = null; clearResume(); join(); });
     bind('mpX', MP.quit);
     if (game && game.onResults) game.onResults(r);
   }
@@ -688,11 +756,22 @@
     stopTimers();
     var had = MP.room || MP.inGame;
     send({ t: 'leave' }); pending = [];
-    MP.room = null; endGame(); hide();
+    MP.room = null; clearResume(); awayWatch(null); endGame(); hide();
     if (had && game && game.onQuit) game.onQuit();
   };
+  // Waiting on a friend (they're reconnecting, or I'm done and on the results or "waiting" screen): nudge the
+  // server now and then, so it notices a friend whose iPad went quiet, and a friend who never comes back
+  // stops holding up the game.
+  var awayT = null;
+  function awayWatch(r) {
+    var any = false, i;
+    if (r && (r.st === 'done' || (r.st === 'go' && finished))) any = true;
+    if (r) for (i = 0; i < r.pl.length; i++) if (r.pl[i].away && !r.pl[i].left && r.pl[i].id !== MP.id) any = true;
+    if (any && !awayT) awayT = setInterval(function () { send({ t: 'chk' }); }, 10000);
+    if (!any && awayT) { clearInterval(awayT); awayT = null; }
+  }
   function lost() {
-    stopTimers();
+    stopTimers(); clearResume(); awayWatch(null);
     var was = MP.inGame; endGame();
     card('<div class="mp-big">📡</div><h2>Connection lost</h2><p>The friends game stopped. Check the internet and try again!</p><button class="mp-btn" id="mpOk">OK</button>');
     bind('mpOk', function () { hide(); if (game && game.onQuit) game.onQuit(); });

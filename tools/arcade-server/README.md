@@ -47,6 +47,7 @@ node test/server.mjs 8899 ../..    # local copy of the server, also serves the s
 node test/hub.test.mjs             # 44 protocol checks
 node test/challenge.test.mjs       # challenges, with a pretend clock (no server needed)
 node test/vault.test.mjs           # Card Vault secret animals (no server needed)
+node test/resume.test.mjs          # dropped connections, coming back to the same game (no server needed)
 ```
 
 Open a page with `?mpserver=http://127.0.0.1:8899` once to point that browser at the local server (stored in localStorage `mw.mpServer`; clear it to go back).

@@ -115,6 +115,8 @@
   #rot{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 140px);z-index:4;text-align:center;font-size:8px;color:#fff;text-shadow:2px 2px 0 #000;pointer-events:none;display:none}
   @media (orientation:portrait){body.touch.playing #rot{display:block}}
   @media (max-width:560px){#sb{font-size:8px;top:calc(env(safe-area-inset-top) + 48px)}#dd{top:calc(env(safe-area-inset-top) + 88px)}#sb .sc{font-size:11px}#sb .tm{max-width:24vw;padding:5px}.card{min-width:80px;padding:8px 5px}}
+  /* the back button stays tappable on the title and menu screens */
+  #bar{z-index:30}
 </style>
 </head>
 <body>

@@ -40,6 +40,8 @@
   .card{display:block;background:var(--panel);border:3px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;color:#fff;box-shadow:0 6px 0 #0009;transition:transform .1s}
   .card:hover{transform:translateY(-3px);border-color:#6c5aa6}
   .card:active{transform:translateY(3px);box-shadow:0 2px 0 #0009}
+  .card{position:relative}
+  .card .two{position:absolute;top:10px;right:10px;background:#ffcb05;color:#1b1030;border:3px solid #000;border-radius:10px;padding:6px 8px;font-size:9px;line-height:1.3;box-shadow:0 3px 0 #000;z-index:2}
   .card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;image-rendering:pixelated;background:#000}
   .cap{padding:14px 16px 18px}
   .nm{font-size:14px;display:block;margin-bottom:8px}
@@ -69,6 +71,7 @@
   <div class="online" id="online"><span class="dot"></span><b id="onN">1</b> <span id="onT">online now</span><span class="names" id="onW"></span><button class="chal px" id="onC">⚔️ CHALLENGE A FRIEND</button></div>
   <div class="grid">
     <a class="card" href="hole-in-one-golf/">
+      <span class="two px">👥 2 PLAYERS ONLINE</span>
       <img src="../previews/hole-in-one-golf.png" alt="Hole-in-One Golf: a smooth golf course with a pond, a wooden bridge and a dotted line leading the ball to the flag" width="1280" height="720">
       <span class="cap">
         <span class="nm px">Hole-in-One Golf</span>
@@ -77,6 +80,7 @@
       </span>
     </a>
     <a class="card" href="super-jacob-brothers/">
+      <span class="two px">👥 2 PLAYERS ONLINE</span>
       <img src="../previews/super-jacob-brothers.png" alt="Super Jacob Brothers, a side-scrolling pixel platformer: Jacob in an orange hoodie runs past gold star blocks, blue warp tubes and green hills" width="1280" height="720">
       <span class="cap">
         <span class="nm px">Super Jacob Brothers</span>
@@ -109,6 +113,7 @@
       </span>
     </a>
     <a class="card" href="turbo-kart/">
+      <span class="two px">👥 2 PLAYERS · SAME SCREEN</span>
       <img src="../previews/turbo-kart.png" alt="Turbo Kart Worlds, a 3D kart race with cartoon animal racers speeding down a sunny meadow track past trees and mountains" width="1280" height="720">
       <span class="cap">
         <span class="nm px">Turbo Kart Worlds</span>

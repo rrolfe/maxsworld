@@ -82,6 +82,8 @@
   #conf{position:fixed;top:0;left:0;right:0;height:0;z-index:60;pointer-events:none}
   #conf i{position:absolute;top:-20px;width:10px;height:16px;-webkit-animation:cf 2.6s linear forwards;animation:cf 2.6s linear forwards}
   @-webkit-keyframes cf{to{-webkit-transform:translateY(110vh) rotate(720deg)}}@keyframes cf{to{transform:translateY(110vh) rotate(720deg)}}
+  /* the back button stays tappable on the title and menu screens */
+  #top .back{position:relative;z-index:60}
 </style>
 </head>
 <body>

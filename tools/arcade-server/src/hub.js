@@ -16,7 +16,9 @@ export const REACTION_COUNT = 6;
 const COUNTDOWN_MS = 5000;
 const MAX_SOCKETS = 300;
 const ROOM_MAX_AGE_MS = 2 * 3600 * 1000;
-const WHO_MAX = 40;            // names shown in "who's here"
+const WHO_MAX = 40;
+const AWAY_MS = 45000;
+const QUIET_MS = 40000;         // a connection that hasn't been heard from this long is treated as gone (pages ping every 10 s)          // a player whose connection drops has this long to come back to the same game            // names shown in "who's here"
 const CH_ANSWER_MS = 30000;    // time to answer a challenge
 const CH_ARRIVE_MS = 45000;    // time to get to the game after saying yes
 const CH_COOL_MS = 60000;      // after "no thanks", the same player can't be challenged by the same friend for a minute
@@ -84,7 +86,11 @@ export class Hub {
     let changed = false;
     for (const [rid_, r] of Object.entries(this.data.rooms)) {
       for (const p of r.pl) {
-        if (!p.left && !ids.has(p.id)) { p.left = true; changed = true; }
+        if (p.left || ids.has(p.id)) continue;
+        // no connection: in a waiting room they're gone; in a game they get a little while to come back
+        if (r.st === 'wait') { p.left = true; changed = true; continue; }
+        if (!p.away) { p.away = now; changed = true; }
+        else if (now - p.away > AWAY_MS) { p.left = true; changed = true; }
       }
       if (r.st === 'wait') r.pl = r.pl.filter(p => !p.left);
       if (!r.pl.some(p => !p.left) || now - r.made > ROOM_MAX_AGE_MS) { delete this.data.rooms[rid_]; changed = true; continue; }
@@ -106,7 +112,7 @@ export class Hub {
     if (!t || t.att.id === a.id || t.att.did === a.did) return 'gone';
     if ((this.data.cool[a.did + '>' + t.att.did] || 0) > now) return 'cool';
     const tr = t.att.rid ? this.data.rooms[t.att.rid] : null;
-    if (tr && tr.st !== 'wait') return 'busy';
+    if (tr && tr.st === 'go') return 'busy';
     if (Object.values(this.data.rooms).some(x => x.inv && x.inv.did === t.att.did && x.id !== roomId)) return 'busy2';
     if (now - (a.chAt || 0) < this.cfg.gap) return 'fast';
     return '';
@@ -135,11 +141,38 @@ export class Hub {
     }
     this.sendRoom(r, exceptId);
   }
+  // connections that went quiet (an iPad asleep, Wi-Fi gone) never say goodbye: close them ourselves
+  reap() {
+    const now = this.io.now();
+    if (now - (this.reapAt || 0) < 5000) return false;
+    this.reapAt = now;
+    let changed = false;
+    for (const s of this.live()) {
+      const seen = s.seen ? s.seen() : now;
+      if (seen && now - seen > QUIET_MS) {
+        this.leaveRoom(s, s.att.id, true);
+        s.setAtt({});
+        s.close(4002, 'quiet');
+        changed = true;
+      }
+    }
+    if (changed) this.broadcastPresence();
+    return changed;
+  }
   sweep(exceptId) {
     const now = this.io.now();
-    let changed = false;
+    let changed = this.reap();
     for (const r of Object.values(this.data.rooms)) {
       if (r.inv && now > r.inv.until) { this.uninvite(r, r.inv.acc ? 'late' : 'time', exceptId); changed = true; }
+      let gone = false;
+      for (const p of r.pl) if (!p.left && p.away && now - p.away > AWAY_MS) { p.left = true; gone = true; }
+      if (gone) {
+        changed = true;
+        if (!r.pl.some(q => !q.left)) { delete this.data.rooms[r.id]; continue; }
+        if (r.st === 'go' && now < r.at && r.pl.filter(q => !q.left).length < 2) { r.st = 'wait'; r.at = 0; r.pl = r.pl.filter(q => !q.left); }
+        this.checkDone(r); this.checkRematch(r);
+        this.sendRoom(r, exceptId);
+      }
     }
     for (const k of Object.keys(this.data.cool)) if (this.data.cool[k] <= now) { delete this.data.cool[k]; changed = true; }
     return changed;
@@ -170,7 +203,7 @@ export class Hub {
       // who's here: first name (or nothing), the page they're on, and whether they're in a friends game
       out.who = socks.slice(0, WHO_MAX).map(s => {
         const r = s.att.rid ? this.data.rooms[s.att.rid] : null;
-        return { i: s.att.id, n: s.att.n || '', m: !!s.att.m, pg: s.att.pg || '', s: r ? (r.st === 'wait' ? 'w' : 'p') : '' };
+        return { i: s.att.id, n: s.att.n || '', m: !!s.att.m, pg: s.att.pg || '', s: r ? (r.st === 'wait' ? 'w' : r.st === 'done' ? 'd' : 'p') : '' };
       });
     }
     return out;
@@ -184,7 +217,7 @@ export class Hub {
     return JSON.stringify({ t: 'room', now: this.io.now(), room: {
       id: r.id, g: r.g, v: r.v, st: r.st, at: r.at || 0, round: r.round || 1,
       inv: r.inv ? { n: r.inv.n, acc: r.inv.acc, until: r.inv.until } : null,
-      pl: r.pl.map(p => ({ id: p.id, n: p.n, m: !!p.m, fin: !!p.fin, sc: p.sc, lbl: p.lbl || '', again: !!p.again, left: !!p.left })),
+      pl: r.pl.map(p => ({ id: p.id, n: p.n, m: !!p.m, fin: !!p.fin, sc: p.sc, lbl: p.lbl || '', again: !!p.again, left: !!p.left, away: !!(p.away && !p.left) })),
     } });
   }
   sendRoom(r, exceptId) {
@@ -209,7 +242,7 @@ export class Hub {
     if (r.st !== 'done') return false;
     const active = r.pl.filter(p => !p.left);
     if (active.length < 2 || !active.every(p => p.again)) return false;
-    r.pl = active.map(p => ({ id: p.id, n: p.n, m: p.m, fin: false, sc: null, lbl: '', again: false, left: false }));
+    r.pl = active.map(p => ({ id: p.id, did: p.did, n: p.n, m: p.m, fin: false, sc: null, lbl: '', again: false, left: false, away: p.away || 0 }));
     r.st = 'go';
     r.at = this.io.now() + COUNTDOWN_MS;
     r.round = (r.round || 1) + 1;
@@ -220,7 +253,8 @@ export class Hub {
     return true;
   }
 
-  leaveRoom(s, exceptId) {
+  // away = the connection dropped (they may come back); otherwise they chose to leave
+  leaveRoom(s, exceptId, away) {
     const a = s.att;
     if (!a || !a.rid) return;
     const r = this.data.rooms[a.rid];
@@ -230,6 +264,7 @@ export class Hub {
     const p = r.pl.find(q => q.id === a.id);
     if (p) {
       if (r.st === 'wait') r.pl = r.pl.filter(q => q.id !== a.id);
+      else if (away) p.away = p.away || this.io.now();
       else p.left = true;
     }
     if (!r.pl.some(q => !q.left)) { delete this.data.rooms[r.id]; return; }
@@ -254,15 +289,23 @@ export class Hub {
       if (this.live().length > MAX_SOCKETS) { s.send(JSON.stringify({ t: 'full' })); s.close(4001, 'full'); return; }
       const tok = await this.io.maxToken();
       const did = String(m.did || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || rid(12);
-      const att = { id: a.id || rid(10), did, pg: String(m.pg || '').replace(/[^a-z0-9-]/g, '').slice(0, 20), m: !!(tok && m.tok && m.tok === tok), rid: a.rid || '', n: '' };
+      // coming back after the connection dropped (or the page reloaded): the same place in the same game
+      const rr = m.rid ? this.data.rooms[String(m.rid).slice(0, 12)] : null;
+      const rp = rr && m.pid ? rr.pl.find(q => q.id === String(m.pid).slice(0, 12) && q.did === did && !q.left) : null;
+      const olds = this.live().filter(o => o.att.did === did && !(a.id && o.att.id === a.id));
+      const att = { t0: this.io.now(), id: rp ? rp.id : (a.id || rid(10)), did, pg: String(m.pg || '').replace(/[^a-z0-9-]/g, '').slice(0, 20), m: !!(tok && m.tok && m.tok === tok), rid: rp ? rr.id : '', n: '' };
       if (att.m) att.n = 'Max';
       else if (m.n) { const c = this.checkName(att, m.n); if (c.ok) att.n = c.name; }
-      s.setAtt(att);
       // the same device opened the site again (a second tab or a reload): close the old connection
-      for (const o of this.live(att.id)) {
-        if (o.att.did === did) { this.leaveRoom(o, o.att.id); o.close(4000, 'replaced'); }
+      for (const o of olds) {
+        if (!(rp && o.att.id === rp.id)) this.leaveRoom(o, o.att.id);
+        o.setAtt({});
+        o.close(4000, 'replaced');
       }
-      s.send(JSON.stringify({ t: 'hi', id: att.id, m: att.m, n: att.n, off: this.data.off, now: this.io.now() }));
+      s.setAtt(att);
+      if (rp) rp.away = 0;
+      s.send(JSON.stringify({ t: 'hi', id: att.id, m: att.m, n: att.n, off: this.data.off, now: this.io.now(), resumed: !!rp }));
+      if (rp) { this.sendRoom(rr); await this.save(); }
       if (this.tidy()) await this.save();
       // a challenge that came in while this device was switching pages
       for (const r of Object.values(this.data.rooms)) {
@@ -341,7 +384,7 @@ export class Hub {
       // two players with the same name in one game get a number
       let shown = name, k = 2;
       while (r.pl.some(p => !p.left && p.n === shown)) shown = name + ' ' + (k++);
-      r.pl.push({ id: a.id, n: shown, m: !!a.m, fin: false, sc: null, lbl: '', again: false, left: false });
+      r.pl.push({ id: a.id, did: s.att.did, n: shown, m: !!a.m, fin: false, sc: null, lbl: '', again: false, left: false });
       s.setAtt(Object.assign({}, s.att, { rid: r.id }));
       if (m.ch && !chWhy && target) this.invite(s, r, target);
       else if (m.ch) s.send(JSON.stringify({ t: 'chfail', why: chWhy || 'gone', n: target ? target.att.n : '' }));
@@ -447,7 +490,7 @@ export class Hub {
     const a = s.att;
     if (!a || !a.id) return;
     this.rate.delete(a.id);
-    this.leaveRoom(s, a.id);
+    this.leaveRoom(s, a.id, true);
     this.tidy(a.id);
     await this.save();
     this.broadcastPresence(a.id);

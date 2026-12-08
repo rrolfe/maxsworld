@@ -13,6 +13,21 @@ Your job is to turn them into binder pages on Max's public site, `rrolfe/maxswor
 
 **Max's own cards (added Dec 8):** Max uses the same page under the name **Max R.** (slug `max-r`, set in `config.js` as `maxSlug`). An upload with that slug is **not** a friend's binder: add its cards to Max's own `sites/card-vault/cards.json` and `sites/card-vault/photos/`, exactly as `AGENT.md` section 1 says (one card per crop, long side 700 px), with the same safety check. Don't give Max an entry in `friends/index.json`. Commit "Card Robot: added N cards to Max's binder".
 
+## Telling the kid what happened (`robot.json`)
+
+The sender's binder page shows live progress and the photos you couldn't use, read from `sites/card-vault/friends/<slug>/robot.json` (Max too: `friends/max-r/robot.json`). It holds **no pictures**, only photo numbers and kid-friendly words. The kid's own device shows their own thumbnail next to each reason.
+
+```json
+{"uploads": [{"upload": "<uploadId from info.json>", "state": "working", "done": 18, "total": 45, "added": 17,
+  "skipped": [{"photo": 3, "why": "This looks like a picture of a screen, not a real card.", "tip": "Put the real card on a table and take the photo from above."}],
+  "at": "ISO time"}]}
+```
+
+- Push it with `"state": "working"` at the start (with step 4), update `done`/`added`/`skipped` with each batch, and set `"state": "done"` at the end. `photo` is the photo's number (`003.jpg` is 3).
+- Add a `skipped` entry for **every** photo you rejected or couldn't fully use: blurry, too dark, glare, cards cut off, no cards, a screen or printout, or something personal in the shot. If only some cards in a photo couldn't be read, say which ones ("The 2 cards on the bottom right were too blurry to read.").
+- Write `why` and `tip` for a 7-year-old: one short sentence each, kind, never blaming. Never describe a face, a name, an address or anything personal you saw: just say "Something personal was in this photo, so we didn't use it."
+- Keep the newest 10 uploads in the list. Write `max-r`'s file too, even though Max isn't on the friends' shelf.
+
 ## Each run
 
 1. **Attach both repos** with push access (`add_repo`): `rrolfe/maxsworld-inbox` and `rrolfe/maxsworld`. Work on `main`.
@@ -27,7 +42,7 @@ Your job is to turn them into binder pages on Max's public site, `rrolfe/maxswor
 5. **Safety check every photo before anything else.** Look at each one.
    - Only binder pages and cards are allowed.
    - If a photo shows a face, a full name, an address or school, anything inappropriate, or no cards at all: publish nothing from it, delete it from the mailbox, and mention it in your reply.
-   - If a whole upload is junk or spam, delete the folder, remove its `waiting` entry and say so.
+   - If a whole upload is junk or spam, delete the folder, remove its `waiting` entry and say so. Still write its `robot.json` entry as `done`, with `added: 0` and every photo in `skipped`.
 6. **Make the cards.** Follow `AGENT.md` for identification, the fake check, language, pricing, ids and the card schema, with these differences:
    - The friend's file is `sites/card-vault/friends/<slug>/cards.json`: `{"owner": "<name from info.json>", "slug": "<slug>", "updated": "YYYY-MM-DD", "cards": [ ... ]}`.
    - Photos go in `sites/card-vault/friends/<slug>/photos/<id>.jpg`, and `photo` is relative to the friend's folder (`"photos/<id>.jpg"`).
@@ -38,13 +53,14 @@ Your job is to turn them into binder pages on Max's public site, `rrolfe/maxswor
    - Every 40–60 cards, push the cards finished so far (`cards.json` and their photos) and update `done` in `index.json`. That way the friend's cards show up as you go and the progress bar moves.
 7. **Finish.**
    - Set the entry to `"status":"ready"`, with `cards` (count), `value` (sum, not counting fakes, rounded to cents), `top` (name of the most valuable real card) and `updated` (ISO time). Remove `done` and `total`.
+   - Set that upload's `robot.json` entry to `"state": "done"` with the final `added` and `skipped`.
    - Delete the processed upload folder from maxsworld-inbox, then commit and push there.
    - Commit and push maxsworld: "Card Robot: added Liam B.'s binder (N cards)". If `git push` is rejected because something else pushed first, pull with `--rebase` and push again.
 8. **Reply** with a short summary: whose binders you did, card counts and totals, anything that needs a check, and any photo you rejected and why.
 
 ## Rules
 
-- In maxsworld, only change `sites/card-vault/friends/**`. In maxsworld-inbox, only change `inbox/**`.
+- In maxsworld, only change `sites/card-vault/friends/**` (and, for Max's uploads, `cards.json` and `photos/`). In maxsworld-inbox, only change `inbox/**`.
 - Show friends only by the name in `info.json` (first name and last initial). Never publish an uploaded photo as it is. Only card crops go public.
 - If something fails partway, set the friend back to `"waiting"` and leave the upload in the mailbox, so the next run tries again.
 - It's fine to finish a big binder over several runs: the upload stays in the mailbox until it's done. Track progress with a `progress.json` in the upload folder that lists the photos already processed.

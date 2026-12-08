@@ -300,6 +300,7 @@ nav.jump a.fr:after{content:'NEW';position:absolute;top:-12px;right:-10px;backgr
 <script src="config.js"></script>
 <script src="animals.js"></script>
 <script src="binders.js"></script>
+<script src="robot-status.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -415,7 +416,8 @@ $('editSave').addEventListener('click',()=>{const rm=[...EDIT.out].filter(id=>!R
   else if(r&&r.why==='ticket'){AnimalPass.forget(FRIEND);askAnimal(t=>{if(EDIT)EDIT.t=t;close();toast('Unlocked! Tap Save again.');});}
   else toast((r&&r.error)||'Something went wrong. Try again.');}).catch(()=>{$('editSave').disabled=false;toast('Couldn\'t reach the Card Vault. Try again.');});});
 let robotTimer=null;
-function robotPanel(f,hasCards){const el=$('robot');clearInterval(robotTimer);
+let MINE=false;
+function robotPanel(f,hasCards){if(MINE)return;const el=$('robot');clearInterval(robotTimer);
  let mine=null;try{mine=JSON.parse(localStorage.getItem('vaultFriend')||'null');}catch(e){}
  const sentHere=mine&&mine.slug===FRIEND&&Date.now()-mine.sentAt<12*3600e3;
  if(f&&f.status==='ready'&&!(sentHere&&f.updated&&Date.parse(f.updated)<mine.sentAt)){el.classList.add('hidden');return;}
@@ -439,6 +441,8 @@ function setupFriend(){
  $('sDateNote').textContent='Friends\' prices are updated about once a month';
  return f;}
 const loadRemoved=()=>window.AnimalPass&&AnimalPass.base()?AnimalPass.removed(FRIEND).then(r=>{if(r&&r.ok&&!EDIT){REMOVED=new Set(r.ids||[]);render();}}).catch(()=>{}):Promise.resolve();
+window.onRobotDone=()=>{loadCards();if(FRIEND)loadFriends();};
+if(window.RobotStatus)MINE=RobotStatus.mount($('robot'),FRIEND||window.VAULT_CFG.maxSlug,FRIEND?'add/?b='+FRIEND:'add/');
 if(FRIEND){loadFriends().then(()=>{setupFriend();loadRemoved();return loadCards();}).then(has=>{const f=FRIENDS.find(x=>x.slug===FRIEND);robotPanel(f,has);
   setInterval(()=>{const before=FRIENDS.find(x=>x.slug===FRIEND);if(before&&before.status==='ready'&&$('robot').classList.contains('hidden'))return;
    loadFriends().then(()=>loadCards()).then(h=>{robotPanel(FRIENDS.find(x=>x.slug===FRIEND),h);});},120000);});}

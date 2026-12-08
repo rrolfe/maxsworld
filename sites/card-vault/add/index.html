@@ -134,6 +134,7 @@
 
 <script src="../config.js"></script>
 <script src="../animals.js"></script>
+<script src="../robot-status.js"></script>
 <script>
 (function(){
 'use strict';
@@ -252,12 +253,12 @@ $('send').addEventListener('click', function(){
   var name = job.name, slug = job.slug, up = job.up, n = job.n, i = job.i, t = job.t;
   if (!slug) { job = null; return; }
   $('first').disabled = $('init').disabled = true;
-  try { localStorage.setItem('vaultFriend', JSON.stringify({ first: cleanFirst().trim(), init: cleanInit(), slug: slug, name: name, sentAt: Date.now() })); } catch (e) {}
+  try { localStorage.setItem('vaultFriend', JSON.stringify({ first: cleanFirst().trim(), init: cleanInit(), slug: slug, name: name, up: up, sentAt: Date.now() })); } catch (e) {}
   busy = true; drawThumbs(); $('bar').classList.remove('hidden'); $('msg').className = 'msg';
   var base = AnimalPass.base();
   function fail(text){ job.i = i; busy = false; drawThumbs(); $('msg').className = 'msg err'; $('msg').textContent = text; $('send').textContent = '🔁 Keep sending (' + (i + 1) + ' of ' + n + ')'; }
   function step(){
-    if (i >= n) return finished(name, slug, n);
+    if (i >= n) { if (window.RobotStatus) RobotStatus.save(up, slug, photos.map(function(p){ return p.thumb; })); return finished(name, slug, n); }
     $('msg').textContent = 'Sending photo ' + (i + 1) + ' of ' + n + '… Keep this page open until it says “Got it!”';
     loadImg(photos[i].file, function(img, url){
       if (!img) { i++; return step(); }
@@ -283,7 +284,7 @@ var timer = null;
 function finished(name, slug, n){
   busy = false; photos = []; job = null; $('first').disabled = $('init').disabled = false;
   var per = CFG.pagesPerHour || 40, hrs = Math.ceil(n / per);
-  $('estimate').innerHTML = n <= per ? 'After that, a whole binder takes about <b>30–60 minutes</b>.' : 'Big binder! The Card Robot does about ' + per + ' pages an hour, so yours will take about <b>' + hrs + ' hours</b>. Your cards show up as it goes.';
+  $('estimate').innerHTML = n <= 5 ? 'A few photos take about <b>5 minutes</b>. Tap <b>See my binder</b> to watch the robot work!' : n <= per ? 'A binder this size takes about <b>' + Math.max(10, Math.round(n * 1.5)) + '–60 minutes</b>. Tap <b>See my binder</b> to watch the robot work!' : 'Big binder! The Card Robot does about ' + per + ' pages an hour, so yours will take about <b>' + hrs + ' hours</b>. Your cards show up as it goes.';
   $('form').classList.add('hidden'); $('done').classList.remove('hidden');
   $('doneBig').textContent = '✅ Got all ' + n + ' photo' + (n > 1 ? 's' : '') + ', ' + name.split(' ')[0] + '!';
   $('doneSub').textContent = 'They\'re safe in the Card Mailbox.';

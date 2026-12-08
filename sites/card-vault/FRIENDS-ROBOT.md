@@ -13,6 +13,8 @@ Your job is to turn them into binder pages on Max's public site, `rrolfe/maxswor
 
 **Max's own cards (added Dec 8):** Max uses the same page under the name **Max R.** (slug `max-r`, set in `config.js` as `maxSlug`). An upload with that slug is **not** a friend's binder: add its cards to Max's own `sites/card-vault/cards.json` and `sites/card-vault/photos/`, exactly as `AGENT.md` section 1 says (one card per crop, long side 700 px), with the same safety check. Don't give Max an entry in `friends/index.json`. Commit "Card Robot: added N cards to Max's binder".
 
+**Rob's test name (added Dec 8):** uploads from **Test T.** (slug `test-t`) are Rob testing the robot. For these only, a photo of a card on a computer or phone screen is fine: crop the card out and process it like a real card (the crop shows only the card, never the browser around it). Everything else is the same, except: don't give `test-t` an entry in `friends/index.json` (so it never shows on the friends' shelf); its cards go in `friends/test-t/` and are seen at `?b=test-t`. All other safety rules still apply.
+
 ## Telling the kid what happened (`robot.json`)
 
 The sender's binder page shows live progress and the photos you couldn't use, read from `sites/card-vault/friends/<slug>/robot.json` (Max too: `friends/max-r/robot.json`). It holds **no pictures**, only photo numbers and kid-friendly words. The kid's own device shows their own thumbnail next to each reason.

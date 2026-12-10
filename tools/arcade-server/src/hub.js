@@ -13,6 +13,7 @@ export const GAMES = {
   sjb: { max: 4, levels: ['1-1', '1-2', '2-1', '2-2', '3-1', '3-2', '4-1', '4-2'] },
   spin: { max: 4, levels: ['sky', 'lava', 'ice'] }, // Spin Blades: a new arena each battle
   capy: { max: 4, levels: ['meadow', 'forest', 'snow'] }, // Capybara Hot Spring Race: a new course each race
+  wrestle: { max: 2, levels: ['ring'] }, // Pixel Wrestling: 1 vs 1
 };
 export const REACTION_COUNT = 6;
 const COUNTDOWN_MS = 5000;
@@ -250,7 +251,7 @@ export class Hub {
     r.round = (r.round || 1) + 1;
     if (GAMES[r.g] && GAMES[r.g].levels) {
       const others = GAMES[r.g].levels.filter(l => l !== r.v);
-      r.v = pick(others);
+      if (others.length) r.v = pick(others);
     }
     return true;
   }

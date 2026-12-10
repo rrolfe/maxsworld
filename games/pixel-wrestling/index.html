@@ -60,6 +60,8 @@
   /* screens */
   .scr{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(14,9,26,.9);overflow:auto;padding:18px;z-index:10}
   .scr.hidden{display:none}
+  .mid.hidden{display:none}
+  #b-friend1,#b-friend2{background:#2563eb;border-color:#93c5fd;font-size:12px}
   #scr-title{background:rgba(14,9,26,.62)}
   #stage{margin:auto 0}
   .touch #pad{margin-top:auto}
@@ -123,7 +125,7 @@
   <div class="panel">
     <div class="logo"><span>PIXEL</span><span>WRESTLING</span></div>
     <p class="sub">A Max's World game</p>
-    <button class="big" id="b-play">PLAY</button>
+    <button class="big" id="b-play">PLAY</button><br><button class="mid hidden" id="b-friend1">👥 VS A FRIEND</button>
     <p class="belts" id="belts"></p>
     <details class="how">
       <summary>How to play</summary>
@@ -151,6 +153,7 @@
       <button data-d="easy">Easy</button><button data-d="normal">Medium</button><button data-d="hard">Hard</button>
     </div>
     <div><button class="big" id="b-fight">FIGHT!</button></div>
+    <button class="mid hidden" id="b-friend2">👥 VS A FRIEND</button>
     <button class="mid" id="b-back">Back</button>
   </div>
 </div>
@@ -274,7 +277,8 @@ const sfx={
 /* ================= Input ================= */
 const held={left:0,right:0,jump:0,punch:0,kick:0,grab:0};
 const pressed={left:0,right:0,jump:0,punch:0,kick:0,grab:0};
-function press(k){if(!held[k])pressed[k]=1;held[k]=1;}
+const pcount={left:0,right:0,jump:0,punch:0,kick:0,grab:0};
+function press(k){if(!held[k]){pressed[k]=1;pcount[k]++;}held[k]=1;}
 function release(k){held[k]=0;}
 function clearInput(){for(const k in held){held[k]=0;pressed[k]=0;}document.querySelectorAll('.k.down').forEach(b=>b.classList.remove('down'));}
 const KEYMAP={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',ArrowUp:'jump',w:'jump',W:'jump',' ':'jump',
@@ -304,6 +308,8 @@ function readPlayer(){
 /* ================= Game state ================= */
 let cam={x:40,y:45},P1,P2,match,ref,parts=[],pops=[],flashes=[],shake=0,hype=.3,frame=0,running=false,paused=false;
 let sel={p:0,o:1,diff:'easy'};
+let NET=null; // set when wrestling a friend online
+const MEW=()=>NET&&NET.me?NET.me:P1;
 try{const s=JSON.parse(localStorage.getItem('pw_sel')||'null');if(s&&ROSTER[s.p]&&ROSTER[s.o]&&DIFF[s.diff])sel=s;}catch(e){}
 function belts(){try{return +localStorage.getItem('pw_belts')||0;}catch(e){return 0;}}
 function addBelt(){try{localStorage.setItem('pw_belts',belts()+1);}catch(e){}}
@@ -468,7 +474,7 @@ function drawWrestler(w,baseY,portrait){
   if(pose==='lying'||pose==='dropkick'||pose==='dive'||pose==='pinning')drawLying(r,w,pose);
   else drawStand(r,w,pose);
   G.globalAlpha=1;
-  if(!portrait&&w===P1&&!P1.cpu&&!lying(w.st)&&w.st!=='held'&&w.st!=='pinning'&&w.st!=='dive'&&w.st!=='dropkick'){
+  if(!portrait&&w===MEW()&&!w.cpu&&!lying(w.st)&&w.st!=='held'&&w.st!=='pinning'&&w.st!=='dive'&&w.st!=='dropkick'){
     const ty=by-36;R(bx-2,ty,5,1,'#ffd23f');R(bx-1,ty+1,3,1,'#ffd23f');R(bx,ty+2,1,1,'#ffd23f');
   }
 }
@@ -500,12 +506,14 @@ function drawFX(){
 function drawScreenFX(){
   const b=match.big;
   if(b&&b.l>0){
-    let sc=b.sc+(b.age<5?1:0);sc=Math.min(sc,Math.floor((VW-6)/(b.t.length*4)));
-    const c=b.blink&&((frame>>3)&1)?'#fff':b.c;
-    txt(b.t,VW/2,Math.round(VH*b.yf)-(sc*5)/2,sc,c,'center');
+    let t=b.t,bc=b.c,bl=b.blink;
+    if(t==='#W1'||t==='#W2'){const w=t==='#W1'?P1:P2,mine=w===MEW();t=mine?'YOU WIN!':(NET?NET.names[w===P1?0:1]:'CPU')+' WINS!';bc=mine?'#ffd23f':'#f87171';bl=mine;}
+    let sc=b.sc+(b.age<5?1:0);sc=Math.min(sc,Math.floor((VW-6)/(t.length*4)));
+    const c=bl&&((frame>>3)&1)?'#fff':bc;
+    txt(t,VW/2,Math.round(VH*b.yf)-(sc*5)/2,sc,c,'center');
   }
   const p=match.pin;
-  if(p&&!p.on.cpu&&!match.demo){
+  if(p&&p.on===MEW()&&!p.on.cpu&&!match.demo){
     const bl=(frame>>2)&1;txt('TAP FAST!',VW/2,30,2,bl?'#ffd23f':'#fff','center');
     R(VW/2-50,43,100,7,'#000');R(VW/2-49,44,Math.round(98*Math.min(1,p.mash/p.need)),5,'#34d399');
   }
@@ -533,7 +541,7 @@ function render(){
 /* ================= Effects ================= */
 function burst(x,y,n,cols){for(let i=0;i<n;i++)parts.push({x,y,vx:(rand()-.5)*4,vy:-rand()*3-.5,l:20+rand()*15|0,s:rand()<.3?2:1,c:pick(cols)});}
 function pop(t,x,y,c,sc){pops.push({t,x:clamp(x,30,290),y,c:c||'#ffd23f',l:40,sc:sc||2});}
-function big(t,c,opts){match.big=Object.assign({t,c:c||'#ffd23f',l:70,age:0,sc:5,yf:.45},opts||{});}
+function big(t,c,opts){if(NET)NET.bigN++;match.big=Object.assign({t,c:c||'#ffd23f',l:70,age:0,sc:5,yf:.45},opts||{});}
 
 /* ================= Combat ================= */
 function mult(w,o,type){
@@ -653,7 +661,8 @@ function endMatch(winner){
   ref.kneel=false;
   if(!match.demo){
     sfx.bell(3);
-    if(winner===P1){addBelt();big('YOU WIN!','#ffd23f',{l:999,sc:5,blink:true});setTimeout(()=>sfx.win(),700);sfx.cheer();}
+    if(NET){big(winner===P1?'#W1':'#W2','#ffd23f',{l:999,sc:5});if(winner===MEW()){addBelt();setTimeout(()=>sfx.win(),700);sfx.cheer();}else setTimeout(()=>sfx.lose(),700);}
+    else if(winner===P1){addBelt();big('YOU WIN!','#ffd23f',{l:999,sc:5,blink:true});setTimeout(()=>sfx.win(),700);sfx.cheer();}
     else{big('CPU WINS!','#f87171',{l:999,sc:5});setTimeout(()=>sfx.lose(),700);}
   }
 }
@@ -798,7 +807,7 @@ function refUpd(){
 function step(){
   frame++;match.t++;
   const i1=P1.cpu?aiInp(P1,P2):readPlayer();
-  const i2=aiInp(P2,P1);
+  const i2=NET?netInp():aiInp(P2,P1);
   if(match.phase==='intro'){
     if(match.t===8&&!match.demo)big('READY?','#fff',{l:55,sc:5});
     if(match.t===70){match.phase='fight';if(!match.demo)big('FIGHT!','#ffd23f',{l:45,sc:6});}
@@ -814,7 +823,7 @@ function step(){
   if(match.big){match.big.l--;match.big.age++;if(match.big.l<=0)match.big=null;}
   if(shake>0)shake--;
   hype=Math.max(.2,hype*.996);
-  if(match.phase==='over'&&match.t-match.overT===160){if(match.demo)newDemo();else showResult();}
+  if(match.phase==='over'&&match.t-match.overT===160){if(match.demo)newDemo();else if(NET)netOver();else showResult();}
   if(!match.demo)updateButtons();
 }
 
@@ -835,8 +844,8 @@ function startMatch(){
 }
 let grabLbl='GRAB';
 function updateButtons(){
-  let l='GRAB';
-  if(P2.st==='down'&&Math.abs(P2.x-P1.x)<30)l='PIN';else if(P1.sp>=100)l='MEGA';
+  let l='GRAB';const me=MEW(),op=me===P1?P2:P1;
+  if(op.st==='down'&&Math.abs(op.x-me.x)<30)l='PIN';else if(me.sp>=100)l='MEGA';
   if(l!==grabLbl){grabLbl=l;const b=$('k-grab');b.textContent=l;b.classList.toggle('hot',l!=='GRAB');}
 }
 function show(id){
@@ -851,7 +860,7 @@ function showResult(){
   show('scr-result');running=false;
 }
 function togglePause(){
-  if(!match||match.demo)return;
+  if(!match||match.demo||NET)return;
   paused=!paused;clearInput();show(paused?'scr-pause':null);
 }
 function titleScreen(){
@@ -914,7 +923,8 @@ let acc=0,last=performance.now();
 function loop(now){
   requestAnimationFrame(loop);
   const dt=Math.min(100,now-last);last=now;
-  if(running&&!paused){acc+=dt;let n=0;while(acc>=1000/60&&n<5){step();acc-=1000/60;n++;}if(n===5)acc=0;}
+  if(running&&!paused){acc+=dt;let n=0;while(acc>=1000/60&&n<5){if(NET&&!NET.host)gstep();else step();acc-=1000/60;n++;}if(n===5)acc=0;}
+  if(NET)netTick();
   render();
 }
 fit();titleScreen();requestAnimationFrame(loop);
@@ -936,6 +946,7 @@ window.__pw={get P1(){return P1},get P2(){return P2},get match(){return match},s
   setInterval(unzoom,1500);
 })();
 </script>
-<script src="../mp/config.js"></script><script src="../mp/mp.js"></script><script>window.MP&&MP.enabled()&&MP.here('pixel-wrestling')</script>
+<script src="../mp/config.js"></script><script src="../mp/mp.js"></script>
+<script src="net.js"></script>
 </body>
 </html>

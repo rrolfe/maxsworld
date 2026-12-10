@@ -25,7 +25,7 @@ From the server: `hi {id, m, n, off, now}`, `pres {on, games:{golf:{p,w}, sjb:{p
 
 Challenges: a player waiting alone can challenge one person who is online (anywhere on Max's World: every game page and the home page connect). The friend has 30 seconds to answer and 45 seconds to arrive after saying yes. One challenge per person at a time; after "No thanks" the same friend can't ask again for a minute. A challenge room is kept for the two of them; if the answer is no, it opens up to anyone again.
 
-Games: `golf` (variants `c1`, `pro`), `sjb` (the server picks a level from 1-1 … 4-2; boss levels are left out), `spin` (Spin Blades; the server picks an arena: `sky`, `lava` or `ice`, and a rematch always gets a different one), `capy` (Capybara Hot Spring Race; courses `meadow`, `forest`, `snow`), `wrestle` (Pixel Wrestling, 2 players). Up to 4 players per game. When the second player joins, a 5-second countdown starts.
+Games: `golf` (variants `c1`, `pro`), `sjb` (the server picks a level from 1-1 … 4-2; boss levels are left out), `spin` (Spin Blades; the server picks an arena: `sky`, `lava` or `ice`, and a rematch always gets a different one), `capy` (Capybara Hot Spring Race; courses `meadow`, `forest`, `snow`), `wrestle` (Pixel Wrestling, 2 players), `soccer` (Pixel Soccer, 2 players). Up to 4 players per game. When the second player joins, a 5-second countdown starts.
 
 ## Card Vault (friends' secret animals)
 

@@ -14,6 +14,7 @@ export const GAMES = {
   spin: { max: 4, levels: ['sky', 'lava', 'ice'] }, // Spin Blades: a new arena each battle
   capy: { max: 4, levels: ['meadow', 'forest', 'snow'] }, // Capybara Hot Spring Race: a new course each race
   wrestle: { max: 2, levels: ['ring'] }, // Pixel Wrestling: 1 vs 1
+  soccer: { max: 2, levels: ['pitch'] }, // Pixel Soccer: team vs team
 };
 export const REACTION_COUNT = 6;
 const COUNTDOWN_MS = 5000;

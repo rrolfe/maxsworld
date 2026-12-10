@@ -24,6 +24,7 @@ export const GAMES = {
   plane: { max: 4, levels: ['throw'] }, // Paper Plane: 3 throws each, longest wins
   pizza: { max: 4, levels: ['0', '1', '2'] }, // Pizza Rocket: same 3 orders for everyone, most tips wins
   castle: { max: 4, levels: ['0', '1', '2'] }, // Castle Defense: same land and waves for everyone, most waves stopped wins
+  hatch: { max: 4, levels: ['0', '1', '2', '3', '4', '5'] }, // Dragon Egg Hatchery: same egg for everyone, fastest hatch wins
 };
 export const REACTION_COUNT = 6;
 const COUNTDOWN_MS = 5000;

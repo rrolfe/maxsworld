@@ -30,10 +30,11 @@
   })();
   var GAMES = {
     golf: { t: 'Hole-in-One Golf', dir: 'hole-in-one-golf', e: '⛳', v: function (v) { return v === 'pro' ? 'Pro Course 🔥' : 'Course 1'; } },
-    sjb: { t: 'Super Jacob Brothers', dir: 'super-jacob-brothers', e: '🏃', v: function (v) { return v ? 'World ' + v + ' race' : 'Race'; } }
+    sjb: { t: 'Super Jacob Brothers', dir: 'super-jacob-brothers', e: '🏃', v: function (v) { return v ? 'World ' + v + ' race' : 'Race'; } },
+    spin: { t: 'Spin Blades', dir: 'spin-blades', e: '🌀', v: function (v) { return ({ sky: 'Sky Arena', lava: 'Lava Arena', ice: 'Ice Arena' })[v] || 'Battle'; } }
   };
   var PAGES = {
-    arcade: 'in the arcade', home: 'on Max’s World', golf: 'in Hole-in-One Golf', sjb: 'in Super Jacob Brothers',
+    arcade: 'in the arcade', home: 'on Max’s World', golf: 'in Hole-in-One Golf', sjb: 'in Super Jacob Brothers', spin: 'in Spin Blades', 'spin-blades': 'playing Spin Blades',
     'turbo-kart': 'playing Turbo Kart Worlds', 'galaxy-strike': 'playing Galaxy Strike', 'paper-plane': 'playing Paper Plane',
     'pixel-kickball': 'playing Pixel Kickball', 'pixel-wrestling': 'playing Pixel Wrestling',
     'sky-hero': 'playing Sky Hero', 'sky-hero-classic': 'playing Sky Hero Classic', 'sky-strike': 'playing Sky Strike',
@@ -224,7 +225,7 @@
     '#mpo input{font:inherit;font-size:22px;width:85%;padding:10px 12px;border:3px solid #1b2140;border-radius:14px;text-align:center;margin:8px 0 2px;-webkit-appearance:none;outline:none}' +
     '#mpo .mp-err{color:#d62839;font-size:15px;min-height:20px}' +
     '#mpo .mp-btn{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:20px;font-weight:600;padding:12px 10px;margin:9px 0 0;border:3px solid #1b2140;border-radius:16px;background:#19b394;color:#fff;cursor:pointer;box-shadow:0 4px 0 #1b2140}' +
-    '#mpo .mp-btn.blue{background:#2f6bff}#mpo .mp-btn.coral{background:#ff6b5b}#mpo .mp-btn.ghost{background:#fff;color:#1b2140}' +
+    '#mpo .mp-btn.blue{background:#2f6bff}#mpo .mp-btn.coral{background:#ff6b5b}#mpo .mp-btn.grape{background:#7c5cff}#mpo .mp-btn.ghost{background:#fff;color:#1b2140}' +
     '#mpo .mp-btn:disabled{opacity:.5}' +
     '#mpo .mp-pl{list-style:none;margin:10px 0;padding:0;text-align:left}' +
     '#mpo .mp-pl li{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;font-size:18px;padding:8px 10px;margin:5px 0;border-radius:12px;background:#eef3ff}' +
@@ -605,6 +606,7 @@
       '<button class="mp-btn" data-pg="golf" data-v="c1">⛳ Golf · Course 1</button>' +
       '<button class="mp-btn coral" data-pg="golf" data-v="pro">⛳ Golf · Pro Course 🔥</button>' +
       '<button class="mp-btn blue" data-pg="sjb" data-v="">🏃 Super Jacob race</button>' +
+      '<button class="mp-btn grape" data-pg="spin" data-v="">🌀 Spin Blades battle</button>' +
       '<button class="mp-btn ghost" id="mpB">◀ Back</button>');
     bind('mpB', function () { lobby(); });
     var bs = root.querySelectorAll('[data-pg]'), i;

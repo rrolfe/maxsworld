@@ -11,6 +11,7 @@
 export const GAMES = {
   golf: { max: 4, variants: ['c1', 'pro'], def: 'c1' },
   sjb: { max: 4, levels: ['1-1', '1-2', '2-1', '2-2', '3-1', '3-2', '4-1', '4-2'] },
+  spin: { max: 4, levels: ['sky', 'lava', 'ice'] }, // Spin Blades: a new arena each battle
 };
 export const REACTION_COUNT = 6;
 const COUNTDOWN_MS = 5000;
@@ -246,8 +247,8 @@ export class Hub {
     r.st = 'go';
     r.at = this.io.now() + COUNTDOWN_MS;
     r.round = (r.round || 1) + 1;
-    if (r.g === 'sjb') {
-      const others = GAMES.sjb.levels.filter(l => l !== r.v);
+    if (GAMES[r.g] && GAMES[r.g].levels) {
+      const others = GAMES[r.g].levels.filter(l => l !== r.v);
       r.v = pick(others);
     }
     return true;

@@ -15,6 +15,7 @@ export const GAMES = {
   capy: { max: 4, levels: ['meadow', 'forest', 'snow'] }, // Capybara Hot Spring Race: a new course each race
   wrestle: { max: 2, levels: ['ring'] }, // Pixel Wrestling: 1 vs 1
   soccer: { max: 2, levels: ['pitch'] }, // Pixel Soccer: team vs team
+  derby: { max: 4, levels: ['0', '1', '2', '3'] }, // Pixel Kickball home run derby: a stadium
 };
 export const REACTION_COUNT = 6;
 const COUNTDOWN_MS = 5000;

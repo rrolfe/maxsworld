@@ -17,6 +17,11 @@ export const GAMES = {
   soccer: { max: 2, levels: ['pitch'] }, // Pixel Soccer: team vs team
   derby: { max: 4, levels: ['0', '1', '2', '3'] }, // Pixel Kickball home run derby: a stadium
   football: { max: 2, levels: ['field'] }, // Pixel Football: team vs team
+  galaxy: { max: 4, levels: ['0', '1', '2'] }, // score battles: same mission, best score wins
+  skystrike: { max: 4, levels: ['0', '1', '2'] },
+  skyhero: { max: 4, levels: ['0', '1', '2'] },
+  skyclassic: { max: 4, levels: ['0', '1', '2'] },
+  plane: { max: 4, levels: ['throw'] }, // Paper Plane: 3 throws each, longest wins
 };
 export const REACTION_COUNT = 6;
 const COUNTDOWN_MS = 5000;

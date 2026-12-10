@@ -929,6 +929,8 @@ window.__wh={get S(){return S},step,startLevel,levelDone,keys,save,render};
   setInterval(unzoom,1500);
 })();
 </script>
-<script src="../mp/config.js"></script><script src="../mp/mp.js"></script><script>window.MP&&MP.enabled()&&MP.here('sky-hero')</script>
+<script src="../mp/config.js"></script><script src="../mp/mp.js"></script>
+<script src="../mp/battle.js"></script>
+<script>Battle.hook({g:'skyhero',title:'Sky Hero',levels:LEVELS,word:'Level',start:n=>{if(typeof audio==='function')audio();go(n);},score:()=>S&&!S.demo?S.score:0,quit:()=>{try{show('scr-title');}catch(e){}},top:'calc(100% - 52px - env(safe-area-inset-bottom))'});</script>
 </body>
 </html>

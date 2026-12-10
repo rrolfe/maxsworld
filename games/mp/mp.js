@@ -36,10 +36,15 @@
     wrestle: { t: 'Pixel Wrestling', dir: 'pixel-wrestling', e: '🤼', v: function () { return '1 vs 1 match'; } },
     soccer: { t: 'Pixel Soccer', dir: 'pixel-soccer', e: '⚽', v: function () { return 'Friends match'; } },
     derby: { t: 'Pixel Kickball', dir: 'pixel-kickball', e: '💥', v: function (v) { return 'Home Run Derby · ' + (['Mar Vista Elementary', 'Sunny Park', 'Big League Stadium', 'Moon Base Field'][+v] || ''); } },
-    football: { t: 'Pixel Football', dir: 'pixel-football', e: '🏈', v: function () { return 'Friends game'; } }
+    football: { t: 'Pixel Football', dir: 'pixel-football', e: '🏈', v: function () { return 'Friends game'; } },
+    galaxy: { t: 'Galaxy Strike', dir: 'galaxy-strike', e: '🚀', v: function (v) { return 'Mission ' + ((+v || 0) + 1); } },
+    skystrike: { t: 'Sky Strike', dir: 'sky-strike', e: '✈️', v: function (v) { return 'Mission ' + ((+v || 0) + 1); } },
+    skyhero: { t: 'Sky Hero', dir: 'sky-hero', e: '🛩️', v: function (v) { return 'Level ' + ((+v || 0) + 1); } },
+    skyclassic: { t: 'Sky Hero Classic', dir: 'sky-hero-classic', e: '🛩️', v: function (v) { return 'Level ' + ((+v || 0) + 1); } },
+    plane: { t: 'Paper Plane', dir: 'paper-plane', e: '✈️', v: function () { return '3 throws each'; } }
   };
   var PAGES = {
-    arcade: 'in the arcade', home: 'on Max’s World', golf: 'in Hole-in-One Golf', sjb: 'in Super Jacob Brothers', spin: 'in Spin Blades', 'spin-blades': 'playing Spin Blades', capy: 'in the Capybara Race', 'capybara-race': 'playing Capybara Race', wrestle: 'in Pixel Wrestling', soccer: 'in Pixel Soccer', derby: 'in Pixel Kickball', football: 'in Pixel Football',
+    arcade: 'in the arcade', home: 'on Max’s World', golf: 'in Hole-in-One Golf', sjb: 'in Super Jacob Brothers', spin: 'in Spin Blades', 'spin-blades': 'playing Spin Blades', capy: 'in the Capybara Race', 'capybara-race': 'playing Capybara Race', wrestle: 'in Pixel Wrestling', soccer: 'in Pixel Soccer', derby: 'in Pixel Kickball', football: 'in Pixel Football', galaxy: 'in Galaxy Strike', skystrike: 'in Sky Strike', skyhero: 'in Sky Hero', skyclassic: 'in Sky Hero Classic', plane: 'in Paper Plane',
     'turbo-kart': 'playing Turbo Kart Worlds', 'galaxy-strike': 'playing Galaxy Strike', 'paper-plane': 'playing Paper Plane',
     'pixel-kickball': 'playing Pixel Kickball', 'pixel-wrestling': 'playing Pixel Wrestling',
     'sky-hero': 'playing Sky Hero', 'sky-hero-classic': 'playing Sky Hero Classic', 'sky-strike': 'playing Sky Strike',
@@ -230,7 +235,7 @@
     '#mpo input{font:inherit;font-size:22px;width:85%;padding:10px 12px;border:3px solid #1b2140;border-radius:14px;text-align:center;margin:8px 0 2px;-webkit-appearance:none;outline:none}' +
     '#mpo .mp-err{color:#d62839;font-size:15px;min-height:20px}' +
     '#mpo .mp-btn{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:20px;font-weight:600;padding:12px 10px;margin:9px 0 0;border:3px solid #1b2140;border-radius:16px;background:#19b394;color:#fff;cursor:pointer;box-shadow:0 4px 0 #1b2140}' +
-    '#mpo .mp-btn.blue{background:#2f6bff}#mpo .mp-btn.coral{background:#ff6b5b}#mpo .mp-btn.grape{background:#7c5cff}#mpo .mp-btn.orange{background:#ff8a1f}#mpo .mp-btn.ghost{background:#fff;color:#1b2140}' +
+    '#mpo .mp-btn.blue{background:#2f6bff}#mpo .mp-pick{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}#mpo .mp-pick .mp-btn{font-size:16px;padding:10px 6px}#mpo .mp-btn.coral{background:#ff6b5b}#mpo .mp-btn.grape{background:#7c5cff}#mpo .mp-btn.orange{background:#ff8a1f}#mpo .mp-btn.ghost{background:#fff;color:#1b2140}' +
     '#mpo .mp-btn:disabled{opacity:.5}' +
     '#mpo .mp-pl{list-style:none;margin:10px 0;padding:0;text-align:left}' +
     '#mpo .mp-pl li{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;font-size:18px;padding:8px 10px;margin:5px 0;border-radius:12px;background:#eef3ff}' +
@@ -607,7 +612,7 @@
   MP.lobby = function () { if (MP.ready) lobby(); };
   function pickGame(id, n) {
     var nm = esc(n || 'them');
-    card('<div class="mp-big">⚔️</div><h2>Challenge ' + nm + '</h2><p>Pick a game:</p>' +
+    card('<div class="mp-big">⚔️</div><h2>Challenge ' + nm + '</h2><p>Pick a game:</p><div class="mp-pick">' +
       '<button class="mp-btn" data-pg="golf" data-v="c1">⛳ Golf · Course 1</button>' +
       '<button class="mp-btn coral" data-pg="golf" data-v="pro">⛳ Golf · Pro Course 🔥</button>' +
       '<button class="mp-btn blue" data-pg="sjb" data-v="">🏃 Super Jacob race</button>' +
@@ -617,7 +622,12 @@
       '<button class="mp-btn" data-pg="soccer" data-v="">⚽ Soccer match</button>' +
       '<button class="mp-btn orange" data-pg="derby" data-v="">💥 Kickball home run derby</button>' +
       '<button class="mp-btn blue" data-pg="football" data-v="">🏈 Football game</button>' +
-      '<button class="mp-btn ghost" id="mpB">◀ Back</button>');
+      '<button class="mp-btn grape" data-pg="galaxy" data-v="">🚀 Galaxy Strike battle</button>' +
+      '<button class="mp-btn" data-pg="skystrike" data-v="">✈️ Sky Strike battle</button>' +
+      '<button class="mp-btn coral" data-pg="skyhero" data-v="">🛩️ Sky Hero battle</button>' +
+      '<button class="mp-btn orange" data-pg="skyclassic" data-v="">🛩️ Sky Hero Classic battle</button>' +
+      '<button class="mp-btn blue" data-pg="plane" data-v="">✈️ Paper Plane contest</button>' +
+      '</div><button class="mp-btn ghost" id="mpB">◀ Back</button>');
     bind('mpB', function () { lobby(); });
     var bs = root.querySelectorAll('[data-pg]'), i;
     for (i = 0; i < bs.length; i++) bs[i].onclick = function () {

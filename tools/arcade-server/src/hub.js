@@ -22,6 +22,7 @@ export const GAMES = {
   skyhero: { max: 4, levels: ['0', '1', '2'] },
   skyclassic: { max: 4, levels: ['0', '1', '2'] },
   plane: { max: 4, levels: ['throw'] }, // Paper Plane: 3 throws each, longest wins
+  pizza: { max: 4, levels: ['0', '1', '2'] }, // Pizza Rocket: same 3 orders for everyone, most tips wins
 };
 export const REACTION_COUNT = 6;
 const COUNTDOWN_MS = 5000;

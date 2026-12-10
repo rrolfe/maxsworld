@@ -35,10 +35,11 @@
     capy: { t: 'Capybara Hot Spring Race', dir: 'capybara-race', e: '♨️', v: function (v) { return ({ meadow: 'Meadow Run', forest: 'Forest Creek', snow: 'Snowy Hot Spring' })[v] || 'Race'; } },
     wrestle: { t: 'Pixel Wrestling', dir: 'pixel-wrestling', e: '🤼', v: function () { return '1 vs 1 match'; } },
     soccer: { t: 'Pixel Soccer', dir: 'pixel-soccer', e: '⚽', v: function () { return 'Friends match'; } },
-    derby: { t: 'Pixel Kickball', dir: 'pixel-kickball', e: '💥', v: function (v) { return 'Home Run Derby · ' + (['Mar Vista Elementary', 'Sunny Park', 'Big League Stadium', 'Moon Base Field'][+v] || ''); } }
+    derby: { t: 'Pixel Kickball', dir: 'pixel-kickball', e: '💥', v: function (v) { return 'Home Run Derby · ' + (['Mar Vista Elementary', 'Sunny Park', 'Big League Stadium', 'Moon Base Field'][+v] || ''); } },
+    football: { t: 'Pixel Football', dir: 'pixel-football', e: '🏈', v: function () { return 'Friends game'; } }
   };
   var PAGES = {
-    arcade: 'in the arcade', home: 'on Max’s World', golf: 'in Hole-in-One Golf', sjb: 'in Super Jacob Brothers', spin: 'in Spin Blades', 'spin-blades': 'playing Spin Blades', capy: 'in the Capybara Race', 'capybara-race': 'playing Capybara Race', wrestle: 'in Pixel Wrestling', soccer: 'in Pixel Soccer', derby: 'in Pixel Kickball',
+    arcade: 'in the arcade', home: 'on Max’s World', golf: 'in Hole-in-One Golf', sjb: 'in Super Jacob Brothers', spin: 'in Spin Blades', 'spin-blades': 'playing Spin Blades', capy: 'in the Capybara Race', 'capybara-race': 'playing Capybara Race', wrestle: 'in Pixel Wrestling', soccer: 'in Pixel Soccer', derby: 'in Pixel Kickball', football: 'in Pixel Football',
     'turbo-kart': 'playing Turbo Kart Worlds', 'galaxy-strike': 'playing Galaxy Strike', 'paper-plane': 'playing Paper Plane',
     'pixel-kickball': 'playing Pixel Kickball', 'pixel-wrestling': 'playing Pixel Wrestling',
     'sky-hero': 'playing Sky Hero', 'sky-hero-classic': 'playing Sky Hero Classic', 'sky-strike': 'playing Sky Strike',
@@ -615,6 +616,7 @@
       '<button class="mp-btn coral" data-pg="wrestle" data-v="">🤼 Wrestling match</button>' +
       '<button class="mp-btn" data-pg="soccer" data-v="">⚽ Soccer match</button>' +
       '<button class="mp-btn orange" data-pg="derby" data-v="">💥 Kickball home run derby</button>' +
+      '<button class="mp-btn blue" data-pg="football" data-v="">🏈 Football game</button>' +
       '<button class="mp-btn ghost" id="mpB">◀ Back</button>');
     bind('mpB', function () { lobby(); });
     var bs = root.querySelectorAll('[data-pg]'), i;

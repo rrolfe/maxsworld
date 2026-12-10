@@ -12,6 +12,7 @@ export const GAMES = {
   golf: { max: 4, variants: ['c1', 'pro'], def: 'c1' },
   sjb: { max: 4, levels: ['1-1', '1-2', '2-1', '2-2', '3-1', '3-2', '4-1', '4-2'] },
   spin: { max: 4, levels: ['sky', 'lava', 'ice'] }, // Spin Blades: a new arena each battle
+  capy: { max: 4, levels: ['meadow', 'forest', 'snow'] }, // Capybara Hot Spring Race: a new course each race
 };
 export const REACTION_COUNT = 6;
 const COUNTDOWN_MS = 5000;

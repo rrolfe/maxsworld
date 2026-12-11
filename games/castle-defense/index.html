@@ -161,7 +161,7 @@ const ET={
 const CASTLES=[{n:'Wood Fort',p:0},{n:'Stone Castle',p:40},{n:'Big Castle',p:110},{n:'Golden Castle',p:220}];
 const FLAGS=[{id:'red',c:'#ff4d3d',p:0},{id:'blue',c:'#3d8bff',p:15},{id:'green',c:'#22c55e',p:15},{id:'purple',c:'#9b5cff',p:25},{id:'orange',c:'#ff9a1f',p:25},{id:'rainbow',c:'rb',p:70}];
 const MINE=[30,80,150];
-const WAVES=10,BONUS=20;let BHP=.05; // bonus waves get tougher
+const WAVES=10,BONUS=30;let BHP=.05; // bonus waves get tougher
 function waveList(n){
   const L=[],f=n>10?Math.max(.55,1-(n-10)*.045):1,add=(k,c,gap)=>{for(let i=0;i<c;i++)L.push({k,gap:gap*f});};
   add('blob',3+n*2,.85);
@@ -172,9 +172,11 @@ function waveList(n){
   if(n===5||n===10)add('king',n===10?2:1,3);
   // bonus waves 11-20: more kings, and the MEGA King Blob at the very end
   // bonus waves: lots of big blobs. [Emperor Blobs, King Blobs] for each wave
-  const BIG={11:[0,2],12:[0,3],13:[0,3],14:[0,4],15:[1,2],16:[0,4],17:[1,3],18:[2,2],19:[2,3],20:[2,2]}[n];
+  const BIG={11:[0,2],12:[0,3],13:[0,3],14:[0,4],15:[1,2],16:[0,4],17:[1,3],18:[2,2],19:[2,3],20:[2,2],
+    21:[2,3],22:[2,4],23:[3,3],24:[3,4],25:[2,3],26:[3,4],27:[4,3],28:[4,4],29:[4,5],30:[3,3]}[n];
   if(BIG){add('king',BIG[1],2.4);add('emp',BIG[0],3.2);}
-  if(n===20)add('mega',1,3.5);
+  // the MEGA King Blob (it splits into 3 King Blobs) every 5 bonus waves, and two of them at the end
+  if(n>10&&n%5===0)add('mega',n===30?2:1,4);
   return L;
 }
 
@@ -269,7 +271,7 @@ function drawTower(c,k,lv,x,y,s,ang,t,fire){
   c.save();c.translate(x,y);c.scale(s,s);
   c.fillStyle='rgba(0,0,0,.2)';c.beginPath();c.ellipse(0,.3,.42,.14,0,0,TAU);c.fill();
   // stone base
-  const base=lv>=3?'#d8c27a':lv===2?'#c7c3bb':'#b3a998';
+  const base=lv>=4?'#f2d46b':lv>=3?'#d8c27a':lv===2?'#c7c3bb':'#b3a998';
   c.fillStyle=base;c.strokeStyle='#5d5348';c.lineWidth=.04;rrect(c,-.36,-.06,.72,.4,.1);c.fill();c.stroke();
   c.strokeStyle='rgba(0,0,0,.18)';c.beginPath();c.moveTo(-.36,.12);c.lineTo(.36,.12);c.moveTo(-.12,-.06);c.lineTo(-.12,.12);c.moveTo(.14,.12);c.lineTo(.14,.34);c.stroke();
   c.fillStyle=base;c.strokeStyle='#5d5348';c.beginPath();c.ellipse(0,-.06,.36,.17,0,0,TAU);c.fill();c.stroke();
@@ -290,7 +292,8 @@ function drawTower(c,k,lv,x,y,s,ang,t,fire){
     const pul=.5+.5*Math.sin(t*6);const g=c.createRadialGradient(0,-.52,.02,0,-.52,.26);g.addColorStop(0,'#fff');g.addColorStop(.4,'#d4a6ff');g.addColorStop(1,'rgba(155,92,255,0)');
     c.fillStyle=g;c.beginPath();c.arc(0,-.52,.26+pul*.04+(fire>0?.1*fire:0),0,TAU);c.fill();c.fillStyle='#b77cff';c.beginPath();c.arc(0,-.52,.12,0,TAU);c.fill();
   }
-  for(let i=0;i<lv;i++){c.fillStyle='#ffcb05';c.strokeStyle='#8a6a00';c.lineWidth=.025;c.beginPath();c.arc(-.16+i*.16,.22,.055,0,TAU);c.fill();c.stroke();}
+  for(let i=0;i<lv;i++){c.fillStyle='#ffcb05';c.strokeStyle='#8a6a00';c.lineWidth=.025;c.beginPath();c.arc((i-(lv-1)/2)*.16,.22,.055,0,TAU);c.fill();c.stroke();}
+  if(lv>=4){const tw=.5+.5*Math.sin(t*5);c.fillStyle='rgba(255,236,120,'+(.5+.5*tw)+')';c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=(i%2?.05:.12)*(1+tw*.3);c.lineTo(.3+Math.cos(a)*q,-.62+Math.sin(a)*q);}c.closePath();c.fill();}
   c.restore();
 }
 function drawWall(c,lv,x,y,s,hpf,t){
@@ -412,6 +415,8 @@ function shopUI(){
 
 /* ======================= the game ======================= */
 let eid=0;
+function maxLv(){return G.ext?4:3;}
+function upCost(t){return Math.round(TW[t.k].c*(t.lv===1?.8:t.lv===2?1.3:3));}
 function startGame(mi){
   const B=buildMap(mi);
   G.mode='play';G.mi=mi;G.B=B;G.towers={};G.walls={};G.en=[];G.shots=[];G.fx=[];G.zaps=[];G.floats=[];
@@ -431,7 +436,8 @@ function startWave(){
   G.wave++;G.state='wave';G.queue=waveList(G.wave).map(q=>Object.assign({},q));G.spawnT=.4;G.spawned=0;SFX.wave();
   const kings=G.queue.filter(q=>q.k==='king').length,emps=G.queue.filter(q=>q.k==='emp').length;
   const kTxt=kings>1?kings+' King Blobs':kings?'a King Blob':'',eTxt=emps>1?emps+' Emperor Blobs':emps?'an Emperor Blob':'';
-  let msg=G.wave===20?'Emperors, kings… and the MEGA King Blob!':G.wave===10&&!G.ext&&!G.online?'The last wave! Two kings!':eTxt?(eTxt+(kTxt?' and '+kTxt:'')+(emps+kings>1?' are':' is')+' coming!'):kTxt?kTxt+(kings>1?' are':' is')+' coming!':'';
+  const megas=G.queue.filter(q=>q.k==='mega').length;
+  let msg=megas>1?'TWO MEGA King Blobs!':megas?'The MEGA King Blob is coming!':G.wave===10&&!G.ext&&!G.online?'The last wave! Two kings!':eTxt?(eTxt+(kTxt?' and '+kTxt:'')+(emps+kings>1?' are':' is')+' coming!'):kTxt?kTxt+(kings>1?' are':' is')+' coming!':'';
   if(msg)msg=msg[0].toUpperCase()+msg.slice(1);
   banner((G.wave>10?'Bonus wave ':'Wave ')+G.wave,msg,1600);hudUI();
 }
@@ -523,21 +529,21 @@ function winTen(){
     $('eBox').innerHTML='<div style="font-size:54px">🏰</div><h2>You saved the castle!</h2><div class="stars">'+'⭐'.repeat(r.stars)+'☆'.repeat(3-r.stars)+'</div>'+
       '<div class="res">Waves stopped: <b>10 / 10</b><br>Monsters popped: <b>'+G.kills+'</b><br>Gems: <b>💎 +'+r.gems+'</b></div>'+
       (r.opened?'<p style="font-weight:900;color:#0e7a60">🔓 New land open: '+r.opened+'!</p>':'')+
-      '<p style="font-weight:900">Keep all your towers and fight 10 bonus waves! Lots of King Blobs, tough Emperor Blobs… and the MEGA King Blob at wave 20! 👑</p>'+
-      '<button class="btn big red" id="eMore">🔥 Keep going to wave 20!</button><br>'+endButtons(true);
+      '<p style="font-weight:900">Keep all your towers and fight 20 bonus waves! Lots of King Blobs, tough Emperor Blobs, and the MEGA King Blob every 5 waves… two of them at wave 30! 👑</p>'+
+      '<button class="btn big red" id="eMore">🔥 Keep going to wave 30!</button><br>'+endButtons(true);
     show('scr-end');endWire();$('eMore').onclick=keepGoing;},1700);
 }
 function keepGoing(){
   if(!G.B)return;G.maxW=BONUS;G.ext=true;G.mode='play';G.state='build';G.coins+=100;
-  playing(true);show('');hudUI();banner('BONUS WAVES!','+100 🪙 to get ready',1600);SFX.wave();
+  playing(true);show('');hudUI();banner('BONUS WAVES!','+100 🪙 · towers can go to ⭐ level 4 now!',2200);hint('Tap a level 3 tower to make it ⭐ Super!',4000);SFX.wave();
 }
 function endGame(won){
   G.mode='end';closePop();const M=G.B.M;
   if(G.ext){// the bonus waves are over
     const cleared=won?BONUS:G.wave-1,gems=(cleared-WAVES)*4+(won?50:0);S.gems+=gems;if(won)S.legend[M.id]=1;save();gemsUI();(won?SFX.win:SFX.lose)();
-    banner(won?'LEGEND!':'WHAT A FIGHT!',won?'You beat all 20 waves!':'You made it to wave '+G.wave+'!',1600);
+    banner(won?'LEGEND!':'WHAT A FIGHT!',won?'You beat all '+BONUS+' waves!':'You made it to wave '+G.wave+'!',1600);
     setTimeout(()=>{playing(false);
-      $('eBox').innerHTML='<div style="font-size:54px">'+(won?'👑':'🏰')+'</div><h2>'+(won?'You beat the MEGA King Blob!':'The monsters got in on bonus wave '+G.wave+'!')+'</h2>'+
+      $('eBox').innerHTML='<div style="font-size:54px">'+(won?'👑':'🏰')+'</div><h2>'+(won?'You beat both MEGA King Blobs!':'The monsters got in on bonus wave '+G.wave+'!')+'</h2>'+
         '<div class="res">Waves stopped: <b>'+cleared+' / '+BONUS+'</b><br>Monsters popped: <b>'+G.kills+'</b><br>Gems: <b>💎 +'+gems+'</b></div>'+
         (won?'<p style="font-weight:900;color:#0e7a60">👑 '+M.n+' gets a crown on the map!</p>':'<p style="font-weight:800">Tip: zap and ice towers near the end of the path help with the big blobs!</p>')+endButtons(won);
       show('scr-end');endWire();},1700);
@@ -581,9 +587,9 @@ function popUI(px,py){
     else{h='<h3>'+(w.lv>=2?'Stone wall':'Wood wall')+'</h3><div class="info">❤️ '+Math.ceil(w.hp)+' / '+w.max+'</div><div class="opts">'+
       (w.lv<2?'<button data-a="wu"'+(G.coins<WALL.up?' disabled':'')+'><canvas width="104" height="104" data-i="wall" data-l="2"></canvas>Stone wall<small>🪙 '+WALL.up+'</small></button>':'<button data-a="wr"'+(G.coins<10||w.hp>=w.max?' disabled':'')+'><canvas width="104" height="104" data-i="wall" data-l="2"></canvas>Fix it<small>🪙 10</small></button>')+
       '<button class="sell" data-a="s"><canvas width="104" height="104" data-i="sell"></canvas>Sell<small>🪙 '+Math.floor(w.spent*.5)+'</small></button></div>';}}
-  else{const t=G.towers[k],D=TW[t.k],up=t.lv<3?Math.round(D.c*(t.lv===1?.8:1.3)):0;
+  else{const t=G.towers[k],D=TW[t.k],up=t.lv<maxLv()?upCost(t):0;
     h='<h3>'+D.n+' · level '+t.lv+'</h3><div class="info">'+D.d+'</div><div class="opts">'+
-      (t.lv<3?'<button data-a="u"'+(G.coins<up?' disabled':'')+'><canvas width="104" height="104" data-i="'+t.k+'" data-l="'+(t.lv+1)+'"></canvas>Level '+(t.lv+1)+'<small>🪙 '+up+'</small></button>':'<button disabled><canvas width="104" height="104" data-i="'+t.k+'" data-l="3"></canvas>Max level<small>⭐</small></button>')+
+      (t.lv<maxLv()?'<button data-a="u"'+(G.coins<up?' disabled':'')+'><canvas width="104" height="104" data-i="'+t.k+'" data-l="'+(t.lv+1)+'"></canvas>'+(t.lv===3?'⭐ Super level 4':'Level '+(t.lv+1))+'<small>🪙 '+up+'</small></button>':'<button disabled><canvas width="104" height="104" data-i="'+t.k+'" data-l="'+t.lv+'"></canvas>Max level<small>'+(G.ext?'⭐':'⭐ level 4 in bonus waves')+'</small></button>')+
       '<button class="sell" data-a="s"><canvas width="104" height="104" data-i="sell"></canvas>Sell<small>🪙 '+Math.floor(t.spent*.6)+'</small></button></div>';}
   pop.innerHTML=h;pop.classList.add('on');
   for(const c of pop.querySelectorAll('canvas'))icon(c,c.dataset.i,+(c.dataset.l||1));
@@ -597,7 +603,7 @@ function popUI(px,py){
 function act(a){
   if(!SEL||G.mode!=='play')return;const k=SEL.k;
   if(a.startsWith('b:')){const t=a.slice(2),D=TW[t];if(G.coins<D.c){SFX.nope();return;}G.coins-=D.c;G.towers[k]={k:t,lv:1,cd:0,ang:-.6,fire:0,spent:D.c};SFX.build();puff(SEL.mx,SEL.my);closePop();}
-  else if(a==='u'){const t=G.towers[k],D=TW[t.k],up=Math.round(D.c*(t.lv===1?.8:1.3));if(t.lv>=3||G.coins<up){SFX.nope();return;}G.coins-=up;t.lv++;t.spent+=up;SFX.up();puff(SEL.mx,SEL.my);popUI();}
+  else if(a==='u'){const t=G.towers[k],D=TW[t.k],up=upCost(t);if(t.lv>=maxLv()||G.coins<up){SFX.nope();return;}G.coins-=up;t.lv++;t.spent+=up;SFX.up();puff(SEL.mx,SEL.my);popUI();}
   else if(a==='w'){if(G.coins<WALL.c){SFX.nope();return;}G.coins-=WALL.c;G.walls[k]={lv:1,hp:WALL.hp,max:WALL.hp,spent:WALL.c};SFX.build();puff(SEL.mx,SEL.my);closePop();}
   else if(a==='wu'){const w=G.walls[k];if(!w||G.coins<WALL.up){SFX.nope();return;}G.coins-=WALL.up;w.lv=2;w.max=WALL.hp2;w.hp=WALL.hp2;w.spent+=WALL.up;SFX.up();puff(SEL.mx,SEL.my);popUI();}
   else if(a==='wr'){const w=G.walls[k];if(!w||G.coins<10)return;G.coins-=10;w.hp=w.max;SFX.up();popUI();}

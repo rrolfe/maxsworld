@@ -155,27 +155,31 @@ const ET={
   zoom:{n:'Zoomer',hp:20,sp:1.9,rw:6,dmg:1,wd:8,col:'#ffab3d',dk:'#c4701a',r:.26},
   shell:{n:'Shell Bug',hp:85,sp:.7,rw:10,dmg:2,wd:18,arm:4,col:'#9b7bff',dk:'#5f3fc0',r:.34},
   flap:{n:'Flapper',hp:24,sp:1.3,rw:7,dmg:1,fly:1,col:'#5ec8ff',dk:'#2683b8',r:.26},
-  king:{n:'King Blob',hp:420,sp:.5,rw:60,dmg:5,wd:45,col:'#ff6bb5',dk:'#c23a80',r:.5,boss:1}};
+  king:{n:'King Blob',hp:420,sp:.5,rw:60,dmg:5,wd:45,col:'#ff6bb5',dk:'#c23a80',r:.5,boss:1},
+  mega:{n:'MEGA King Blob',hp:1100,sp:.36,rw:150,dmg:10,wd:90,col:'#ff4f9a',dk:'#a8185a',r:.72,boss:1}};
 const CASTLES=[{n:'Wood Fort',p:0},{n:'Stone Castle',p:40},{n:'Big Castle',p:110},{n:'Golden Castle',p:220}];
 const FLAGS=[{id:'red',c:'#ff4d3d',p:0},{id:'blue',c:'#3d8bff',p:15},{id:'green',c:'#22c55e',p:15},{id:'purple',c:'#9b5cff',p:25},{id:'orange',c:'#ff9a1f',p:25},{id:'rainbow',c:'rb',p:70}];
 const MINE=[30,80,150];
-const WAVES=10;
+const WAVES=10,BONUS=20;let BHP=.05; // bonus waves get tougher
 function waveList(n){
-  const L=[],add=(k,c,gap)=>{for(let i=0;i<c;i++)L.push({k,gap});};
+  const L=[],f=n>10?Math.max(.55,1-(n-10)*.045):1,add=(k,c,gap)=>{for(let i=0;i<c;i++)L.push({k,gap:gap*f});};
   add('blob',3+n*2,.85);
   if(n>=2)add('zoom',n+1,.5);
   if(n>=3)add('shell',Math.floor(n/2),1.25);
   if(n>=4)add('flap',n-1,.75);
   if(n>=6)add('blob',n,.6);
   if(n===5||n===10)add('king',n===10?2:1,3);
+  // bonus waves 11-20: more kings, and the MEGA King Blob at the very end
+  if(n>10&&n%2===0&&n<20)add('king',n>=18?3:n>=14?2:1,2.6);
+  if(n===20){add('king',2,2.6);add('mega',1,3);}
   return L;
 }
 
 /* ======================= save (never wiped) ======================= */
 const SKEY='castleDefense';
-function fresh(){return{v:1,gems:0,open:1,stars:{},castle:0,mine:0,flag:'red',flags:['red'],wins:0,mute:false};}
+function fresh(){return{v:1,gems:0,open:1,stars:{},legend:{},castle:0,mine:0,flag:'red',flags:['red'],wins:0,mute:false};}
 let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(SKEY)||'{}'));}catch(e){S=fresh();}
-if(!Array.isArray(S.flags))S.flags=['red'];if(!S.stars||typeof S.stars!=='object')S.stars={};
+if(!Array.isArray(S.flags))S.flags=['red'];if(!S.legend||typeof S.legend!=='object')S.legend={};if(!S.stars||typeof S.stars!=='object')S.stars={};
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(S));}catch(e){}}
 function gemsUI(){$('gems').textContent='💎 '+S.gems;}
 
@@ -368,7 +372,7 @@ function goTitle(){G.mode='title';G.B=null;playing(false);closePop();show('scr-t
 function openMaps(){
   G.mode='maps';show('scr-map');
   $('mList').innerHTML=MAPS.map((M,i)=>{const lock=i>=S.open,st=S.stars[M.id]||0;
-    return '<button class="map'+(lock?' lock':'')+'" data-i="'+i+'" style="background:'+M.sky+'"><canvas width="320" height="200"></canvas><b>'+(lock?'🔒 ':'')+M.n+'</b><small>'+(lock?'Win '+MAPS[i-1].n+' first':st?'⭐'.repeat(st)+'☆'.repeat(3-st):'10 waves')+'</small></button>';}).join('');
+    return '<button class="map'+(lock?' lock':'')+'" data-i="'+i+'" style="background:'+M.sky+'"><canvas width="320" height="200"></canvas><b>'+(lock?'🔒 ':'')+M.n+'</b><small>'+(lock?'Win '+MAPS[i-1].n+' first':st?'⭐'.repeat(st)+'☆'.repeat(3-st)+(S.legend[M.id]?' 👑':''):'10 waves')+'</small></button>';}).join('');
   const old=[TS,OX,OY,PORT];
   for(const b of document.querySelectorAll('.map')){const i=+b.dataset.i,c=b.querySelector('canvas').getContext('2d');PORT=false;TS=20;OX=0;OY=0;const B=buildMap(i);drawBoard(c,B,0);
     for(const k in B.deco){const [x,y]=k.split(',').map(Number);drawTree(c,gx(x,y),gy(x,y),TS,B.M.deco);}drawCastle(c,S.castle,gx(B.end[0],B.end[1])-6,gy(B.end[0],B.end[1])-2,TS*1.15,0,S.flag,0);
@@ -403,13 +407,13 @@ let eid=0;
 function startGame(mi){
   const B=buildMap(mi);
   G.mode='play';G.mi=mi;G.B=B;G.towers={};G.walls={};G.en=[];G.shots=[];G.fx=[];G.zaps=[];G.floats=[];
-  G.hp=G.maxHp=15+S.castle*5;G.coins=B.M.coins+S.castle*20;G.wave=0;G.state='build';G.queue=[];G.spawnT=0;G.speed=1;G.kills=0;G.hurt=0;G.lost=false;G.auto=G.online?18:0;
+  G.hp=G.maxHp=15+S.castle*5;G.coins=B.M.coins+S.castle*20;G.wave=0;G.state='build';G.queue=[];G.spawnT=0;G.speed=1;G.kills=0;G.hurt=0;G.lost=false;G.auto=G.online?18:0;G.maxW=WAVES;G.ext=false;
   playing(true);show('');closePop();hudUI();
   banner(B.M.n,'Build towers, then start the wave!',1800);
   if(!G.online)hint('Tap the grass to build a tower!',3500);
 }
 function hudUI(){
-  $('hHp').textContent='❤️ '+Math.max(0,G.hp);$('hCo').textContent='🪙 '+G.coins;$('hWv').textContent='🌊 '+G.wave+'/'+WAVES;
+  $('hHp').textContent='❤️ '+Math.max(0,G.hp);$('hCo').textContent='🪙 '+G.coins;$('hWv').textContent='🌊 '+G.wave+'/'+(G.maxW||WAVES);
   const go=$('cGo');go.disabled=G.state!=='build';
   go.textContent=G.state==='build'?(G.online&&G.auto>0?'▶ Wave '+(G.wave+1)+' in '+Math.ceil(G.auto):'▶ Start wave '+(G.wave+1)):'🌊 Wave '+G.wave;
   $('cSp').textContent='⏩ '+G.speed+'×';
@@ -417,17 +421,22 @@ function hudUI(){
 function startWave(){
   if(G.state!=='build'||G.mode!=='play')return;
   G.wave++;G.state='wave';G.queue=waveList(G.wave).map(q=>Object.assign({},q));G.spawnT=.4;G.spawned=0;SFX.wave();
-  banner('Wave '+G.wave,G.wave===10?'The last wave! Two kings!':G.wave===5?'A King Blob is coming!':'',1200);hudUI();
+  const kings=G.queue.filter(q=>q.k==='king').length;
+  banner((G.wave>10?'Bonus wave ':'Wave ')+G.wave,G.wave===20?'The MEGA King Blob is coming!':G.wave===10&&!G.ext&&!G.online?'The last wave! Two kings!':kings>1?kings+' King Blobs are coming!':kings?'A King Blob is coming!':'',1400);hudUI();
 }
 function spawn(k){
   const T=ET[k],B=G.B,n=G.wave,p=B.paths.length>1?(G.spawned++)%B.paths.length:0;
-  const hp=Math.round(T.hp*(1+(n-1)*.22)*B.M.hp*(T.boss&&n===10?1.6:1));
+  const hp=Math.round(T.hp*(1+(n-1)*.22)*B.M.hp*(T.boss&&n===10?1.6:1)*(n>10?1+(n-10)*BHP:1));
   G.en.push({id:++eid,k,p,d:-.6,hp,max:hp,slowT:0,slowF:1,hit:0,atk:false,jx:rr(-.08,.08)});
 }
 function enemyPos(e){const p=posAt(G.B.paths[e.p],e.d);return p;}
 function hurtEnemy(e,dmg,src){
   if(e.dead)return;const arm=ET[e.k].arm||0;e.hp-=Math.max(dmg*.35,dmg-arm);e.hit=.08;
   if(e.hp<=0){e.dead=true;G.kills++;G.coins+=ET[e.k].rw;const p=enemyPos(e);
+    if(e.k==='mega'){// it splits into three King Blobs!
+      const hp=Math.round(ET.king.hp*(1+(G.wave-1)*.22)*G.B.M.hp*.5);
+      for(let i=0;i<3;i++)G.en.push({id:++eid,k:'king',p:e.p,d:Math.max(0,e.d-i*.35),hp,max:hp,slowT:0,slowF:1,hit:0,atk:false,jx:(i-1)*.12});
+      banner('SPLAT!','The MEGA Blob split into 3 King Blobs!',1600);SFX.boom();}
     G.floats.push({x:p.x,y:p.y,txt:'+'+ET[e.k].rw,l:1});for(let i=0;i<10;i++){const a=rand()*TAU,sp=rr(.8,2.4);G.fx.push({x:p.x,y:p.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:.5,c:ET[e.k].col,r:rr(.04,.08)});}
     SFX.pop();hudUI();}
 }
@@ -481,12 +490,47 @@ function stepGame(dt){
   for(const k in G.walls){const w=G.walls[k];w.shake=Math.max(0,(w.shake||0)-dt);}
   // wave over?
   if(G.state==='wave'&&!G.queue.length&&!G.en.length){
-    if(G.wave>=WAVES){endGame(true);return;}
+    if(G.wave>=G.maxW){if(G.maxW===WAVES&&!G.online)winTen();else endGame(true);return;}
     const bonus=20+G.wave*4+S.mine*5;G.coins+=bonus;G.state='build';G.auto=G.online?14:0;
     banner('Wave '+G.wave+' done!','+'+bonus+' 🪙',1300);SFX.up();hudUI();netSend();}
 }
+function winRewards(){
+  const M=G.B.M,stars=G.hp>=G.maxHp*.8?3:G.hp>=G.maxHp*.4?2:1,gems=10+stars*10;let opened='';
+  const was=S.stars[M.id]||0;S.stars[M.id]=Math.max(was,stars);S.wins++;if(S.open<=G.mi+1&&G.mi+1<MAPS.length){S.open=G.mi+2;opened=MAPS[G.mi+1].n;}
+  S.gems+=gems;save();gemsUI();return{stars,gems,opened};
+}
+function endButtons(next){
+  return '<button class="btn big" id="eAgain">🔁 Play again</button>'+(next&&G.mi+1<MAPS.length?'<button class="btn red" id="eNext">➡ '+MAPS[G.mi+1].n+'</button>':'')+
+    '<br><button class="btn mint" id="eShop">🛠️ Build your castle</button><button class="btn ghost" id="eMap">🗺️ Lands</button>';
+}
+function endWire(){$('eAgain').onclick=()=>startGame(G.mi);if($('eNext'))$('eNext').onclick=()=>startGame(G.mi+1);$('eShop').onclick=openShop;$('eMap').onclick=openMaps;}
+// After wave 10 (playing alone): the land is won, and you can keep your towers for 10 bonus waves.
+function winTen(){
+  G.mode='end';closePop();const r=winRewards();SFX.win();
+  banner('YOU WIN!','Your castle is safe!',1500);
+  setTimeout(()=>{playing(false);
+    $('eBox').innerHTML='<div style="font-size:54px">🏰</div><h2>You saved the castle!</h2><div class="stars">'+'⭐'.repeat(r.stars)+'☆'.repeat(3-r.stars)+'</div>'+
+      '<div class="res">Waves stopped: <b>10 / 10</b><br>Monsters popped: <b>'+G.kills+'</b><br>Gems: <b>💎 +'+r.gems+'</b></div>'+
+      (r.opened?'<p style="font-weight:900;color:#0e7a60">🔓 New land open: '+r.opened+'!</p>':'')+
+      '<p style="font-weight:900">Keep all your towers and fight 10 bonus waves! More King Blobs… and the MEGA King Blob at wave 20! 👑</p>'+
+      '<button class="btn big red" id="eMore">🔥 Keep going to wave 20!</button><br>'+endButtons(true);
+    show('scr-end');endWire();$('eMore').onclick=keepGoing;},1700);
+}
+function keepGoing(){
+  if(!G.B)return;G.maxW=BONUS;G.ext=true;G.mode='play';G.state='build';G.coins+=100;
+  playing(true);show('');hudUI();banner('BONUS WAVES!','+100 🪙 to get ready',1600);SFX.wave();
+}
 function endGame(won){
   G.mode='end';closePop();const M=G.B.M;
+  if(G.ext){// the bonus waves are over
+    const cleared=won?BONUS:G.wave-1,gems=(cleared-WAVES)*4+(won?50:0);S.gems+=gems;if(won)S.legend[M.id]=1;save();gemsUI();(won?SFX.win:SFX.lose)();
+    banner(won?'LEGEND!':'WHAT A FIGHT!',won?'You beat all 20 waves!':'You made it to wave '+G.wave+'!',1600);
+    setTimeout(()=>{playing(false);
+      $('eBox').innerHTML='<div style="font-size:54px">'+(won?'👑':'🏰')+'</div><h2>'+(won?'You beat the MEGA King Blob!':'The monsters got in on bonus wave '+G.wave+'!')+'</h2>'+
+        '<div class="res">Waves stopped: <b>'+cleared+' / '+BONUS+'</b><br>Monsters popped: <b>'+G.kills+'</b><br>Gems: <b>💎 +'+gems+'</b></div>'+
+        (won?'<p style="font-weight:900;color:#0e7a60">👑 '+M.n+' gets a crown on the map!</p>':'<p style="font-weight:800">Tip: zap and ice towers near the end of the path help with the big blobs!</p>')+endButtons(won);
+      show('scr-end');endWire();},1700);
+    return;}
   const stars=won?(G.hp>=G.maxHp*.8?3:G.hp>=G.maxHp*.4?2:1):0,cleared=won?WAVES:G.wave-1;
   let gems=won?10+stars*10:Math.max(1,cleared*2),opened='';
   if(won){const was=S.stars[M.id]||0;S.stars[M.id]=Math.max(was,stars);S.wins++;if(S.open<=G.mi+1&&G.mi+1<MAPS.length){S.open=G.mi+2;opened=MAPS[G.mi+1].n;}}
@@ -642,7 +686,7 @@ if(window.MP&&MP.enabled()){
 }else $('tFriends').style.display='none';
 fit();gemsUI();goTitle();requestAnimationFrame(frame);
 if(window.MP&&MP.enabled()&&MP.autoJoin())MP.play(null);
-window.CD={S,G,MAPS,TW,ET,startGame,startWave,stepGame,tapBoard,act,toMap,gx,gy,waveList,get SEL(){return SEL;},art:{drawCastle,drawTower,drawEnemy,drawWall,drawTree,drawBoard,buildMap}};
+window.CD={S,G,MAPS,TW,ET,startGame,startWave,keepGoing,setBHP:v=>{BHP=v;},stepGame,tapBoard,act,toMap,gx,gy,waveList,get SEL(){return SEL;},art:{drawCastle,drawTower,drawEnemy,drawWall,drawTree,drawBoard,buildMap}};
 })();
 </script>
 </body>

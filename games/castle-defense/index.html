@@ -109,7 +109,7 @@
 <div class="scr" id="scr-map"><div class="box">
   <h2>Pick a land</h2>
   <div class="maps" id="mList"></div>
-  <p style="font-weight:800;opacity:.8">Win a land to open the next one!</p>
+  <p style="font-weight:800;opacity:.8">Stop wave 10 on a land to open the next one!</p>
   <button class="btn ghost" id="mBack">◀ Back</button>
 </div></div>
 
@@ -157,7 +157,14 @@ const ET={
   flap:{n:'Flapper',hp:24,sp:1.3,rw:7,dmg:1,fly:1,col:'#5ec8ff',dk:'#2683b8',r:.26},
   king:{n:'King Blob',hp:420,sp:.5,rw:60,dmg:5,wd:45,col:'#ff6bb5',dk:'#c23a80',r:.5,boss:1},
   emp:{n:'Emperor Blob',hp:900,sp:.44,rw:100,dmg:6,wd:65,arm:3,col:'#9b5cff',dk:'#5a2aa8',r:.6,boss:1,emp:1},
-  mega:{n:'MEGA King Blob',hp:1100,sp:.36,rw:150,dmg:10,wd:90,col:'#ff4f9a',dk:'#a8185a',r:.72,boss:1}};
+  mega:{n:'MEGA King Blob',hp:900,sp:.36,rw:150,dmg:10,wd:90,col:'#ff4f9a',dk:'#a8185a',r:.72,boss:1,split:['king','king','king']},
+  lava:{n:'Lava Blob',hp:1400,sp:.4,rw:180,dmg:10,wd:100,arm:2,col:'#ff6a2b',dk:'#a8300f',r:.76,boss:1,big:'lava',split:['emp','emp','king','king']},
+  storm:{n:'Storm Blob',hp:1300,sp:.5,rw:200,dmg:10,fly:1,col:'#8fd4ff',dk:'#2a6fa8',r:.72,boss:1,big:'storm',split:['emp','emp','flap','flap','flap','flap']},
+  ghost:{n:'Ghost Blob',hp:1700,sp:.45,rw:220,dmg:10,wd:110,col:'#efeaff',dk:'#7a6fb8',r:.76,boss:1,big:'ghost',split:['emp','emp','emp']},
+  dragon:{n:'Dragon Blob',hp:1900,sp:.38,rw:300,dmg:15,wd:150,arm:4,col:'#3fbf5a',dk:'#1f7a32',r:.86,boss:1,big:'dragon',split:['mega','mega']}};
+// the big boss every 5 waves, and how each one is announced
+const BOSS={10:'mega',15:'lava',20:'storm',25:'ghost',30:'dragon'},BOSSEMO={mega:'👑',lava:'🌋',storm:'⚡',ghost:'👻',dragon:'🐉'};
+function hidden(e){return ET[e.k].big==='ghost'&&((e.gt||0)%4.6)>3.1;}
 const CASTLES=[{n:'Wood Fort',p:0},{n:'Stone Castle',p:40},{n:'Big Castle',p:110},{n:'Golden Castle',p:220}];
 const FLAGS=[{id:'red',c:'#ff4d3d',p:0},{id:'blue',c:'#3d8bff',p:15},{id:'green',c:'#22c55e',p:15},{id:'purple',c:'#9b5cff',p:25},{id:'orange',c:'#ff9a1f',p:25},{id:'rainbow',c:'rb',p:70}];
 const MINE=[30,80,150];
@@ -169,14 +176,14 @@ function waveList(n){
   if(n>=3)add('shell',Math.floor(n/2),1.25);
   if(n>=4)add('flap',n-1,.75);
   if(n>=6)add('blob',n,.6);
-  if(n===5||n===10)add('king',n===10?2:1,3);
+  if(n===5)add('king',1,3);
   // bonus waves 11-20: more kings, and the MEGA King Blob at the very end
-  // bonus waves: lots of big blobs. [Emperor Blobs, King Blobs] for each wave
-  const BIG={11:[0,2],12:[0,3],13:[0,3],14:[0,4],15:[1,2],16:[0,4],17:[1,3],18:[2,2],19:[2,3],20:[2,2],
-    21:[2,3],22:[2,4],23:[3,3],24:[3,4],25:[2,3],26:[3,4],27:[4,3],28:[4,4],29:[4,5],30:[3,3]}[n];
+  // waves 11-30: lots of big blobs. [Emperor Blobs, King Blobs] for each wave
+  const BIG={11:[0,2],12:[0,3],13:[0,3],14:[0,4],15:[0,2],16:[0,4],17:[1,3],18:[2,2],19:[2,3],20:[1,2],
+    21:[2,3],22:[2,4],23:[3,3],24:[3,4],25:[2,2],26:[3,4],27:[4,3],28:[4,4],29:[4,5],30:[2,3]}[n];
   if(BIG){add('king',BIG[1],2.4);add('emp',BIG[0],3.2);}
-  // the MEGA King Blob (it splits into 3 King Blobs) every 5 bonus waves, and two of them at the end
-  if(n>10&&n%5===0)add('mega',n===30?2:1,4);
+  // every 5 waves from wave 10: a giant boss that splits into more big blobs when you pop it
+  if(BOSS[n])add(BOSS[n],1,4);
   return L;
 }
 
@@ -313,14 +320,25 @@ function drawEnemy(c,e,x,y,s,t){
   const bob=T.fly?Math.sin(t*8+e.id)*.06:0,sq=T.fly?1:1+Math.sin(t*10*(T.sp)+e.id)*.07;
   c.fillStyle='rgba(0,0,0,.2)';c.beginPath();c.ellipse(0,r*.85+(T.fly?.12:0),r*.9,r*.28,0,0,TAU);c.fill();
   if(T.fly)c.translate(0,-.16+bob);
-  const hitF=e.hit>0?1:0;
+  const hitF=e.hit>0?1:0,BG=T.big;
+  if(hidden(e))c.globalAlpha=.28;
+  // the giant bosses: things behind the body
+  if(BG==='lava'){const g=c.createRadialGradient(0,0,r*.3,0,0,r*1.7);g.addColorStop(0,'rgba(255,170,60,.55)');g.addColorStop(1,'rgba(255,90,30,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,r*1.7,0,TAU);c.fill();}
+  if(BG==='storm'){c.fillStyle='#d9e3ee';c.strokeStyle='#8aa0b8';c.lineWidth=.03;for(const q of[[-1,-.1,.42],[1,-.1,.42],[-.7,.45,.36],[.7,.45,.36],[0,.6,.4]]){c.beginPath();c.arc(q[0]*r,q[1]*r,q[2]*r,0,TAU);c.fill();c.stroke();}
+    if((t*2+e.id)%3<.25){c.strokeStyle='#ffe14d';c.lineWidth=.05;c.beginPath();c.moveTo(r*.3,r*.7);c.lineTo(r*.1,r*1.1);c.lineTo(r*.35,r*1.1);c.lineTo(r*.1,r*1.6);c.stroke();}}
+  if(BG==='dragon'){const fl=Math.sin(t*7+e.id)*.25;c.fillStyle='#2f9a46';c.strokeStyle='#1a5c28';c.lineWidth=.035;
+    for(const sd of[-1,1]){c.beginPath();c.moveTo(sd*r*.5,-r*.3);c.lineTo(sd*r*1.9,-r*(1.2+fl));c.lineTo(sd*r*1.6,-r*.45);c.lineTo(sd*r*2.0,-r*.2+fl*r*.2);c.lineTo(sd*r*1.45,-r*.05);c.lineTo(sd*r*1.7,r*.3);c.lineTo(sd*r*.7,r*.2);c.closePath();c.fill();c.stroke();}
+    c.fillStyle='#3fbf5a';c.beginPath();c.moveTo(-r*.6,r*.5);c.quadraticCurveTo(-r*1.6,r*.9,-r*1.9,r*.3);c.lineTo(-r*2.15,r*.1);c.lineTo(-r*1.85,r*.55);c.quadraticCurveTo(-r*1.5,r*.95,-r*.5,r*.75);c.closePath();c.fill();c.stroke();}
   if(T.emp){const fl=Math.sin(t*6+e.id)*.05;c.fillStyle='#e0323f';c.strokeStyle='#8a1420';c.lineWidth=.03;c.beginPath();c.moveTo(-r*.7,-r*.5);c.quadraticCurveTo(-r*1.25,r*.2,-r*1.15+fl,r*.75);c.lineTo(r*1.15-fl,r*.75);c.quadraticCurveTo(r*1.25,r*.2,r*.7,-r*.5);c.closePath();c.fill();c.stroke();
     c.fillStyle='#fff';for(let i=0;i<5;i++){c.beginPath();c.arc(-r*1.0+i*r*.5,r*.72,r*.07,0,TAU);c.fill();}}
   c.fillStyle=hitF?'#fff':(e.slowT>0?'#a8e6ff':T.col);c.strokeStyle=T.dk;c.lineWidth=.04;
-  if(T.fly){const w=Math.sin(t*22+e.id)*.5;c.fillStyle=hitF?'#fff':'#bfe9ff';
+  if(T.fly&&!BG){const w=Math.sin(t*22+e.id)*.5;c.fillStyle=hitF?'#fff':'#bfe9ff';
     for(const sd of[-1,1]){c.beginPath();c.moveTo(sd*r*.6,0);c.quadraticCurveTo(sd*r*1.8,-r*(1.2+w),sd*r*2,r*.2);c.quadraticCurveTo(sd*r*1.4,0,sd*r*.6,r*.3);c.closePath();c.fill();c.stroke();}
     c.fillStyle=hitF?'#fff':(e.slowT>0?'#a8e6ff':T.col);}
   if(e.k==='shell'){c.beginPath();c.ellipse(0,0,r,r*.82,0,0,TAU);c.fill();c.stroke();c.fillStyle=hitF?'#fff':'#c9b4ff';c.beginPath();c.ellipse(0,-r*.2,r*.8,r*.55,0,Math.PI,TAU);c.fill();c.stroke();c.beginPath();c.moveTo(0,-r*.74);c.lineTo(0,-r*.2);c.stroke();}
+  else if(BG==='ghost'){c.beginPath();c.moveTo(-r,r*.7);c.lineTo(-r,-r*.1);c.quadraticCurveTo(-r,-r*1.1,0,-r*1.1);c.quadraticCurveTo(r,-r*1.1,r,-r*.1);c.lineTo(r,r*.7);
+    for(let i=0;i<5;i++){const x0=r-i*r*.4,w=Math.sin(t*6+i+e.id)*r*.08;c.quadraticCurveTo(x0-r*.1,r*(.95)+w,x0-r*.2,r*.7);c.quadraticCurveTo(x0-r*.3,r*.5,x0-r*.4,r*.7);}c.closePath();c.fill();c.stroke();
+    c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.ellipse(-r*.4,-r*.55,r*.16,r*.1,-.5,0,TAU);c.fill();}
   else if(e.k==='zoom'){c.beginPath();c.moveTo(-r*1.3,0);c.quadraticCurveTo(-r*.2,-r*1.1,r,0);c.quadraticCurveTo(-r*.2,r*1.1,-r*1.3,0);c.fill();c.stroke();
     c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=.03;for(let i=0;i<3;i++){c.beginPath();c.moveTo(-r*1.5-i*.04,-r*.4+i*r*.4);c.lineTo(-r*2.1,-r*.4+i*r*.4);c.stroke();}}
   else{c.beginPath();c.moveTo(-r,r*.6);c.quadraticCurveTo(-r*1.05*sq,-r*1.05/sq,0,-r*1.02/sq);c.quadraticCurveTo(r*1.05*sq,-r*1.05/sq,r,r*.6);c.quadraticCurveTo(0,r*.82,-r,r*.6);c.fill();c.stroke();
@@ -333,6 +351,16 @@ function drawEnemy(c,e,x,y,s,t){
   if(T.emp){c.fillStyle='#ffcb05';c.strokeStyle='#a87a00';c.lineWidth=.035;c.beginPath();c.moveTo(-r*.62,-r*.86);c.lineTo(-r*.7,-r*1.5);c.lineTo(-r*.35,-r*1.2);c.lineTo(0,-r*1.7);c.lineTo(r*.35,-r*1.2);c.lineTo(r*.7,-r*1.5);c.lineTo(r*.62,-r*.86);c.closePath();c.fill();c.stroke();
     c.fillStyle='#e0323f';c.beginPath();c.arc(0,-r*1.05,r*.11,0,TAU);c.fill();c.fillStyle='#3d8bff';c.beginPath();c.arc(-r*.36,-r*1.0,r*.08,0,TAU);c.arc(r*.36,-r*1.0,r*.08,0,TAU);c.fill();
     c.fillStyle='#fff';for(const q of[[-r*.7,-r*1.5],[0,-r*1.7],[r*.7,-r*1.5]]){c.beginPath();c.arc(q[0],q[1],r*.07,0,TAU);c.fill();}}
+  else if(BG==='lava'){c.strokeStyle='#ffd24d';c.lineWidth=.035;for(const q of[[-.6,.1,-.3,.35,-.45,.55],[.2,.2,.45,.4,.35,.6],[-.1,-.55,.1,-.7,.05,-.85]]){c.beginPath();c.moveTo(q[0]*r,q[1]*r);c.lineTo(q[2]*r,q[3]*r);c.lineTo(q[4]*r,q[5]*r);c.stroke();}
+    for(let i=0;i<3;i++){const fx=(i-1)*r*.42,h=r*(.55+.15*Math.sin(t*12+i*2+e.id));const g=c.createLinearGradient(0,-r*.9-h,0,-r*.85);g.addColorStop(0,'#fff1a8');g.addColorStop(.5,'#ffb703');g.addColorStop(1,'#ff5a3c');c.fillStyle=g;
+      c.beginPath();c.moveTo(fx-r*.18,-r*.85+Math.abs(i-1)*r*.12);c.quadraticCurveTo(fx-r*.1,-r*.9-h*.6,fx,-r*.9-h);c.quadraticCurveTo(fx+r*.1,-r*.9-h*.6,fx+r*.18,-r*.85+Math.abs(i-1)*r*.12);c.closePath();c.fill();}}
+  else if(BG==='storm'){c.strokeStyle='#22182a';c.lineWidth=.04;c.beginPath();c.moveTo(-r*.5,-r*.42);c.lineTo(-r*.12,-r*.3);c.moveTo(r*.5,-r*.42);c.lineTo(r*.12,-r*.3);c.stroke();
+    c.fillStyle='#ffe14d';c.strokeStyle='#b8860b';c.lineWidth=.03;c.beginPath();c.moveTo(-r*.05,-r*1.65);c.lineTo(-r*.35,-r*1.0);c.lineTo(-r*.08,-r*1.05);c.lineTo(-r*.22,-r*.62);c.lineTo(r*.32,-r*1.22);c.lineTo(r*.05,-r*1.18);c.lineTo(r*.22,-r*1.65);c.closePath();c.fill();c.stroke();}
+  else if(BG==='ghost'){c.save();c.rotate(Math.sin(t*2+e.id)*.15);c.fillStyle='rgba(255,215,90,.85)';c.strokeStyle='#a87a00';c.lineWidth=.03;c.beginPath();c.moveTo(-r*.45,-r*1.05);c.lineTo(-r*.45,-r*1.45);c.lineTo(-r*.2,-r*1.25);c.lineTo(0,-r*1.55);c.lineTo(r*.2,-r*1.25);c.lineTo(r*.45,-r*1.45);c.lineTo(r*.45,-r*1.05);c.closePath();c.fill();c.stroke();c.restore();}
+  else if(BG==='dragon'){c.fillStyle='#fff1c4';c.strokeStyle='#8a6a2a';c.lineWidth=.03;for(const sd of[-1,1]){c.beginPath();c.moveTo(sd*r*.32,-r*.85);c.quadraticCurveTo(sd*r*.55,-r*1.35,sd*r*.75,-r*1.55);c.quadraticCurveTo(sd*r*.5,-r*1.2,sd*r*.6,-r*.78);c.closePath();c.fill();c.stroke();}
+    c.fillStyle='#ffcb05';for(let i=0;i<3;i++){c.beginPath();c.moveTo(-r*.95+i*r*.12,-r*.1-i*r*.25);c.lineTo(-r*1.15+i*r*.1,-r*.25-i*r*.28);c.lineTo(-r*.85+i*r*.14,-r*.3-i*r*.22);c.closePath();c.fill();}
+    c.fillStyle='#1a5c28';c.beginPath();c.arc(-r*.08,eyeY+r*.3,r*.035,0,TAU);c.arc(r*.08,eyeY+r*.3,r*.035,0,TAU);c.fill();
+    if((t*1.5+e.id)%4<.8){const k=((t*1.5+e.id)%4)/.8;c.fillStyle='rgba(255,'+(140+Math.round(80*k))+',40,'+(1-k)+')';c.beginPath();c.arc(0,eyeY+r*(.75+k*.6),r*(.15+k*.3),0,TAU);c.fill();}}
   else if(T.boss){c.fillStyle='#ffcb05';c.strokeStyle='#a87a00';c.lineWidth=.03;c.beginPath();c.moveTo(-r*.5,-r*.9);c.lineTo(-r*.5,-r*1.35);c.lineTo(-r*.25,-r*1.12);c.lineTo(0,-r*1.45);c.lineTo(r*.25,-r*1.12);c.lineTo(r*.5,-r*1.35);c.lineTo(r*.5,-r*.9);c.closePath();c.fill();c.stroke();}
   c.restore();
   // health bar
@@ -383,7 +411,7 @@ function goTitle(){G.mode='title';G.B=null;playing(false);closePop();show('scr-t
 function openMaps(){
   G.mode='maps';show('scr-map');
   $('mList').innerHTML=MAPS.map((M,i)=>{const lock=i>=S.open,st=S.stars[M.id]||0;
-    return '<button class="map'+(lock?' lock':'')+'" data-i="'+i+'" style="background:'+M.sky+'"><canvas width="320" height="200"></canvas><b>'+(lock?'🔒 ':'')+M.n+'</b><small>'+(lock?'Win '+MAPS[i-1].n+' first':st?'⭐'.repeat(st)+'☆'.repeat(3-st)+(S.legend[M.id]?' 👑':''):'10 waves')+'</small></button>';}).join('');
+    return '<button class="map'+(lock?' lock':'')+'" data-i="'+i+'" style="background:'+M.sky+'"><canvas width="320" height="200"></canvas><b>'+(lock?'🔒 ':'')+M.n+'</b><small>'+(lock?'Get to wave 10 on '+MAPS[i-1].n:st?'⭐'.repeat(st)+'☆'.repeat(3-st)+(S.legend[M.id]?' 👑':''):'30 waves')+'</small></button>';}).join('');
   const old=[TS,OX,OY,PORT];
   for(const b of document.querySelectorAll('.map')){const i=+b.dataset.i,c=b.querySelector('canvas').getContext('2d');PORT=false;TS=20;OX=0;OY=0;const B=buildMap(i);drawBoard(c,B,0);
     for(const k in B.deco){const [x,y]=k.split(',').map(Number);drawTree(c,gx(x,y),gy(x,y),TS,B.M.deco);}drawCastle(c,S.castle,gx(B.end[0],B.end[1])-6,gy(B.end[0],B.end[1])-2,TS*1.15,0,S.flag,0);
@@ -415,12 +443,12 @@ function shopUI(){
 
 /* ======================= the game ======================= */
 let eid=0;
-function maxLv(){return G.ext?4:3;}
+function maxLv(){return G.super?4:3;}
 function upCost(t){return Math.round(TW[t.k].c*(t.lv===1?.8:t.lv===2?1.3:3));}
 function startGame(mi){
   const B=buildMap(mi);
   G.mode='play';G.mi=mi;G.B=B;G.towers={};G.walls={};G.en=[];G.shots=[];G.fx=[];G.zaps=[];G.floats=[];
-  G.hp=G.maxHp=15+S.castle*5;G.coins=B.M.coins+S.castle*20;G.wave=0;G.state='build';G.queue=[];G.spawnT=0;G.speed=1;G.kills=0;G.hurt=0;G.lost=false;G.auto=G.online?18:0;G.maxW=WAVES;G.ext=false;
+  G.hp=G.maxHp=15+S.castle*5;G.coins=B.M.coins+S.castle*20;G.wave=0;G.state='build';G.queue=[];G.spawnT=0;G.speed=1;G.kills=0;G.hurt=0;G.lost=false;G.auto=G.online?18:0;G.maxW=G.online?WAVES:BONUS;G.super=false;
   playing(true);show('');closePop();hudUI();
   banner(B.M.n,'Build towers, then start the wave!',1800);
   if(!G.online)hint('Tap the grass to build a tower!',3500);
@@ -437,23 +465,27 @@ function startWave(){
   const kings=G.queue.filter(q=>q.k==='king').length,emps=G.queue.filter(q=>q.k==='emp').length;
   const kTxt=kings>1?kings+' King Blobs':kings?'a King Blob':'',eTxt=emps>1?emps+' Emperor Blobs':emps?'an Emperor Blob':'';
   const megas=G.queue.filter(q=>q.k==='mega').length;
-  let msg=megas>1?'TWO MEGA King Blobs!':megas?'The MEGA King Blob is coming!':G.wave===10&&!G.ext&&!G.online?'The last wave! Two kings!':eTxt?(eTxt+(kTxt?' and '+kTxt:'')+(emps+kings>1?' are':' is')+' coming!'):kTxt?kTxt+(kings>1?' are':' is')+' coming!':'';
+  const bk=BOSS[G.wave];
+  let msg=bk?'The '+ET[bk].n+' is coming! '+BOSSEMO[bk]:eTxt?(eTxt+(kTxt?' and '+kTxt:'')+(emps+kings>1?' are':' is')+' coming!'):kTxt?kTxt+(kings>1?' are':' is')+' coming!':'';
   if(msg)msg=msg[0].toUpperCase()+msg.slice(1);
-  banner((G.wave>10?'Bonus wave ':'Wave ')+G.wave,msg,1600);hudUI();
+  banner('Wave '+G.wave,msg,bk?2200:1600);hudUI();
 }
 function spawn(k){
   const T=ET[k],B=G.B,n=G.wave,p=B.paths.length>1?(G.spawned++)%B.paths.length:0;
-  const hp=Math.round(T.hp*(1+(n-1)*.22)*B.M.hp*(T.boss&&n===10?1.6:1)*(n>10&&!T.boss?1+(n-10)*BHP:1));
+  const hp=Math.round(T.hp*(1+(n-1)*.22)*B.M.hp*(n>10&&!T.boss?1+(n-10)*BHP:1));
   G.en.push({id:++eid,k,p,d:-.6,hp,max:hp,slowT:0,slowF:1,hit:0,atk:false,jx:rr(-.08,.08)});
 }
 function enemyPos(e){const p=posAt(G.B.paths[e.p],e.d);return p;}
 function hurtEnemy(e,dmg,src){
   if(e.dead)return;const arm=ET[e.k].arm||0;e.hp-=Math.max(dmg*.35,dmg-arm);e.hit=.08;
   if(e.hp<=0){e.dead=true;G.kills++;G.coins+=ET[e.k].rw;const p=enemyPos(e);
-    if(e.k==='mega'){// it splits into three King Blobs!
-      const hp=Math.round(ET.king.hp*(1+(G.wave-1)*.22)*G.B.M.hp*.5);
-      for(let i=0;i<3;i++)G.en.push({id:++eid,k:'king',p:e.p,d:Math.max(0,e.d-i*.35),hp,max:hp,slowT:0,slowF:1,hit:0,atk:false,jx:(i-1)*.12});
-      banner('SPLAT!','The MEGA Blob split into 3 King Blobs!',1600);SFX.boom();}
+    if(ET[e.k].split){// the giant bosses split into more big blobs!
+      const n=G.wave,cnt={};
+      ET[e.k].split.forEach((k,i)=>{const C=ET[k],hp=Math.round(C.hp*(1+(n-1)*.22)*G.B.M.hp*(C.boss?.5:1)*(n>10&&!C.boss?1+(n-10)*BHP:1));
+        G.en.push({id:++eid,k,p:e.p,d:Math.max(0,e.d-i*.3),hp,max:hp,slowT:0,slowF:1,hit:0,atk:false,jx:((i%3)-1)*.12});cnt[k]=(cnt[k]||0)+1;});
+      banner('SPLAT!','The '+ET[e.k].n+' split into '+Object.keys(cnt).map(k=>cnt[k]+' '+ET[k].n+(cnt[k]>1?'s':'')).join(' and ')+'!',2000);SFX.boom();
+      for(let i=0;i<24;i++){const a=rand()*TAU,sp=rr(1,3.4);G.fx.push({x:p.x,y:p.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:.8,c:i%2?ET[e.k].col:'#fff',r:rr(.06,.12)});}
+      G.fx.push({x:p.x,y:p.y,ring:1.4,l:.35,c:'rgba(255,255,255,.7)'});}
     G.floats.push({x:p.x,y:p.y,txt:'+'+ET[e.k].rw,l:1});for(let i=0;i<10;i++){const a=rand()*TAU,sp=rr(.8,2.4);G.fx.push({x:p.x,y:p.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:.5,c:ET[e.k].col,r:rr(.04,.08)});}
     SFX.pop();hudUI();}
 }
@@ -463,7 +495,7 @@ function stepGame(dt){
   // spawn
   if(G.state==='wave'&&G.queue.length){G.spawnT-=dt;if(G.spawnT<=0){const q=G.queue.shift();spawn(q.k);G.spawnT=q.gap;}}
   // monsters
-  for(const e of G.en){if(e.dead)continue;const T=ET[e.k],P=B.paths[e.p];
+  for(const e of G.en){if(e.dead)continue;const T=ET[e.k],P=B.paths[e.p];e.gt=(e.gt||0)+dt;
     e.hit=Math.max(0,e.hit-dt);if(e.slowT>0){e.slowT-=dt;if(e.slowT<=0)e.slowF=1;}
     let sp=T.sp*e.slowF;e.atk=false;
     if(!T.fly){const a=posAt(P,e.d+.55),k=Math.round(a.x)+','+Math.round(a.y),w=G.walls[k];
@@ -479,7 +511,7 @@ function stepGame(dt){
   for(const key in G.towers){const t=G.towers[key],D=TW[t.k],lv=t.lv,[tx,ty]=key.split(',').map(Number);
     t.fire=Math.max(0,t.fire-dt*4);t.cd-=dt;if(t.cd>0)continue;
     const range=D.r+(lv-1)*.3;let best=null,bestLeft=1e9;
-    for(const e of G.en){if(e.dead||(!D.air&&ET[e.k].fly))continue;const p=enemyPos(e);if(Math.hypot(p.x-tx,p.y-ty)>range)continue;const left=B.paths[e.p].len-e.d;if(left<bestLeft){bestLeft=left;best=e;}}
+    for(const e of G.en){if(e.dead||(!D.air&&ET[e.k].fly)||hidden(e))continue;const p=enemyPos(e);if(Math.hypot(p.x-tx,p.y-ty)>range)continue;const left=B.paths[e.p].len-e.d;if(left<bestLeft){bestLeft=left;best=e;}}
     if(!best){t.cd=.1;continue;}
     const rate=D.rate*Math.pow(1.15,lv-1),dmg=D.dmg*Math.pow(1.55,lv-1),p=enemyPos(best);
     t.cd=1/rate;t.ang=Math.atan2(p.y-ty,p.x-tx);t.fire=1;
@@ -507,62 +539,36 @@ function stepGame(dt){
   for(const k in G.walls){const w=G.walls[k];w.shake=Math.max(0,(w.shake||0)-dt);}
   // wave over?
   if(G.state==='wave'&&!G.queue.length&&!G.en.length){
-    if(G.wave>=G.maxW){if(G.maxW===WAVES&&!G.online)winTen();else endGame(true);return;}
+    if(G.wave>=G.maxW){endGame(true);return;}
     const bonus=20+G.wave*4+S.mine*5;G.coins+=bonus;G.state='build';G.auto=G.online?14:0;
-    banner('Wave '+G.wave+' done!','+'+bonus+' 🪙',1300);SFX.up();hudUI();netSend();}
-}
-function winRewards(){
-  const M=G.B.M,stars=G.hp>=G.maxHp*.8?3:G.hp>=G.maxHp*.4?2:1,gems=10+stars*10;let opened='';
-  const was=S.stars[M.id]||0;S.stars[M.id]=Math.max(was,stars);S.wins++;if(S.open<=G.mi+1&&G.mi+1<MAPS.length){S.open=G.mi+2;opened=MAPS[G.mi+1].n;}
-  S.gems+=gems;save();gemsUI();return{stars,gems,opened};
+    if(G.wave===10&&!G.online){G.super=true;let opened='';if(S.open<=G.mi+1&&G.mi+1<MAPS.length){S.open=G.mi+2;opened=MAPS[G.mi+1].n;}const was=S.stars[G.B.M.id]||0;S.stars[G.B.M.id]=Math.max(was,1);save();
+      banner('Wave 10 done!','⭐ Super towers unlocked!'+(opened?' 🔓 '+opened+' is open!':''),2800);hint('Tap a level 3 tower to make it ⭐ Super!',4500);SFX.win();}
+    else{banner('Wave '+G.wave+' done!','+'+bonus+' 🪙',1300);SFX.up();}
+    hudUI();netSend();}
 }
 function endButtons(next){
-  return '<button class="btn big" id="eAgain">🔁 Play again</button>'+(next&&G.mi+1<MAPS.length?'<button class="btn red" id="eNext">➡ '+MAPS[G.mi+1].n+'</button>':'')+
+  return '<button class="btn big" id="eAgain">🔁 Play again</button>'+(next&&G.mi+1<MAPS.length&&S.open>G.mi+1?'<button class="btn red" id="eNext">➡ '+MAPS[G.mi+1].n+'</button>':'')+
     '<br><button class="btn mint" id="eShop">🛠️ Build your castle</button><button class="btn ghost" id="eMap">🗺️ Lands</button>';
 }
 function endWire(){$('eAgain').onclick=()=>startGame(G.mi);if($('eNext'))$('eNext').onclick=()=>startGame(G.mi+1);$('eShop').onclick=openShop;$('eMap').onclick=openMaps;}
-// After wave 10 (playing alone): the land is won, and you can keep your towers for 10 bonus waves.
-function winTen(){
-  G.mode='end';closePop();const r=winRewards();SFX.win();
-  banner('YOU WIN!','Your castle is safe!',1500);
-  setTimeout(()=>{playing(false);
-    $('eBox').innerHTML='<div style="font-size:54px">🏰</div><h2>You saved the castle!</h2><div class="stars">'+'⭐'.repeat(r.stars)+'☆'.repeat(3-r.stars)+'</div>'+
-      '<div class="res">Waves stopped: <b>10 / 10</b><br>Monsters popped: <b>'+G.kills+'</b><br>Gems: <b>💎 +'+r.gems+'</b></div>'+
-      (r.opened?'<p style="font-weight:900;color:#0e7a60">🔓 New land open: '+r.opened+'!</p>':'')+
-      '<p style="font-weight:900">Keep all your towers and fight 20 bonus waves! Lots of King Blobs, tough Emperor Blobs, and the MEGA King Blob every 5 waves… two of them at wave 30! 👑</p>'+
-      '<button class="btn big red" id="eMore">🔥 Keep going to wave 30!</button><br>'+endButtons(true);
-    show('scr-end');endWire();$('eMore').onclick=keepGoing;},1700);
-}
-function keepGoing(){
-  if(!G.B)return;G.maxW=BONUS;G.ext=true;G.mode='play';G.state='build';G.coins+=100;
-  playing(true);show('');hudUI();banner('BONUS WAVES!','+100 🪙 · towers can go to ⭐ level 4 now!',2200);hint('Tap a level 3 tower to make it ⭐ Super!',4000);SFX.wave();
-}
 function endGame(won){
-  G.mode='end';closePop();const M=G.B.M;
-  if(G.ext){// the bonus waves are over
-    const cleared=won?BONUS:G.wave-1,gems=(cleared-WAVES)*4+(won?50:0);S.gems+=gems;if(won)S.legend[M.id]=1;save();gemsUI();(won?SFX.win:SFX.lose)();
-    banner(won?'LEGEND!':'WHAT A FIGHT!',won?'You beat all '+BONUS+' waves!':'You made it to wave '+G.wave+'!',1600);
-    setTimeout(()=>{playing(false);
-      $('eBox').innerHTML='<div style="font-size:54px">'+(won?'👑':'🏰')+'</div><h2>'+(won?'You beat both MEGA King Blobs!':'The monsters got in on bonus wave '+G.wave+'!')+'</h2>'+
-        '<div class="res">Waves stopped: <b>'+cleared+' / '+BONUS+'</b><br>Monsters popped: <b>'+G.kills+'</b><br>Gems: <b>💎 +'+gems+'</b></div>'+
-        (won?'<p style="font-weight:900;color:#0e7a60">👑 '+M.n+' gets a crown on the map!</p>':'<p style="font-weight:800">Tip: zap and ice towers near the end of the path help with the big blobs!</p>')+endButtons(won);
-      show('scr-end');endWire();},1700);
-    return;}
-  const stars=won?(G.hp>=G.maxHp*.8?3:G.hp>=G.maxHp*.4?2:1):0,cleared=won?WAVES:G.wave-1;
-  let gems=won?10+stars*10:Math.max(1,cleared*2),opened='';
-  if(won){const was=S.stars[M.id]||0;S.stars[M.id]=Math.max(was,stars);S.wins++;if(S.open<=G.mi+1&&G.mi+1<MAPS.length){S.open=G.mi+2;opened=MAPS[G.mi+1].n;}}
-  S.gems+=gems;save();gemsUI();(won?SFX.win:SFX.lose)();
-  if(G.online){netSend(true);const sc=cleared*1000+Math.max(0,G.hp)*30+G.kills;
+  G.mode='end';closePop();const M=G.B.M,cleared=won?G.maxW:G.wave-1;
+  if(G.online){const gems=won?30:Math.max(1,cleared*2);S.gems+=gems;save();gemsUI();(won?SFX.win:SFX.lose)();
+    netSend(true);const sc=cleared*1000+Math.max(0,G.hp)*30+G.kills;
     banner(won?'YOU WIN!':'OH NO!',won?'Your castle is safe!':'The monsters got in!',1600);
     setTimeout(()=>{playing(false);if(window.MP&&G.online)MP.finish(Math.max(0,1e8-sc),(won?'🏰 10/10 waves':'💥 wave '+G.wave)+' · ❤️ '+Math.max(0,G.hp));},1500);return;}
-  banner(won?'YOU WIN!':'OH NO!',won?'Your castle is safe!':'The monsters got in!',1500);
+  // stars: ⭐ for wave 10, ⭐⭐ for wave 20, ⭐⭐⭐ for all 30
+  const stars=cleared>=30?3:cleared>=20?2:cleared>=10?1:0,gems=cleared*2+stars*10+(won?30:0);
+  const was=S.stars[M.id]||0;S.stars[M.id]=Math.max(was,stars);if(won){S.wins++;S.legend[M.id]=1;}
+  S.gems+=gems;save();gemsUI();(won?SFX.win:SFX.lose)();
+  banner(won?'YOU WIN!':cleared>=10?'WHAT A FIGHT!':'OH NO!',won?'You beat all 30 waves!':'You made it to wave '+G.wave+'!',1600);
   setTimeout(()=>{playing(false);
-    $('eBox').innerHTML=(won?'<div style="font-size:54px">🏰</div><h2>You saved the castle!</h2><div class="stars">'+'⭐'.repeat(stars)+'☆'.repeat(3-stars)+'</div>':'<div style="font-size:54px">💥</div><h2>The monsters got in!</h2>')+
-      '<div class="res">Waves stopped: <b>'+cleared+' / '+WAVES+'</b><br>Monsters popped: <b>'+G.kills+'</b><br>Gems: <b>💎 +'+gems+'</b></div>'+
-      (opened?'<p style="font-weight:900;color:#0e7a60">🔓 New land open: '+opened+'!</p>':'')+(won&&stars<3?'<p style="font-weight:800">3 ⭐ = keep 80% of your ❤️!</p>':'')+(!won?'<p style="font-weight:800">Tip: walls on the path keep monsters near your towers longer!</p>':'')+
-      '<button class="btn big" id="eAgain">🔁 Play again</button>'+(won&&G.mi+1<MAPS.length?'<button class="btn red" id="eNext">➡ '+MAPS[G.mi+1].n+'</button>':'')+
-      '<br><button class="btn mint" id="eShop">🛠️ Build your castle</button><button class="btn ghost" id="eMap">🗺️ Lands</button>';
-    show('scr-end');$('eAgain').onclick=()=>startGame(G.mi);if($('eNext'))$('eNext').onclick=()=>startGame(G.mi+1);$('eShop').onclick=openShop;$('eMap').onclick=openMaps;},1700);
+    $('eBox').innerHTML='<div style="font-size:54px">'+(won?'👑':cleared>=10?'🏰':'💥')+'</div><h2>'+(won?'You beat the Dragon Blob!':'The monsters got in on wave '+G.wave+'!')+'</h2>'+
+      '<div class="stars">'+'⭐'.repeat(stars)+'☆'.repeat(3-stars)+'</div>'+
+      '<div class="res">Waves stopped: <b>'+cleared+' / '+G.maxW+'</b><br>Monsters popped: <b>'+G.kills+'</b><br>Gems: <b>💎 +'+gems+'</b></div>'+
+      (won?'<p style="font-weight:900;color:#0e7a60">👑 '+M.n+' gets a crown on the map!</p>':'<p style="font-weight:800">⭐ wave 10 · ⭐⭐ wave 20 · ⭐⭐⭐ all 30 waves</p>')+
+      (!won?'<p style="font-weight:800">'+(cleared<10?'Tip: walls on the path keep monsters near your towers longer!':'Tip: ⭐ Super towers, plus zap and ice towers near the end of the path, help with the big bosses!')+'</p>':'')+endButtons(true);
+    show('scr-end');endWire();},1700);
 }
 
 /* ======================= building ======================= */
@@ -589,7 +595,7 @@ function popUI(px,py){
       '<button class="sell" data-a="s"><canvas width="104" height="104" data-i="sell"></canvas>Sell<small>🪙 '+Math.floor(w.spent*.5)+'</small></button></div>';}}
   else{const t=G.towers[k],D=TW[t.k],up=t.lv<maxLv()?upCost(t):0;
     h='<h3>'+D.n+' · level '+t.lv+'</h3><div class="info">'+D.d+'</div><div class="opts">'+
-      (t.lv<maxLv()?'<button data-a="u"'+(G.coins<up?' disabled':'')+'><canvas width="104" height="104" data-i="'+t.k+'" data-l="'+(t.lv+1)+'"></canvas>'+(t.lv===3?'⭐ Super level 4':'Level '+(t.lv+1))+'<small>🪙 '+up+'</small></button>':'<button disabled><canvas width="104" height="104" data-i="'+t.k+'" data-l="'+t.lv+'"></canvas>Max level<small>'+(G.ext?'⭐':'⭐ level 4 in bonus waves')+'</small></button>')+
+      (t.lv<maxLv()?'<button data-a="u"'+(G.coins<up?' disabled':'')+'><canvas width="104" height="104" data-i="'+t.k+'" data-l="'+(t.lv+1)+'"></canvas>'+(t.lv===3?'⭐ Super level 4':'Level '+(t.lv+1))+'<small>🪙 '+up+'</small></button>':'<button disabled><canvas width="104" height="104" data-i="'+t.k+'" data-l="'+t.lv+'"></canvas>Max level<small>'+(G.super?'⭐':G.online?'⭐':'⭐ level 4 after wave 10')+'</small></button>')+
       '<button class="sell" data-a="s"><canvas width="104" height="104" data-i="sell"></canvas>Sell<small>🪙 '+Math.floor(t.spent*.6)+'</small></button></div>';}
   pop.innerHTML=h;pop.classList.add('on');
   for(const c of pop.querySelectorAll('canvas'))icon(c,c.dataset.i,+(c.dataset.l||1));
@@ -703,7 +709,7 @@ if(window.MP&&MP.enabled()){
 }else $('tFriends').style.display='none';
 fit();gemsUI();goTitle();requestAnimationFrame(frame);
 if(window.MP&&MP.enabled()&&MP.autoJoin())MP.play(null);
-window.CD={S,G,MAPS,TW,ET,startGame,startWave,keepGoing,setBHP:v=>{BHP=v;},stepGame,tapBoard,act,toMap,gx,gy,waveList,get SEL(){return SEL;},art:{drawCastle,drawTower,drawEnemy,drawWall,drawTree,drawBoard,buildMap}};
+window.CD={S,G,MAPS,TW,ET,BOSS,startGame,startWave,setBHP:v=>{BHP=v;},stepGame,tapBoard,act,toMap,gx,gy,waveList,get SEL(){return SEL;},art:{drawCastle,drawTower,drawEnemy,drawWall,drawTree,drawBoard,buildMap}};
 })();
 </script>
 </body>

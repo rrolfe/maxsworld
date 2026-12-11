@@ -63,6 +63,7 @@
   #pop button small{display:block;font:800 12px var(--f);opacity:.75}
   #pop button:disabled{opacity:.4}
   #pop button.wide{grid-column:span 2}
+  #pop button small.air{color:#0e7a60;opacity:1}#pop button small.air.no{color:#c0392b}
   #pop button.sell{background:#ffe9e3;border-color:#ffc3b5}
   #pop .info{font:800 13px var(--f);opacity:.8;margin:2px 0 6px}
   #banner{position:fixed;left:0;right:0;top:34%;z-index:30;text-align:center;pointer-events:none;font:clamp(40px,10vw,80px)/1 var(--h);color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink);display:none}
@@ -145,9 +146,9 @@ const MAPS=[
    paths:[[[-1,1],[5,1],[5,4],[10,4],[10,6],[15,6]],[[-1,8],[7,8],[7,4],[10,4],[10,6],[15,6]]]}];
 const TW={
   arrow:{n:'Arrow Tower',c:55,r:2.6,rate:1.25,dmg:10,air:1,d:'Fast. Hits flyers too.'},
-  cannon:{n:'Cannon',c:85,r:2.2,rate:.55,dmg:26,splash:1,air:0,d:'Big boom! Hits groups.'},
-  ice:{n:'Ice Tower',c:70,r:2.2,rate:.9,dmg:5,slow:.45,air:1,d:'Makes monsters slow.'},
-  zap:{n:'Zap Tower',c:125,r:2.8,rate:.75,dmg:20,chain:3,air:1,d:'Lightning jumps!'}};
+  cannon:{n:'Cannon',c:85,r:2.2,rate:.55,dmg:26,splash:1,air:0,d:'Big boom! Hits groups. Can’t reach flyers.'},
+  ice:{n:'Ice Tower',c:70,r:2.2,rate:.9,dmg:5,slow:.45,air:1,d:'Makes monsters slow. Hits flyers too.'},
+  zap:{n:'Zap Tower',c:125,r:2.8,rate:.75,dmg:20,chain:3,air:1,d:'Lightning jumps! Hits flyers too.'}};
 const TWK=['arrow','cannon','ice','zap'];
 const WALL={c:25,hp:70,up:45,hp2:190};
 const ET={
@@ -466,9 +467,9 @@ function startWave(){
   const kTxt=kings>1?kings+' King Blobs':kings?'a King Blob':'',eTxt=emps>1?emps+' Emperor Blobs':emps?'an Emperor Blob':'';
   const megas=G.queue.filter(q=>q.k==='mega').length;
   const bk=BOSS[G.wave];
-  let msg=bk?'The '+ET[bk].n+' is coming! '+BOSSEMO[bk]:eTxt?(eTxt+(kTxt?' and '+kTxt:'')+(emps+kings>1?' are':' is')+' coming!'):kTxt?kTxt+(kings>1?' are':' is')+' coming!':'';
+  let msg=bk?'The '+ET[bk].n+' is coming! '+BOSSEMO[bk]:G.wave===4?'Flappers fly over walls! Arrow, ice and zap towers can hit them. Cannons can’t! 🐦':eTxt?(eTxt+(kTxt?' and '+kTxt:'')+(emps+kings>1?' are':' is')+' coming!'):kTxt?kTxt+(kings>1?' are':' is')+' coming!':'';
   if(msg)msg=msg[0].toUpperCase()+msg.slice(1);
-  banner('Wave '+G.wave,msg,bk?2200:1600);hudUI();
+  banner('Wave '+G.wave,msg,bk||G.wave===4?2800:1600);hudUI();
 }
 function spawn(k){
   const T=ET[k],B=G.B,n=G.wave,p=B.paths.length>1?(G.spawned++)%B.paths.length:0;
@@ -585,8 +586,8 @@ function tapBoard(px,py){
 function icon(c,kind,lv){const g=c.getContext('2d');g.clearRect(0,0,104,104);if(kind==='wall')drawWall(g,lv,52,62,80,1,G.t);else if(kind==='sell'){g.font='54px serif';g.textAlign='center';g.textBaseline='middle';g.fillText('💰',52,56);}else drawTower(g,kind,lv,52,68,72,-.6,G.t,0);}
 function popUI(px,py){
   const pop=$('pop'),k=SEL.k;let h='',acts=[];
-  if(SEL.type==='grass'){h='<h3>Build a tower</h3><div class="opts">';
-    for(const t of TWK){const D=TW[t];h+='<button data-a="b:'+t+'"'+(G.coins<D.c?' disabled':'')+'><canvas width="104" height="104" data-i="'+t+'"></canvas>'+D.n+'<small>🪙 '+D.c+'</small></button>';}
+  if(SEL.type==='grass'){h='<h3>Build a tower</h3>'+(G.wave>=3?'<div class="info">🐦 Flappers fly over walls! Cannons can’t reach them.</div>':'')+'<div class="opts">';
+    for(const t of TWK){const D=TW[t];h+='<button data-a="b:'+t+'"'+(G.coins<D.c?' disabled':'')+'><canvas width="104" height="104" data-i="'+t+'"></canvas>'+D.n+'<small>🪙 '+D.c+'</small><small class="air'+(D.air?'':' no')+'">'+(D.air?'🐦 hits flyers':'🚫 no flyers')+'</small></button>';}
     h+='</div>';}
   else if(SEL.type==='path'){const w=G.walls[k];
     if(!w)h='<h3>Build a wall</h3><div class="info">Monsters have to break it before they can pass. Flyers go over it!</div><div class="opts"><button class="wide" data-a="w"'+(G.coins<WALL.c?' disabled':'')+'><canvas width="104" height="104" data-i="wall" data-l="1"></canvas>Wood wall<small>🪙 '+WALL.c+'</small></button></div>';

@@ -1,17 +1,15 @@
 {
-  "updated": "2026-12-14T12:00:00Z",
+  "updated": "2026-12-14T12:30:00Z",
   "friends": [
     {
       "slug": "simon-n",
       "name": "Simon N.",
-      "status": "working",
+      "status": "ready",
       "photos": 11,
-      "updated": "2026-12-14T12:00:00Z",
-      "cards": 1,
-      "value": 1.94,
-      "top": "Mega Greninja ex",
-      "done": 0,
-      "total": 99
+      "updated": "2026-12-14T12:30:00Z",
+      "cards": 11,
+      "value": 323.56,
+      "top": "Starmie V"
     }
   ]
 }

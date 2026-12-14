@@ -11,12 +11,18 @@
   },
   {
    "upload": "20261214-032536-va2s",
-   "state": "working",
-   "done": 0,
+   "state": "done",
+   "done": 11,
    "total": 11,
-   "added": 0,
-   "skipped": [],
-   "at": "2026-12-14T12:00:00Z"
+   "added": 10,
+   "skipped": [
+    {
+     "photo": 1,
+     "why": "This card is already in your binder from before!",
+     "tip": "No need to send it twice. It is safe and sound."
+    }
+   ],
+   "at": "2026-12-14T12:30:00Z"
   }
  ]
 }

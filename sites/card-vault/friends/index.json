@@ -1,15 +1,17 @@
 {
-  "updated": "2026-12-14T04:10:00Z",
+  "updated": "2026-12-14T12:00:00Z",
   "friends": [
     {
       "slug": "simon-n",
       "name": "Simon N.",
-      "status": "ready",
-      "photos": 1,
-      "updated": "2026-12-14T04:10:00Z",
+      "status": "working",
+      "photos": 11,
+      "updated": "2026-12-14T12:00:00Z",
       "cards": 1,
       "value": 1.94,
-      "top": "Mega Greninja ex"
+      "top": "Mega Greninja ex",
+      "done": 0,
+      "total": 99
     }
   ]
 }

@@ -1,1 +1,22 @@
-{"uploads": [{"upload": "20261214-032108-3pc2", "state": "done", "done": 1, "total": 1, "added": 1, "skipped": [], "at": "2026-12-14T04:10:00Z"}]}
+{
+ "uploads": [
+  {
+   "upload": "20261214-032108-3pc2",
+   "state": "done",
+   "done": 1,
+   "total": 1,
+   "added": 1,
+   "skipped": [],
+   "at": "2026-12-14T04:10:00Z"
+  },
+  {
+   "upload": "20261214-032536-va2s",
+   "state": "working",
+   "done": 0,
+   "total": 11,
+   "added": 0,
+   "skipped": [],
+   "at": "2026-12-14T12:00:00Z"
+  }
+ ]
+}

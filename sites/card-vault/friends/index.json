@@ -1,4 +1,14 @@
 {
-  "updated": "2026-12-05",
-  "friends": []
+  "updated": "2026-12-14T04:00:00Z",
+  "friends": [
+    {
+      "slug": "simon-n",
+      "name": "Simon N.",
+      "status": "working",
+      "photos": 1,
+      "done": 0,
+      "total": 9,
+      "updated": "2026-12-14T04:00:00Z"
+    }
+  ]
 }

@@ -74,6 +74,7 @@ canvas{display:block;width:100%;aspect-ratio:900/560;touch-action:none;cursor:cr
   <div class="stage"><canvas id="cv" aria-label="Archery range game"></canvas></div>
   <div class="bar">
     <div class="gear" id="gear"></div>
+    <button class="ghost" id="bFriend" hidden>Play with friends</button>
     <button class="ghost" id="bStop">Stop</button>
     <button id="bShop">Shop</button>
     <button class="ghost" id="bPrize">Prizes</button>
@@ -81,6 +82,7 @@ canvas{display:block;width:100%;aspect-ratio:900/560;touch-action:none;cursor:cr
 </div>
 <div class="ov" id="ov" hidden><div class="panel" id="panel"></div></div>
 <div id="toast"></div>
+<script src="../mp/config.js"></script><script src="../mp/mp.js"></script>
 
 <script>
 {
@@ -139,6 +141,8 @@ function tpos(){return{x:660,y:250};}
 function snd(f,d,type,v){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(40,f*.5),ac.currentTime+d);g.gain.setValueAtTime(v||.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 const SHOOT_SND={bow:[520,.18,'triangle'],sling:[300,.15,'sine'],cross:[700,.1,'square'],blow:[1200,.08,'sine'],harp:[180,.25,'sawtooth'],laser:[1600,.25,'square']};
 
+let NET=null;const SHOTS=10;
+const left=()=>SHOTS-R.shots;
 function newRound(){R={shots:0,score:0,bulls:0,coins:0,streak:0,over:false};stuck=[];ground=[];flies=[];wait=0;}
 
 function size(){const w=cv.clientWidth||900,dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(w*H/W*dpr);c.setTransform(cv.width/W,0,0,cv.height/H,0,0);}
@@ -146,7 +150,7 @@ const ro=new ResizeObserver(size);ro.observe(cv);
 
 function loc(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
 cv.addEventListener('pointerdown',e=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(_){}}
-  if(paused||flies.length||wait>0)return;const p=loc(e);aim={sx:p.x,sy:p.y,x:p.x,y:p.y};cv.setPointerCapture(e.pointerId);});
+  if(paused||flies.length||wait>0||(NET&&(NET.done||left()<=0)))return;const p=loc(e);aim={sx:p.x,sy:p.y,x:p.x,y:p.y};cv.setPointerCapture(e.pointerId);});
 cv.addEventListener('pointermove',e=>{if(!aim)return;const p=loc(e);aim.x=p.x;aim.y=p.y;});
 cv.addEventListener('pointerup',e=>{if(!aim)return;const s=shot();aim=null;if(!s)return;const A=am(),n=A.multi||1;
   for(let i=0;i<n;i++){const a=s.a+(i-(n-1)/2)*.07;flies.push({x:BX+Math.cos(a)*22,y:BY+Math.sin(a)*22,vx:Math.cos(a)*s.v,vy:Math.sin(a)*s.v,tr:[],am:A,bounce:A.bounce||0});}
@@ -188,11 +192,17 @@ function step(f,h){const A=f.am,T=tpos();f.vy+=900*A.grav*h;const dx=T.x-f.x,dy=
   return false;}
 function update(dt){
   for(const k of clouds){k.x+=dt*8*k.s;if(k.x>W+120)k.x=-120;}
-  if(flies.length){const n=4,h=dt/n;flies=flies.filter(f=>{for(let i=0;i<n;i++)if(step(f,h))return false;f.tr.push([f.x,f.y]);if(f.tr.length>16)f.tr.shift();return true;});if(!flies.length)wait=.7;}
+  if(flies.length){const n=4,h=dt/n;flies=flies.filter(f=>{for(let i=0;i<n;i++)if(step(f,h))return false;f.tr.push([f.x,f.y]);if(f.tr.length>16)f.tr.shift();return true;});if(!flies.length){wait=.7;netShot();}}
   else if(wait>0)wait-=dt;
   for(const p of parts){p.vy+=500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;}parts=parts.filter(p=>p.life>0);
   for(const f of floats)f.t+=dt;floats=floats.filter(f=>f.t<1.3);}
 
+function netShot(){if(!NET||!window.MP)return;MP.state({s:R.score,l:left(),b:R.bulls});
+  if(left()<=0&&!NET.done){NET.done=true;setTimeout(()=>{if(NET&&MP.room)MP.finish(1e6-R.score,'🎯 '+R.score+' pts');},1400);}}
+function netChips(){if(!window.MP)return;if(!NET){MP.chips(null);return}
+  const list=[{n:'You',txt:(NET.done?'🏁 ':'')+R.score+' pts · '+Math.max(0,left())+' shots left',me:true}];
+  for(const o of MP.others()){if(o.left)continue;const d=o.d||{};list.push({n:o.n,txt:o.fin?'🏁 '+o.lbl:(d.s|0)+' pts · '+(d.l==null?SHOTS:d.l)+' shots left'});}
+  MP.chips(list);}
 function loop(ts){const dt=Math.min(.033,(ts-last)/1000||0);last=ts;
   if(!paused){tt+=dt*(aim?1-sh().steady:1);update(dt);}draw();requestAnimationFrame(loop);}
 
@@ -269,11 +279,12 @@ function draw(){
   for(const p of parts){c.globalAlpha=Math.min(1,p.life);c.fillStyle=p.col;c.fillRect(p.x-4,p.y-3,8,6);}c.globalAlpha=1;
   c.textAlign='center';for(const f of floats){if(f.t<0)continue;c.globalAlpha=1-f.t/1.3;c.font=(f.big?34:24)+'px "Lilita One",sans-serif';c.lineWidth=5;c.strokeStyle='rgba(16,34,58,.75)';c.strokeText(f.s,f.x,f.y-f.t*50);c.fillStyle=f.col;c.fillText(f.s,f.x,f.y-f.t*50);}c.globalAlpha=1;
   // HUD
-  c.fillStyle='rgba(16,34,58,.78)';rr(14,14,300,52,16);c.fill();rr(W-184,14,170,52,16);c.fill();
-  c.font='22px "Lilita One",sans-serif';c.textAlign='left';c.fillStyle='#fff';c.fillText('Score '+R.score,30,48);c.fillStyle='#ffe082';c.fillText('Bullseyes '+R.bulls,150,48);c.fillStyle='#ffc21a';c.font='30px "Lilita One",sans-serif';c.fillText('∞',282,50);
+  c.fillStyle='rgba(16,34,58,.78)';rr(14,14,NET?400:300,52,16);c.fill();rr(W-184,14,170,52,16);c.fill();
+  c.font='22px "Lilita One",sans-serif';c.textAlign='left';c.fillStyle='#fff';c.fillText('Score '+R.score,30,48);c.fillStyle='#ffe082';c.fillText('Bullseyes '+R.bulls,150,48);if(NET){c.fillStyle='#ffc21a';c.font='20px "Lilita One",sans-serif';c.fillText(Math.max(0,left())+' shots left',290,48);}else{c.fillStyle='#ffc21a';c.font='30px "Lilita One",sans-serif';c.fillText('∞',282,50);}
   c.fillStyle='#ffc21a';c.beginPath();c.arc(W-158,40,12,0,7);c.fill();c.fillStyle='#c78f00';c.font='16px "Lilita One",sans-serif';c.textAlign='center';c.fillText('$',W-158,46);
   c.font='24px "Lilita One",sans-serif';c.textAlign='left';c.fillStyle='#fff';c.fillText(S.coins,W-138,49);
-  if(!S.seen&&!flies.length&&!aim&&stuck.length+ground.length===0){c.textAlign='center';c.font='26px "Lilita One",sans-serif';c.lineWidth=6;c.strokeStyle='rgba(16,34,58,.7)';const m='Drag backward from anywhere, then let go!';c.strokeText(m,W/2,H-24);c.fillStyle='#fff';c.fillText(m,W/2,H-24);}
+  if(NET&&NET.done&&!flies.length){c.textAlign='center';c.font='26px "Lilita One",sans-serif';c.lineWidth=6;c.strokeStyle='rgba(16,34,58,.7)';const m='All 10 shots done! Waiting for friends…';c.strokeText(m,W/2,H-24);c.fillStyle='#fff';c.fillText(m,W/2,H-24);}
+  else if(!S.seen&&!flies.length&&!aim&&stuck.length+ground.length===0){c.textAlign='center';c.font='26px "Lilita One",sans-serif';c.lineWidth=6;c.strokeStyle='rgba(16,34,58,.7)';const m='Drag backward from anywhere, then let go!';c.strokeText(m,W/2,H-24);c.fillStyle='#fff';c.fillText(m,W/2,H-24);}
 }
 function rr(x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
 
@@ -313,7 +324,16 @@ panel.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');
   else if(a==='equip'){const it=AMMO.find(x=>x.id===v);if(it)S.eq[it.sh]=v;else useShooter(v);persist();bar();open(shopHTML());}});
 ov.addEventListener('click',e=>{if(e.target===ov)close();});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close();});
-document.getElementById('bStop').onclick=()=>{if(!flies.length)endRound();};
+document.getElementById('bStop').onclick=()=>{if(NET){if(window.MP)MP.quit();return}if(!flies.length)endRound();};
+/* Play with friends online: everyone gets 10 shots at the same time with their own shooter and ammo. Most points wins. */
+function netSetup(){if(!window.MP||!MP.enabled())return;const bF=document.getElementById('bFriend');bF.hidden=false;
+  bF.onclick=()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(_){}}R.over=false;ov.hidden=true;paused=false;MP.play(null);};
+  MP.stripAt('8px');
+  MP.setup({g:'bull',title:'Bullseye Quest',vLabel:()=>'10 shots each · most points wins',
+    onStart:()=>{ov.hidden=true;R.over=false;newRound();NET={done:false};paused=false;S.seen=true;document.getElementById('bStop').textContent='Leave contest';bF.hidden=true;MP.state({s:0,l:SHOTS,b:0});netChips();},
+    onQuit:()=>{NET=null;MP.chips(null);document.getElementById('bStop').textContent='Stop';newRound();bF.hidden=false;}});
+  setInterval(netChips,400);
+  if(MP.autoJoin())MP.play(null);}
 document.getElementById('bShop').onclick=()=>{shopTab='sh';open(shopHTML());};
 document.getElementById('bPrize').onclick=()=>open(prizeHTML());
 
@@ -325,7 +345,7 @@ function start(d){let ls=null;try{ls=JSON.parse(localStorage.getItem(KEY)||'null
   let src=(d&&typeof d.coins==='number')?d:ls;src=migrate(src);if(src&&typeof src==='object')S=Object.assign(S,src);
   if(!SHOOTERS.some(x=>x.id===S.sh))S.sh='bow';
   try{window.claude?.hot?.snapshot?.(()=>S)}catch(e){}
-  size();newRound();bar();requestAnimationFrame(loop);
+  size();newRound();bar();requestAnimationFrame(loop);netSetup();
   if(S.refund){const r=S.refund;delete S.refund;persist();open(`<h2>New shooters are here!</h2><p>Bullseye Quest now has 6 shooters, and each one has its own ammo. You got back <b>${r} coins</b> for the bows and arrows you already bought, so you can pick new ones.</p><div class="row"><button data-act="shop">Go to the shop</button><button class="ghost" data-act="close">Start shooting</button></div>`);}
   else persist();}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

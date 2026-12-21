@@ -44,11 +44,12 @@
     plane: { t: 'Paper Plane', dir: 'paper-plane', e: '✈️', v: function () { return '3 throws each'; } },
     pizza: { t: 'Pizza Rocket', dir: 'pizza-rocket', e: '🍕', v: function (v) { return (['Moon Base', 'Mars Diner', 'Ringo Rings'])[+v] || 'Moon Base'; } },
     castle: { t: 'Castle Defense', dir: 'castle-defense', e: '🏰', v: function (v) { return (['Green Meadow', 'Snowy Pass', 'Lava Valley'])[+v] || 'Green Meadow'; } },
+    bull: { t: 'Bullseye Quest', dir: 'bullseye-quest', e: '🎯', v: function () { return '10 shots each'; } },
     hatch: { t: 'Dragon Egg Hatchery', dir: 'dragon-hatchery', e: '🐉', v: function (v) { return (['Fire egg', 'Water egg', 'Leaf egg', 'Cloud egg', 'Crystal egg', 'Star egg'])[+v] || 'Fire egg'; } }
   };
   var PAGES = {
     arcade: 'in the arcade', home: 'on Max’s World', golf: 'in Hole-in-One Golf', sjb: 'in Super Jacob Brothers', spin: 'in Spin Blades', 'spin-blades': 'playing Spin Blades', capy: 'in the Capybara Race', 'capybara-race': 'playing Capybara Race', wrestle: 'in Pixel Wrestling', soccer: 'in Pixel Soccer', derby: 'in Pixel Kickball', football: 'in Pixel Football', galaxy: 'in Galaxy Strike', skystrike: 'in Sky Strike', skyhero: 'in Sky Hero', skyclassic: 'in Sky Hero Classic', plane: 'in Paper Plane', pizza: 'in Pizza Rocket', 'pizza-rocket': 'playing Pizza Rocket', castle: 'in Castle Defense', 'castle-defense': 'playing Castle Defense', hatch: 'in the Dragon Hatchery', 'dragon-hatchery': 'playing Dragon Egg Hatchery',
-    'turbo-kart': 'playing Turbo Kart Worlds', 'galaxy-strike': 'playing Galaxy Strike', 'paper-plane': 'playing Paper Plane',
+    'turbo-kart': 'playing Turbo Kart Worlds', 'galaxy-strike': 'playing Galaxy Strike', 'paper-plane': 'playing Paper Plane', bull: 'in Bullseye Quest', 'bullseye-quest': 'playing Bullseye Quest',
     'pixel-kickball': 'playing Pixel Kickball', 'pixel-wrestling': 'playing Pixel Wrestling',
     'sky-hero': 'playing Sky Hero', 'sky-hero-classic': 'playing Sky Hero Classic', 'sky-strike': 'playing Sky Strike',
     'sneaky-santa': 'playing Sneaky Santa', 'pixel-football': 'playing Pixel Football', 'pixel-soccer': 'playing Pixel Soccer'
@@ -633,6 +634,7 @@
       '<button class="mp-btn orange" data-pg="pizza" data-v="">🍕 Pizza Rocket race</button>' +
       '<button class="mp-btn" data-pg="castle" data-v="">🏰 Castle Defense battle</button>' +
       '<button class="mp-btn grape" data-pg="hatch" data-v="">🐉 Dragon egg hatch race</button>' +
+      '<button class="mp-btn coral" data-pg="bull" data-v="">🎯 Bullseye Quest contest</button>' +
       '</div><button class="mp-btn ghost" id="mpB">◀ Back</button>');
     bind('mpB', function () { lobby(); });
     var bs = root.querySelectorAll('[data-pg]'), i;

@@ -25,6 +25,7 @@ export const GAMES = {
   pizza: { max: 4, levels: ['0', '1', '2'] }, // Pizza Rocket: same 3 orders for everyone, most tips wins
   castle: { max: 4, levels: ['0', '1', '2'] }, // Castle Defense: same land and waves for everyone, most waves stopped wins
   hatch: { max: 4, levels: ['0', '1', '2', '3', '4', '5'] }, // Dragon Egg Hatchery: same egg for everyone, fastest hatch wins
+  bull: { max: 4, levels: ['range'] }, // Bullseye Quest: 10 shots each, most points wins
 };
 export const REACTION_COUNT = 6;
 const COUNTDOWN_MS = 5000;

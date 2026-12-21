@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#bfe4ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Snowball Fort Fight · Max's Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14305a;--ice:#bfe4ff;--blue:#2f7fe0;--red:#e5383b;--gold:#ffc93c;--h:'Lilita One','Arial Rounded MT Bold',system-ui,sans-serif;--f:'Nunito',system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;background:linear-gradient(#8fd0ff,#e6f5ff);color:var(--ink);font:800 16px/1.35 var(--f);-webkit-user-select:none;user-select:none;min-height:100%}
+button{font:900 16px var(--f);border:0;border-radius:14px;min-height:44px;padding:0 16px;cursor:pointer;color:var(--ink);background:var(--gold);box-shadow:0 4px 0 #b98400}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 #b98400}
+button[disabled]{opacity:.45;cursor:default}
+button.blue{background:var(--blue);color:#fff;box-shadow:0 4px 0 #1b4f93}
+button.ghost{background:#fff;box-shadow:0 4px 0 #c3d6ec}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#bar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 12px 6px;max-width:1240px;margin:0 auto}
+#bar a{font:900 15px var(--f);color:#fff;background:rgba(20,48,90,.6);border:2px solid #fff;border-radius:99px;padding:7px 14px;text-decoration:none}
+#bar h1{flex:1;font:clamp(24px,5vw,40px)/1 var(--h);margin:0;color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:0 3px 0 var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 12px 20px}
+.stage{position:relative;margin:0 auto;max-width:min(100%,calc(74vh * 1.778));border-radius:20px;overflow:hidden;border:4px solid #fff;box-shadow:0 8px 0 rgba(20,48,90,.25)}
+canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:none}
+.ctrl{max-width:min(100%,calc(74vh * 1.778));margin:12px auto 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ctrl .info{flex:1 1 200px;color:var(--ink)}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,48,90,.45);padding:12px}
+.ov[hidden]{display:none}
+.card{background:#fff;border-radius:22px;padding:18px;max-width:640px;width:100%;max-height:100%;overflow:auto;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.card h2{font:clamp(30px,5vw,44px)/1 var(--h);margin:0 0 8px}
+.card p{margin:6px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.tabs{display:flex;gap:8px;margin:10px 0}
+.tabs button{flex:1}
+.tabs button.on{background:var(--red);color:#fff;box-shadow:0 4px 0 #9b1f22}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px;text-align:left}
+.it{border:3px solid #dbe8f6;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:4px}
+.it.eq{border-color:var(--gold);background:#fff8e1}
+.it h3{font:22px var(--h);margin:0}
+.it p{font-size:13px;color:#4b6487;margin:0}
+.it button{margin-top:auto}
+.st{display:grid;grid-template-columns:4.6em 1fr;gap:3px 6px;font-size:12px;align-items:center}
+.st i{height:7px;border-radius:4px;background:#e2ecf7;overflow:hidden;display:block}
+.st i u{display:block;height:100%;background:var(--blue)}
+</style>
+</head>
+<body>
+<div id="bar"><a href="../">◀ Arcade</a><h1>Snowball Fort Fight</h1></div>
+<div class="wrap">
+  <div class="stage"><canvas id="cv" aria-label="Snowball fight game"></canvas>
+    <div class="ov" id="ov" hidden><div class="card" id="card"></div></div></div>
+  <div class="ctrl">
+    <div class="info" id="info"></div>
+    <button class="blue" id="bFight" hidden>❄️ Start the fight!</button>
+    <button id="bShop">Shop</button>
+    <button class="ghost" id="bMute" aria-label="Sound on or off">🔊</button>
+  </div>
+</div>
+<script src="../zoomfix.js"></script>
+<script>
+{
+const W=960,H=540,G=470,COLS=5,ROWS=6,CW=42,CH=30,GX=96,MAXP=170,GRAV=700,KEY='snowball-fort-v1';
+const $=id=>document.getElementById(id);
+/* snowball launchers you can buy */
+const GUNS=[
+ {id:'hand',n:'Hand throw',c:0,pow:760,rl:.6,cnt:1,r:7,dmg:1,splash:0,col:'#fff',d:'Pack it and throw it!'},
+ {id:'sling',n:'Snow slingshot',c:80,pow:900,rl:.5,cnt:1,r:7,dmg:1,splash:0,col:'#fff',d:'Flies farther and faster.'},
+ {id:'triple',n:'Triple tosser',c:180,pow:850,rl:.8,cnt:3,r:6,dmg:1,splash:0,col:'#fff',d:'Throws 3 snowballs at once.'},
+ {id:'blaster',n:'Snow blaster',c:300,pow:980,rl:.18,cnt:1,r:5,dmg:1,splash:0,col:'#e3f4ff',d:'Super fast reload. Pew pew pew!'},
+ {id:'cannon',n:'Snow cannon',c:450,pow:920,rl:1.1,cnt:1,r:13,dmg:3,splash:55,col:'#fff',d:'Giant snowball that splats everyone close by.'},
+ {id:'ice',n:'Ice ray',c:650,pow:1150,rl:.35,cnt:1,r:6,dmg:2,splash:0,col:'#8fe3ff',grav:.25,d:'Icy blast that flies almost straight.'},
+ {id:'bazooka',n:'Mega snow bazooka',c:900,pow:1150,rl:1,cnt:1,r:16,dmg:4,splash:95,col:'#fff',d:'The biggest snowball ever. BOOM!'}];
+const GEAR=[
+ {id:'blocks',n:'Snow shovel',c:60,d:'+3 snow blocks to build with every wave.'},
+ {id:'icewall',n:'Ice blocks',c:160,d:'Your blocks turn to ice and take twice as many hits.'},
+ {id:'cocoa',n:'Hot cocoa',c:120,d:'Start every wave with 2 more hearts.'},
+ {id:'goggles',n:'Snow goggles',c:200,d:'Longer aim line so you can see where it lands.'}];
+
+let S={coins:0,wave:1,best:1,guns:['hand'],gun:'hand',gear:[],mute:false,cols:null};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)S=Object.assign(S,o)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const has=g=>S.gear.includes(g),gun=()=>GUNS.find(g=>g.id===S.gun)||GUNS[0];
+const cv=$('cv'),c=cv.getContext('2d');
+let cols=S.cols||[[],[],[],[],[]];
+let phase='build',blocksLeft=0,hp=5,maxHp=5,enemies=[],balls=[],eballs=[],parts=[],floats=[],aim=null,reload=0,flash=0,tt=0,last=0,shopTab='guns',paused=false;
+const flakes=Array.from({length:50},()=>({x:Math.random()*W,y:Math.random()*H,s:20+Math.random()*30,r:1+Math.random()*2}));
+
+let ac=null;
+function snd(f,d,t,v){if(S.mute)return;try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t||'sine';o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(40,f*.5),ac.currentTime+d);g.gain.setValueAtTime(v||.1,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+$('bMute').onclick=()=>{S.mute=!S.mute;$('bMute').textContent=S.mute?'🔇':'🔊';save()};$('bMute').textContent=S.mute?'🔇':'🔊';
+
+/* ---------- waves ---------- */
+const blockHp=()=>has('icewall')?4:2;
+function startBuild(first){phase='build';blocksLeft=(first&&!S.cols?12:6)+(has('blocks')?3:0);maxHp=5+(has('cocoa')?2:0);hp=maxHp;balls=[];eballs=[];
+  const n=Math.min(4,2+Math.floor((S.wave-1)/2)),xs=[880,770,660,560];
+  enemies=xs.slice(0,n).map((x,i)=>({x,wall:2+Math.floor(S.wave/2),wallMax:2+Math.floor(S.wave/2),hp:1+(S.wave>=4&&i%2?1:0)+(S.wave>=8?1:0),up:false,t:1+Math.random()*2,out:0,col:['#e5383b','#2a9d5c','#8e44ad','#f08c00'][i],hat:['#ffc93c','#fff','#ff7eb6','#3a86ff'][i],thrown:false}));
+  ui();}
+function startFight(){if(phase!=='build')return;phase='fight';S.cols=cols;save();ui();snd(500,.2,'triangle');}
+function ui(){$('bFight').hidden=phase!=='build';
+  $('info').innerHTML=phase==='build'?`<b>Build your fort!</b> Tap a spot on your side to stack snow blocks. <b>${blocksLeft}</b> left.`:`Wave <b>${S.wave}</b> · Using the <b>${gun().n}</b> · <b>${Math.floor(S.coins)}</b> coins`;}
+
+/* ---------- input ---------- */
+function loc(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+cv.addEventListener('pointerdown',e=>{if(paused)return;const p=loc(e);
+  if(phase==='build'){const col=Math.floor((p.x-GX)/CW);if(col>=0&&col<COLS&&p.y<G+10&&p.y>G-ROWS*CH-60){if(blocksLeft<=0){floats.push({x:p.x,y:p.y,s:'No blocks left!',t:0,col:'#fff'});return}
+      if(cols[col].length>=ROWS){floats.push({x:p.x,y:p.y,s:'Too tall!',t:0,col:'#fff'});return}cols[col].push(blockHp());blocksLeft--;snd(300,.08,'sine',.12);ui();}return}
+  if(phase!=='fight')return;aim={sx:p.x,sy:p.y,x:p.x,y:p.y};cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!aim)return;const p=loc(e);aim.x=p.x;aim.y=p.y});
+cv.addEventListener('pointerup',()=>{if(!aim)return;const s=shot();aim=null;if(!s||reload>0||phase!=='fight')return;const g=gun();
+  for(let i=0;i<g.cnt;i++){const a=s.a+(i-(g.cnt-1)/2)*.08;balls.push({x:hand().x,y:hand().y,vx:Math.cos(a)*s.v,vy:Math.sin(a)*s.v,r:g.r,g})}
+  reload=g.rl;snd(g.r>10?160:420,.15,'triangle',.13);});
+cv.addEventListener('pointercancel',()=>aim=null);
+function shot(){if(!aim)return null;const dx=aim.sx-aim.x,dy=aim.sy-aim.y,l=Math.min(Math.hypot(dx,dy),MAXP);if(l<14)return null;return{a:Math.atan2(dy,dx),v:gun().pow*l/MAXP,f:l/MAXP}}
+const feetY=()=>G-cols[0].length*CH;
+const hand=()=>({x:GX+30,y:feetY()-48});
+const standing=()=>!!aim;
+function playerBox(){const f=feetY(),h=standing()?60:34;return{x1:GX+6,x2:GX+36,y1:f-h,y2:f}}
+
+/* ---------- update ---------- */
+function splat(x,y,n,col){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=40+Math.random()*180;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,life:.5+Math.random()*.5,col:col||'#fff'})}}
+function hitEnemy(e,dmg){if(e.out)return;e.hp-=dmg;splat(e.x,G-50,14);if(e.hp<=0){e.out=1;const coins=10+S.wave*2;S.coins+=coins;floats.push({x:e.x,y:G-110,s:'SPLAT! +'+coins,t:0,col:'#ffe082',big:1});snd(880,.2,'square',.07);ui();save();}
+  else{floats.push({x:e.x,y:G-100,s:'Hit!',t:0,col:'#fff'});snd(500,.1,'sine')}}
+function update(dt){
+  tt+=dt;for(const f of flakes){f.y+=f.s*dt;f.x+=Math.sin(tt+f.r)*10*dt;if(f.y>H){f.y=-4;f.x=Math.random()*W}}
+  if(reload>0)reload-=dt;if(flash>0)flash-=dt;
+  // my snowballs
+  balls=balls.filter(b=>{for(let k=0;k<3;k++){const h=dt/3;b.vy+=GRAV*(b.g.grav||1)*h;b.x+=b.vx*h;b.y+=b.vy*h;
+    let hit=false;
+    for(const e of enemies){if(e.out)continue;
+      if(e.wall>0&&b.x>e.x-44&&b.x<e.x-16&&b.y>G-62){e.wall=Math.max(0,e.wall-b.g.dmg);splat(b.x,b.y,10);snd(250,.08,'sine');hit=true;break}
+      const top=e.up||e.wall<=0?G-72:G-30;if(b.x>e.x-14&&b.x<e.x+14&&b.y>top&&b.y<G){hitEnemy(e,b.g.dmg);hit=true;break}}
+    if(!hit&&b.y>=G){hit=true;splat(b.x,G,8)}
+    if(hit){if(b.g.splash){splat(b.x,b.y,30);for(const e of enemies)if(!e.out&&Math.abs(e.x-b.x)<b.g.splash)hitEnemy(e,Math.ceil(b.g.dmg/2));snd(120,.3,'sawtooth',.1)}return false}
+    if(b.x>W+40||b.x<-40)return false}return true});
+  // enemies
+  if(phase==='fight'){const speed=Math.min(1.8,1+S.wave*.06);
+    for(const e of enemies){if(e.out){e.out+=dt;continue}e.t-=dt*speed;
+      if(e.t<=0){if(!e.up){e.up=true;e.thrown=false;e.t=1.2+Math.random()*.8}else{e.up=false;e.t=1.2+Math.random()*2}}
+      if(e.up&&!e.thrown&&e.t<.7){e.thrown=true;const pb=playerBox(),tx=(pb.x1+pb.x2)/2+(Math.random()-.5)*Math.max(14,70-S.wave*6),ty=pb.y1+10+(Math.random()-.5)*40,T=1+Math.random()*.4,sx=e.x-10,sy=G-64;
+        eballs.push({x:sx,y:sy,vx:(tx-sx)/T,vy:(ty-sy-.5*GRAV*T*T)/T});snd(300,.1,'triangle',.05)}}
+    if(enemies.every(e=>e.out>0.6))winWave();}
+  // their snowballs
+  eballs=eballs.filter(b=>{for(let k=0;k<3;k++){const h=dt/3;b.vy+=GRAV*h;b.x+=b.vx*h;b.y+=b.vy*h;
+    const col=Math.floor((b.x-GX)/CW),row=Math.floor((G-b.y)/CH);
+    if(col>=0&&col<COLS&&row>=0&&row<cols[col].length){cols[col][row]--;if(cols[col][row]<=0){cols[col].splice(row,1);splat(b.x,b.y,16)}else splat(b.x,b.y,8);snd(200,.08,'sine');return false}
+    const pb=playerBox();if(b.x>pb.x1&&b.x<pb.x2&&b.y>pb.y1&&b.y<pb.y2){hp--;flash=.4;splat(b.x,b.y,14);snd(150,.25,'sawtooth',.1);if(hp<=0)loseWave();return false}
+    if(b.y>=G){splat(b.x,G,6);return false}}return b.x>-40});
+  for(const p of parts){p.vy+=500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}parts=parts.filter(p=>p.life>0);
+  for(const f of floats)f.t+=dt;floats=floats.filter(f=>f.t<1.2);}
+function winWave(){phase='over';const bonus=15+S.wave*5;S.coins+=bonus;S.wave++;S.best=Math.max(S.best,S.wave);S.cols=cols;save();ui();
+  card(`<h2>You won wave ${S.wave-1}!</h2><p>Everyone got splatted! Bonus: <b>${bonus} coins</b>.</p><p>Next wave has ${S.wave>=8?'super tough':'tougher'} kids. Fix up your fort first!</p><div class="row"><button class="blue" data-a="next">Build for wave ${S.wave}</button><button data-a="shop">Shop</button></div>`);}
+function loseWave(){phase='over';S.cols=cols;save();ui();snd(120,.5,'sawtooth',.1);
+  card(`<h2>You got snowed!</h2><p>Try wave ${S.wave} again. Build a bigger fort, or buy a better launcher in the shop.</p><div class="row"><button class="blue" data-a="next">Try again</button><button data-a="shop">Shop</button></div>`);}
+
+/* ---------- drawing ---------- */
+function rr(x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function kid(x,f,h,col,hat,face,wet){/* x center, f feet y, h height (34 crouched .. 72 standing) */
+  const s=h/72;c.fillStyle='#2b3a55';c.fillRect(x-9,f-16*s,7,16*s);c.fillRect(x+2,f-16*s,7,16*s);
+  c.fillStyle=col;rr(x-14,f-44*s,28,30*s,9);c.fill();
+  c.fillStyle='#ffd3b0';c.beginPath();c.arc(x,f-h+14,12,0,7);c.fill();
+  c.fillStyle=hat;c.beginPath();c.arc(x,f-h+10,12.5,Math.PI,0);c.fill();c.fillRect(x-13,f-h+8,26,5);c.fillStyle='#fff';c.beginPath();c.arc(x,f-h-3,5,0,7);c.fill();
+  c.fillStyle='#1b2140';c.beginPath();c.arc(x+face*4-3,f-h+15,1.8,0,7);c.arc(x+face*4+4,f-h+15,1.8,0,7);c.fill();
+  c.fillStyle=col;c.fillRect(x-12,f-h+24,24,5);
+  if(wet){c.fillStyle='#fff';c.beginPath();c.arc(x+3,f-h+14,9,0,7);c.arc(x-6,f-h+20,6,0,7);c.fill()}}
+function draw(){
+  const sky=c.createLinearGradient(0,0,0,G);sky.addColorStop(0,'#7cc6ff');sky.addColorStop(1,'#e2f3ff');c.fillStyle=sky;c.fillRect(0,0,W,H);
+  c.fillStyle='#fff9d6';c.beginPath();c.arc(820,80,40,0,7);c.fill();
+  c.fillStyle='#d7ecfb';c.beginPath();c.moveTo(0,G);c.quadraticCurveTo(250,G-150,520,G-30);c.quadraticCurveTo(760,G-170,960,G-40);c.lineTo(960,G);c.fill();
+  for(const [x,s] of [[420,1],[480,.7],[930,1.1],[30,.8]]){c.fillStyle='#2f7d52';c.beginPath();c.moveTo(x,G-120*s);c.lineTo(x-34*s,G-10);c.lineTo(x+34*s,G-10);c.fill();c.fillStyle='#fff';c.beginPath();c.moveTo(x,G-120*s);c.lineTo(x-12*s,G-84*s);c.lineTo(x+12*s,G-84*s);c.fill();c.fillStyle='#6b4423';c.fillRect(x-5*s,G-12,10*s,12)}
+  c.fillStyle='#f7fbff';c.fillRect(0,G,W,H-G);c.fillStyle='#e3f0fb';for(let x=0;x<W;x+=60)c.fillRect(x,G+20,30,4);
+  // build guide
+  if(phase==='build'){c.strokeStyle='rgba(47,127,224,.6)';c.setLineDash([6,6]);c.lineWidth=2;for(let i=0;i<COLS;i++){c.strokeRect(GX+i*CW+2,G-ROWS*CH,CW-4,ROWS*CH)}c.setLineDash([])}
+  // my fort
+  for(let i=0;i<COLS;i++)cols[i].forEach((bh,r)=>{const x=GX+i*CW,y=G-(r+1)*CH,ice=has('icewall');c.fillStyle=ice?(bh>2?'#bfe9ff':'#8fd3f5'):(bh>1?'#ffffff':'#dbe6f0');rr(x+1,y+1,CW-2,CH-2,6);c.fill();c.strokeStyle='#a9c6e0';c.lineWidth=2;c.stroke();
+    if(bh<blockHp()){c.strokeStyle='#8aa9c7';c.beginPath();c.moveTo(x+10,y+6);c.lineTo(x+20,y+16);c.lineTo(x+14,y+24);c.stroke()}});
+  // me
+  const pb=playerBox();kid(GX+21,feetY(),standing()?66:36,'#2f7fe0','#e5383b',1,false);
+  if(flash>0){c.fillStyle=`rgba(255,255,255,${flash})`;c.fillRect(pb.x1-6,pb.y1-6,pb.x2-pb.x1+12,pb.y2-pb.y1+6)}
+  const s=shot();if(s){c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.arc(hand().x,hand().y,gun().r,0,7);c.fill();
+    let x=hand().x,y=hand().y,vx=Math.cos(s.a)*s.v,vy=Math.sin(s.a)*s.v;const n=has('goggles')?26:12;
+    for(let i=0;i<n;i++){for(let k=0;k<3;k++){const h=.014;vy+=GRAV*(gun().grav||1)*h;x+=vx*h;y+=vy*h}c.fillStyle=`rgba(20,48,90,${.6-i/n*.5})`;c.beginPath();c.arc(x,y,3.5,0,7);c.fill()}}
+  // them
+  for(const e of enemies){const a=e.out?Math.max(0,1-e.out/0.6):1;c.globalAlpha=a;
+    kid(e.x,G,e.up||e.out||e.wall<=0?70:34,e.col,e.hat,-1,!!e.out);
+    if(e.wall>0){c.fillStyle='#fff';rr(e.x-46,G-62,32,62,10);c.fill();c.strokeStyle='#a9c6e0';c.lineWidth=2;c.stroke();
+      c.fillStyle='#2f7fe0';for(let i=0;i<e.wall;i++)c.fillRect(e.x-42+i*6,G-70,4,5)}
+    if(!e.out&&e.hp>1){c.fillStyle='#e5383b';for(let i=0;i<e.hp;i++){c.beginPath();c.arc(e.x-8+i*9,G-(e.up||e.wall<=0?86:48),3.5,0,7);c.fill()}}
+    c.globalAlpha=1}
+  c.fillStyle='#fff';c.strokeStyle='#a9c6e0';c.lineWidth=1.5;
+  for(const b of balls){c.fillStyle=b.g.col;c.beginPath();c.arc(b.x,b.y,b.r,0,7);c.fill();c.stroke()}
+  for(const b of eballs){c.fillStyle='#fff';c.beginPath();c.arc(b.x,b.y,7,0,7);c.fill();c.stroke()}
+  for(const p of parts){c.globalAlpha=Math.min(1,p.life*2);c.fillStyle=p.col;c.beginPath();c.arc(p.x,p.y,3,0,7);c.fill()}c.globalAlpha=1;
+  c.fillStyle='rgba(255,255,255,.85)';for(const f of flakes){c.beginPath();c.arc(f.x,f.y,f.r,0,7);c.fill()}
+  c.textAlign='center';for(const f of floats){c.globalAlpha=1-f.t/1.2;c.font=(f.big?30:22)+'px "Lilita One",sans-serif';c.lineWidth=5;c.strokeStyle='#14305a';c.strokeText(f.s,f.x,f.y-f.t*40);c.fillStyle=f.col;c.fillText(f.s,f.x,f.y-f.t*40)}c.globalAlpha=1;
+  // HUD
+  c.fillStyle='rgba(20,48,90,.75)';rr(12,12,330,46,14);c.fill();rr(W-170,12,158,46,14);c.fill();
+  c.font='22px "Lilita One",sans-serif';c.textAlign='left';c.fillStyle='#fff';c.fillText('Wave '+S.wave,26,43);
+  for(let i=0;i<maxHp;i++){c.fillStyle=i<hp?'#ff4d6d':'rgba(255,255,255,.25)';const x=130+i*26,y=35;c.beginPath();c.moveTo(x,y+8);c.bezierCurveTo(x-14,y-2,x-6,y-14,x,y-5);c.bezierCurveTo(x+6,y-14,x+14,y-2,x,y+8);c.fill()}
+  c.fillStyle='#ffc93c';c.beginPath();c.arc(W-146,35,11,0,7);c.fill();c.fillStyle='#fff';c.fillText(Math.floor(S.coins),W-128,43);
+  if(phase==='fight'){const g=gun(),f=Math.max(0,reload)/g.rl;c.fillStyle='rgba(20,48,90,.6)';rr(GX-10,G+30,90,12,6);c.fill();c.fillStyle=f>0?'#ffc93c':'#7ee2a8';rr(GX-10,G+30,90*(1-f),12,6);c.fill()}
+  if(phase==='build'){c.textAlign='center';c.font='26px "Lilita One",sans-serif';c.lineWidth=6;c.strokeStyle='#14305a';const m=`Tap the dashed boxes to build your fort! ${blocksLeft} blocks left`;c.strokeText(m,W/2,H-24);c.fillStyle='#fff';c.fillText(m,W/2,H-24)}
+  else if(phase==='fight'&&S.wave===1&&balls.length+parts.length===0&&!aim){c.textAlign='center';c.font='24px "Lilita One",sans-serif';c.lineWidth=6;c.strokeStyle='#14305a';const m='Drag backward and let go to throw!';c.strokeText(m,W/2,H-24);c.fillStyle='#fff';c.fillText(m,W/2,H-24)}}
+function loop(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;if(!paused)update(dt);draw();requestAnimationFrame(loop)}
+
+/* ---------- screen size ---------- */
+function size(){const w=cv.clientWidth||960,d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(w*d);cv.height=Math.round(w*H/W*d);c.setTransform(cv.width/W,0,0,cv.height/H,0,0)}
+const ro=new ResizeObserver(size);ro.observe(cv);
+
+/* ---------- shop and cards ---------- */
+function card(html){paused=true;$('card').innerHTML=html;$('ov').hidden=false;$('card').querySelector('button')?.focus()}
+function closeCard(){$('ov').hidden=true;paused=false}
+function bars(g){const r=[['Power',(g.pow-700)/450],['Speed',1-(g.rl-.15)/1],['Splat',(g.dmg+g.splash/40)/6]];return`<div class="st">${r.map(([k,v])=>`<span>${k}</span><i><u style="width:${Math.round(Math.max(.05,Math.min(1,v))*100)}%"></u></i>`).join('')}</div>`}
+function shopHTML(){const G2=shopTab==='guns';
+  const list=G2?GUNS.map(g=>{const own=S.guns.includes(g.id),eq=S.gun===g.id;return`<div class="it ${eq?'eq':''}"><h3>${g.n}</h3><p>${g.d}</p>${bars(g)}${eq?'<button disabled>Using it</button>':own?`<button class="ghost" data-a="use" data-v="${g.id}">Use it</button>`:`<button data-a="buy" data-v="${g.id}" ${S.coins<g.c?'disabled':''}>Buy · ${g.c} coins</button>`}</div>`}).join('')
+   :GEAR.map(g=>{const own=has(g.id);return`<div class="it ${own?'eq':''}"><h3>${g.n}</h3><p>${g.d}</p>${own?'<button disabled>You have it</button>':`<button data-a="gear" data-v="${g.id}" ${S.coins<g.c?'disabled':''}>Buy · ${g.c} coins</button>`}</div>`}).join('');
+  return`<h2>Snow Shop</h2><p>You have <b>${Math.floor(S.coins)} coins</b>. Splat kids to earn more!</p><div class="tabs"><button class="${G2?'on':'ghost'}" data-a="tab" data-v="guns">❄️ Snow launchers</button><button class="${!G2?'on':'ghost'}" data-a="tab" data-v="gear">🧤 Fort gear</button></div><div class="items">${list}</div><div class="row"><button class="blue" data-a="close">Back to the fight</button></div>`}
+let afterShop=null;
+$('card').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;
+  if(a==='next'){closeCard();startBuild(false)}
+  else if(a==='shop'){afterShop=phase==='over'?'next':null;card(shopHTML())}
+  else if(a==='tab'){shopTab=v;card(shopHTML())}
+  else if(a==='buy'){const g=GUNS.find(x=>x.id===v);if(g&&S.coins>=g.c){S.coins-=g.c;S.guns.push(v);S.gun=v;save();snd(660,.2,'triangle');card(shopHTML())}}
+  else if(a==='use'){S.gun=v;save();card(shopHTML())}
+  else if(a==='gear'){const g=GEAR.find(x=>x.id===v);if(g&&S.coins>=g.c){S.coins-=g.c;S.gear.push(v);save();snd(660,.2,'triangle');card(shopHTML())}}
+  else if(a==='close'){closeCard();if(afterShop==='next'){afterShop=null;startBuild(false)}}
+  ui();});
+$('bShop').onclick=()=>{afterShop=phase==='over'?'next':null;aim=null;card(shopHTML())};
+$('bFight').onclick=startFight;
+
+size();startBuild(true);requestAnimationFrame(loop);
+if(!S.cols)card(`<h2>Snowball Fort Fight!</h2><p>1. <b>Build</b> your snow fort. Blocks under you make you taller, and blocks in front of you block snowballs.</p><p>2. <b>Drag backward and let go</b> to throw. Kids pop up from behind their walls, so splat them when they peek out!</p><p>3. Earn coins and buy bigger <b>snow launchers</b> in the shop.</p><div class="row"><button class="blue" data-a="close">Let's build!</button></div>`);
+}
+</script>
+</body>
+</html>

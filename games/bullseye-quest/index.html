@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#8fd3ff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Bullseye Quest · Max's Arcade</title>
-<meta name="claude:search" content="An archery target practice game. Drag back to pull the bow, let go to shoot at a target hanging from balloons, with unlimited arrows, and earn coins for hitting the middle. Spend coins in the shop to evolve your bow and arrows, and win prizes for every bullseye. A colorful cartoon archery range like a carnival shooting game.">
+<meta name="claude:search" content="An archery target practice game. Drag back to pull the bow, let go to shoot at a target hanging from balloons, with unlimited arrows, and earn coins for hitting the middle. Spend coins in the shop on 6 shooters (bow, slingshot, crossbow, blowgun, harpoon gun, laser blaster), each with its own ammo, and win prizes for every bullseye. A colorful cartoon archery range like a carnival shooting game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -85,19 +85,34 @@ canvas{display:block;width:100%;aspect-ratio:900/560;touch-action:none;cursor:cr
 <script>
 {
 const W=900,H=560,G=H-78,AX=112,AY=G-80,BX=AX+18,BY=AY,MAXP=170,KEY='bullseye-quest-v1';
-const BOWS=[
- {id:'twig',name:'Twig bow',cost:0,power:820,guide:6,steady:0,col:'#a0703c',d:'A bendy stick. Everyone starts somewhere.'},
- {id:'oak',name:'Oak bow',cost:60,power:900,guide:11,steady:.15,col:'#6b3e1f',d:'Stronger shots and a longer aim line.'},
- {id:'long',name:'Hunter longbow',cost:160,power:990,guide:17,steady:.3,col:'#2f7d32',d:'Time slows a little while you aim.'},
- {id:'gold',name:'Golden bow',cost:320,power:1080,guide:23,steady:.45,col:'#e0a800',d:'Shiny, powerful, very steady.'},
- {id:'dragon',name:'Dragon bow',cost:560,power:1170,guide:30,steady:.6,col:'#c62828',d:'Made from a dragon scale. Big power.'},
- {id:'star',name:'Star laser bow',cost:900,power:1280,guide:40,steady:.72,col:'#7c4dff',d:'The final evolution. Almost freezes time.'}];
-const ARROWS=[
- {id:'wood',name:'Wood arrow',cost:0,grav:1,mag:0,coin:1,trail:null,col:'#b08850',d:'Plain and simple.'},
- {id:'steel',name:'Steel arrow',cost:80,grav:.82,mag:0,coin:1,trail:'#cfd8dc',col:'#90a4ae',d:'Flies straighter, drops less.'},
- {id:'fire',name:'Fire arrow',cost:220,grav:.74,mag:0,coin:1.5,trail:'#ff6d00',col:'#ff6d00',d:'Flaming trail and 1.5x coins.'},
- {id:'magnet',name:'Magnet arrow',cost:420,grav:.7,mag:.9,coin:1.5,trail:'#00b0ff',col:'#00b0ff',d:'Gets pulled toward the middle.'},
- {id:'rainbow',name:'Rainbow arrow',cost:750,grav:.62,mag:1.5,coin:2,trail:'rainbow',col:'#e040fb',d:'Super magnet and double coins.'}];
+/* Shooters. Each one has its own ammo below. */
+const SHOOTERS=[
+ {id:'bow',name:'Bow',cost:0,power:840,guide:10,steady:.1,col:'#a0703c',d:'The classic. Pull the string and let it fly.'},
+ {id:'sling',name:'Slingshot',cost:120,power:880,guide:14,steady:.25,col:'#8d6e63',d:'Stretch the band and fling stones and balloons.'},
+ {id:'cross',name:'Crossbow',cost:220,power:1150,guide:18,steady:.2,col:'#5d4037',d:'Super fast bolts that fly almost flat.'},
+ {id:'blow',name:'Blowgun',cost:300,power:980,guide:26,steady:.5,col:'#689f38',d:'Long aim line and big slow-mo for sneaky shots.'},
+ {id:'harp',name:'Harpoon gun',cost:450,power:1080,guide:22,steady:.35,col:'#455a64',d:'Fires a heavy harpoon on a rope.'},
+ {id:'laser',name:'Laser blaster',cost:800,power:1400,guide:40,steady:.6,col:'#7c4dff',d:'Lasers barely drop at all. Pew pew!'}];
+/* shape: how it looks. pad: bigger hit area. multi: shots at once. bounce: bounces on the ground. */
+const AMMO=[
+ {id:'bow-wood',sh:'bow',name:'Wood arrow',cost:0,grav:1,coin:1,shape:'arrow',col:'#8d6e3f',d:'Plain and simple.'},
+ {id:'bow-fire',sh:'bow',name:'Fire arrow',cost:100,grav:.9,coin:1.5,shape:'arrow',col:'#ff6d00',trail:'#ff6d00',d:'Flaming trail and 1.5x coins.'},
+ {id:'bow-triple',sh:'bow',name:'Triple arrow',cost:250,grav:.9,coin:1,multi:3,shape:'arrow',col:'#43a047',d:'Shoots 3 arrows at once!'},
+ {id:'sling-pebble',sh:'sling',name:'Pebble',cost:0,grav:1.15,coin:1,shape:'stone',col:'#9e9e9e',d:'A round little rock.'},
+ {id:'sling-water',sh:'sling',name:'Water balloon',cost:110,grav:1.1,coin:1.2,pad:12,shape:'ball',col:'#29b6f6',d:'Big SPLASH, so it is easier to hit.'},
+ {id:'sling-bouncy',sh:'sling',name:'Bouncy ball',cost:230,grav:1,coin:1.5,bounce:3,shape:'ball',col:'#e53935',d:'Bounces off the ground for a second chance.'},
+ {id:'cross-bolt',sh:'cross',name:'Steel bolt',cost:0,grav:.7,coin:1,shape:'bolt',col:'#78909c',d:'Short, heavy and fast.'},
+ {id:'cross-ice',sh:'cross',name:'Ice bolt',cost:150,grav:.65,coin:1.5,shape:'bolt',col:'#4fc3f7',trail:'#b3e5fc',d:'Frosty trail and 1.5x coins.'},
+ {id:'cross-thunder',sh:'cross',name:'Thunder bolt',cost:320,grav:.6,mag:.9,coin:1.5,shape:'bolt',col:'#fdd835',trail:'#ffeb3b',d:'Zaps toward the middle like a magnet.'},
+ {id:'blow-dart',sh:'blow',name:'Dart',cost:0,grav:.8,coin:1,shape:'dart',col:'#8d6e63',d:'Tiny and quiet.'},
+ {id:'blow-feather',sh:'blow',name:'Feather dart',cost:140,grav:.55,coin:1.2,shape:'dart',col:'#ec407a',d:'So light it floats farther.'},
+ {id:'blow-gold',sh:'blow',name:'Golden dart',cost:360,grav:.7,coin:2.5,shape:'dart',col:'#ffc21a',trail:'#ffe082',d:'2.5x coins on every hit!'},
+ {id:'harp-basic',sh:'harp',name:'Harpoon',cost:0,grav:.95,coin:1,shape:'harp',col:'#607d8b',d:'Heavy point with a rope.'},
+ {id:'harp-magnet',sh:'harp',name:'Magnet harpoon',cost:260,grav:.9,mag:1.2,coin:1.3,shape:'harp',col:'#00b0ff',d:'Pulls itself toward the middle.'},
+ {id:'harp-mega',sh:'harp',name:'Mega harpoon',cost:480,grav:1,pad:14,coin:2,shape:'harp',col:'#ff7043',d:'Giant tip, easier hits, 2x coins.'},
+ {id:'laser-red',sh:'laser',name:'Red laser',cost:0,grav:.12,coin:1,shape:'laser',col:'#ff1744',trail:'#ff1744',d:'Straight as can be.'},
+ {id:'laser-rainbow',sh:'laser',name:'Rainbow laser',cost:420,grav:.12,coin:2,shape:'laser',col:'#e040fb',trail:'rainbow',d:'Rainbow beam and 2x coins.'},
+ {id:'laser-star',sh:'laser',name:'Star laser',cost:700,grav:.12,mag:.8,multi:3,coin:2,shape:'laser',col:'#ffd600',trail:'#fff59d',d:'3 magnet lasers at once, 2x coins!'}];
 const PRIZES=[
  {id:'apple',name:'Golden apple',r:'Common',w:18,col:'#f9a825',l:'A'},
  {id:'clover',name:'Lucky clover',r:'Common',w:18,col:'#43a047',l:'C'},
@@ -110,75 +125,108 @@ const PRIZES=[
  {id:'crown',name:'Royal crown',r:'Epic',w:3,col:'#fbc02d',l:'K'},
  {id:'trophy',name:'Champion trophy',r:'Legendary',w:1.5,col:'#ab47bc',l:'T'}];
 
-let S={coins:0,level:1,bows:['twig'],arrows:['wood'],bow:'twig',arrow:'wood',prizes:{},best:1,bulls:0,seen:false};
+let S={coins:0,shooters:['bow'],ammo:['bow-wood'],sh:'bow',eq:{bow:'bow-wood'},prizes:{},bulls:0,seen:false};
 const cv=document.getElementById('cv'),c=cv.getContext('2d'),ov=document.getElementById('ov'),panel=document.getElementById('panel');
-let R={},tt=0,last=0,aim=null,fly=null,stuck=[],ground=[],parts=[],floats=[],wait=0,paused=false,wind=0,ac=null,shopTab='bows';
+let R={},tt=0,last=0,aim=null,flies=[],stuck=[],ground=[],parts=[],floats=[],wait=0,paused=false,ac=null,shopTab='sh';
 const clouds=[{x:120,y:70,s:1},{x:420,y:50,s:1.3},{x:700,y:95,s:.9},{x:880,y:40,s:1.1}];
-const bow=()=>BOWS.find(b=>b.id===S.bow),arr=()=>ARROWS.find(a=>a.id===S.arrow);
-const tr=()=>46;
+const sh=()=>SHOOTERS.find(x=>x.id===S.sh)||SHOOTERS[0];
+const am=()=>AMMO.find(x=>x.id===S.eq[S.sh])||AMMO.find(x=>x.sh===S.sh);
+const tr=()=>46,ROUND={stone:6,ball:9};
 
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function tpos(){return{x:660,y:250};}
 
 function snd(f,d,type,v){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(40,f*.5),ac.currentTime+d);g.gain.setValueAtTime(v||.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const SHOOT_SND={bow:[520,.18,'triangle'],sling:[300,.15,'sine'],cross:[700,.1,'square'],blow:[1200,.08,'sine'],harp:[180,.25,'sawtooth'],laser:[1600,.25,'square']};
 
-function newRound(){R={shots:0,score:0,bulls:0,coins:0,streak:0,over:false};stuck=[];ground=[];fly=null;wait=0;wind=0;}
+function newRound(){R={shots:0,score:0,bulls:0,coins:0,streak:0,over:false};stuck=[];ground=[];flies=[];wait=0;}
 
 function size(){const w=cv.clientWidth||900,dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(w*H/W*dpr);c.setTransform(cv.width/W,0,0,cv.height/H,0,0);}
 const ro=new ResizeObserver(size);ro.observe(cv);
 
 function loc(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
 cv.addEventListener('pointerdown',e=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(_){}}
-  if(paused||fly||wait>0)return;const p=loc(e);aim={sx:p.x,sy:p.y,x:p.x,y:p.y};cv.setPointerCapture(e.pointerId);});
+  if(paused||flies.length||wait>0)return;const p=loc(e);aim={sx:p.x,sy:p.y,x:p.x,y:p.y};cv.setPointerCapture(e.pointerId);});
 cv.addEventListener('pointermove',e=>{if(!aim)return;const p=loc(e);aim.x=p.x;aim.y=p.y;});
-cv.addEventListener('pointerup',e=>{if(!aim)return;const s=shot();aim=null;if(!s)return;
-  fly={x:BX+Math.cos(s.a)*22,y:BY+Math.sin(s.a)*22,vx:Math.cos(s.a)*s.v,vy:Math.sin(s.a)*s.v,tr:[]};R.shots++;snd(520,.18,'triangle',.15);});
+cv.addEventListener('pointerup',e=>{if(!aim)return;const s=shot();aim=null;if(!s)return;const A=am(),n=A.multi||1;
+  for(let i=0;i<n;i++){const a=s.a+(i-(n-1)/2)*.07;flies.push({x:BX+Math.cos(a)*22,y:BY+Math.sin(a)*22,vx:Math.cos(a)*s.v,vy:Math.sin(a)*s.v,tr:[],am:A,bounce:A.bounce||0});}
+  R.shots++;const q=SHOOT_SND[S.sh];snd(q[0],q[1],q[2],.13);});
 cv.addEventListener('pointercancel',()=>aim=null);
-function shot(){if(!aim)return null;const dx=aim.sx-aim.x,dy=aim.sy-aim.y,l=Math.min(Math.hypot(dx,dy),MAXP);if(l<14)return null;return{a:Math.atan2(dy,dx),v:bow().power*l/MAXP,f:l/MAXP};}
+function shot(){if(!aim)return null;const dx=aim.sx-aim.x,dy=aim.sy-aim.y,l=Math.min(Math.hypot(dx,dy),MAXP);if(l<14)return null;return{a:Math.atan2(dy,dx),v:sh().power*l/MAXP,f:l/MAXP};}
 
-function hit(T,d){const Rr=tr(),f=d/Rr,pts=f<.2?10:f<.4?8:f<.6?6:f<.8?4:2;
-  stuck.push({ox:fly.x-T.x,oy:fly.y-T.y,a:Math.atan2(fly.vy,fly.vx),t:arr()});
-  if(stuck.length>14)stuck.shift();
-  R.score+=pts;let coins=Math.round(pts*arr().coin);
+function burst(x,y,col,n,sp){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=40+Math.random()*sp;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,life:.5+Math.random()*.7,col:Array.isArray(col)?col[i%col.length]:col})}}
+function hit(T,d,f){const A=f.am,Rr=tr(),e=Math.max(0,d-(A.pad||0))/Rr,pts=e<.2?10:e<.4?8:e<.6?6:e<.8?4:2;
+  if(ROUND[A.shape]){burst(f.x,f.y,A.col,A.shape==='ball'?26:10,220);if(A.id==='sling-water')burst(f.x,f.y,'#b3e5fc',20,160);}
+  else{stuck.push(A.shape==='laser'?{ox:f.x-T.x,oy:f.y-T.y,scorch:1}:{ox:f.x-T.x,oy:f.y-T.y,a:Math.atan2(f.vy,f.vx),am:A});if(stuck.length>16)stuck.shift();if(A.shape==='laser')burst(f.x,f.y,[A.col,'#fff'],12,180);}
+  R.score+=pts;let coins=Math.round(pts*A.coin);
   if(pts===10){R.streak++;S.bulls++;R.bulls++;coins+=5*R.streak;
     floats.push({x:T.x,y:T.y-Rr-20,t:0,s:R.streak>1?`BULLSEYE x${R.streak}!`:'BULLSEYE!',col:'#ffc21a',big:1});
-    for(let i=0;i<40;i++){const a=Math.random()*6.28,v=80+Math.random()*260;parts.push({x:T.x,y:T.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,life:1.2,col:['#ffc21a','#e53935','#29b6f6','#43a047','#fff'][i%5]})}
+    burst(T.x,T.y,['#ffc21a','#e53935','#29b6f6','#43a047','#fff'],40,260);
     snd(880,.25,'square',.08);setTimeout(()=>snd(1320,.3,'square',.08),120);prize();
-  }else{R.streak=0;floats.push({x:T.x,y:T.y-Rr-16,t:0,s:'+'+pts,col:'#fff'});snd(220,.12,'sine',.2);}
+  }else{R.streak=0;floats.push({x:T.x+(Math.random()*30-15),y:T.y-Rr-16,t:0,s:'+'+pts,col:'#fff'});snd(220,.12,'sine',.2);}
   floats.push({x:T.x,y:T.y-Rr+8,t:-.15,s:'+'+coins+' coins',col:'#ffe082'});
-  S.coins+=coins;R.coins+=coins;fly=null;wait=.8;persist();bar();}
+  S.coins+=coins;R.coins+=coins;persist();bar();}
 
 function prize(){let tot=PRIZES.reduce((a,p)=>a+p.w,0),r=Math.random()*tot,p=PRIZES[0];for(const q of PRIZES){if((r-=q.w)<=0){p=q;break}}
   S.prizes[p.id]=(S.prizes[p.id]||0)+1;if(p.coins)S.coins+=p.coins;
   const t=document.getElementById('toast');t.innerHTML=`<div class="gem" style="background:${p.col}">${p.l}</div><div><b>You won: ${p.name}!</b><br><small>${p.r}${p.coins?' · +'+p.coins+' coins':''}</small></div>`;
   t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600);}
 
+function miss(f,x,y){floats.push({x,y,t:0,s:'Miss',col:'#fff'});R.streak=0;}
+function step(f,h){const A=f.am,T=tpos();f.vy+=900*A.grav*h;const dx=T.x-f.x,dy=T.y-f.y,d=Math.hypot(dx,dy);
+  if(A.mag&&d<tr()*2.4&&d>1){f.vx+=dx/d*A.mag*1100*h;f.vy+=dy/d*A.mag*1100*h;}
+  f.x+=f.vx*h;f.y+=f.vy*h;const d2=Math.hypot(T.x-f.x,T.y-f.y);
+  if(d2<tr()+(A.pad||0)){hit(T,d2,f);return true;}
+  const rad=ROUND[A.shape]||0;
+  if(f.y>=G+4-rad){
+    if(f.bounce>0&&Math.abs(f.vy)>120){f.bounce--;f.y=G+4-rad;f.vy=-f.vy*.62;f.vx*=.8;snd(400,.08,'sine',.12);return false;}
+    if(A.shape==='laser'){burst(f.x,G,A.col,8,120);}
+    else if(A.id==='sling-water'){burst(f.x,G,['#29b6f6','#b3e5fc'],22,180);}
+    else{if(ground.length>10)ground.shift();ground.push({x:f.x,y:rad?G+4-rad:G+6,a:Math.atan2(f.vy,f.vx),am:A});}
+    miss(f,f.x,G-30);snd(120,.15,'sine',.2);return true;}
+  if(f.x>W+60||f.x<-60){miss(f,f.x<0?60:W-80,Math.max(60,Math.min(G-40,f.y)));return true;}
+  return false;}
 function update(dt){
-  for(const k of clouds){k.x+=dt*(8+wind*.15)*k.s;if(k.x>W+120)k.x=-120;if(k.x<-120)k.x=W+120;}
-  if(fly){const n=4,h=dt/n,a=arr();for(let i=0;i<n&&fly;i++){
-    fly.vy+=900*a.grav*h;fly.vx+=wind*h;const T=tpos(tt),dx=T.x-fly.x,dy=T.y-fly.y,d=Math.hypot(dx,dy);
-    if(a.mag&&d<tr()*2.4&&d>1){fly.vx+=dx/d*a.mag*1100*h;fly.vy+=dy/d*a.mag*1100*h;}
-    fly.x+=fly.vx*h;fly.y+=fly.vy*h;
-    const d2=Math.hypot(T.x-fly.x,T.y-fly.y);if(d2<tr()){hit(T,d2);break;}
-    if(fly.y>=G+4){if(ground.length>10)ground.shift();ground.push({x:fly.x,y:G+6,a:Math.atan2(fly.vy,fly.vx),t:a});floats.push({x:fly.x,y:G-30,t:0,s:'Miss',col:'#fff'});snd(120,.15,'sine',.2);R.streak=0;fly=null;wait=.7;break;}
-    if(fly.x>W+60||fly.x<-60){floats.push({x:W-80,y:Math.max(60,Math.min(G-40,fly.y)),t:0,s:'Miss',col:'#fff'});R.streak=0;fly=null;wait=.7;break;}}
-    if(fly){fly.tr.push([fly.x,fly.y]);if(fly.tr.length>16)fly.tr.shift();}}
-  if(wait>0)wait-=dt;
+  for(const k of clouds){k.x+=dt*8*k.s;if(k.x>W+120)k.x=-120;}
+  if(flies.length){const n=4,h=dt/n;flies=flies.filter(f=>{for(let i=0;i<n;i++)if(step(f,h))return false;f.tr.push([f.x,f.y]);if(f.tr.length>16)f.tr.shift();return true;});if(!flies.length)wait=.7;}
+  else if(wait>0)wait-=dt;
   for(const p of parts){p.vy+=500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;}parts=parts.filter(p=>p.life>0);
   for(const f of floats)f.t+=dt;floats=floats.filter(f=>f.t<1.3);}
 
 function loop(ts){const dt=Math.min(.033,(ts-last)/1000||0);last=ts;
-  if(!paused){tt+=dt*(aim?1-bow().steady:1);update(dt);}draw();requestAnimationFrame(loop);}
+  if(!paused){tt+=dt*(aim?1-sh().steady:1);update(dt);}draw();requestAnimationFrame(loop);}
 
 /* ---------- drawing ---------- */
 function cloud(x,y,s){c.fillStyle='rgba(255,255,255,.92)';c.beginPath();c.arc(x,y,22*s,0,7);c.arc(x+26*s,y-10*s,28*s,0,7);c.arc(x+56*s,y,22*s,0,7);c.arc(x+28*s,y+8*s,22*s,0,7);c.fill();}
 function tree(x,s){c.fillStyle='#6d4c2f';c.fillRect(x-6*s,G-60*s,12*s,62*s);c.fillStyle='#2e7d32';c.beginPath();c.arc(x,G-80*s,34*s,0,7);c.fill();c.fillStyle='#388e3c';c.beginPath();c.arc(x-14*s,G-92*s,20*s,0,7);c.fill();}
-function arrowAt(x,y,a,t,len){len=len||52;c.save();c.translate(x,y);c.rotate(a);
-  c.strokeStyle=t.id==='wood'?'#8d6e3f':t.col;c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(-len,0);c.lineTo(-6,0);c.stroke();
-  c.fillStyle='#455a64';c.beginPath();c.moveTo(4,0);c.lineTo(-10,-6);c.lineTo(-10,6);c.closePath();c.fill();
-  c.fillStyle=t.id==='rainbow'?'#ffeb3b':'#e53935';c.beginPath();c.moveTo(-len,0);c.lineTo(-len-10,-8);c.lineTo(-len+6,0);c.lineTo(-len-10,8);c.closePath();c.fill();c.restore();}
+function ballAt(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.arc(x-r*.35,y-r*.35,r*.35,0,7);c.fill();}
+/* draws one piece of ammo with its point at x,y */
+function proj(x,y,a,A){const sp=A.shape;
+  if(sp==='stone'){ballAt(x,y,6,A.col);return}
+  if(sp==='ball'){ballAt(x,y,9,A.col);if(A.id==='sling-water'){c.fillStyle=A.col;c.beginPath();c.moveTo(x-3,y-8);c.lineTo(x,y-13);c.lineTo(x+3,y-8);c.fill();}return}
+  c.save();c.translate(x,y);c.rotate(a);c.lineCap='round';
+  if(sp==='laser'){c.strokeStyle=A.col;c.globalAlpha=.35;c.lineWidth=10;c.beginPath();c.moveTo(-40,0);c.lineTo(0,0);c.stroke();c.globalAlpha=1;c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.moveTo(-36,0);c.lineTo(0,0);c.stroke();}
+  else if(sp==='dart'){c.strokeStyle='#5d4037';c.lineWidth=2.5;c.beginPath();c.moveTo(-28,0);c.lineTo(-4,0);c.stroke();c.fillStyle='#455a64';c.beginPath();c.moveTo(3,0);c.lineTo(-6,-3);c.lineTo(-6,3);c.fill();c.fillStyle=A.col;c.beginPath();c.arc(-30,0,6,0,7);c.fill();}
+  else if(sp==='harp'){c.strokeStyle=A.col;c.lineWidth=6;c.beginPath();c.moveTo(-58,0);c.lineTo(-10,0);c.stroke();const k=A.id==='harp-mega'?1.6:1;c.fillStyle='#37474f';c.beginPath();c.moveTo(6*k,0);c.lineTo(-14*k,-9*k);c.lineTo(-10*k,0);c.lineTo(-14*k,9*k);c.closePath();c.fill();}
+  else{const len=sp==='bolt'?34:50;c.strokeStyle=A.col;c.lineWidth=sp==='bolt'?5:4;c.beginPath();c.moveTo(-len,0);c.lineTo(-6,0);c.stroke();c.fillStyle='#455a64';c.beginPath();c.moveTo(4,0);c.lineTo(-10,-6);c.lineTo(-10,6);c.closePath();c.fill();
+    c.fillStyle=sp==='bolt'?'#37474f':'#e53935';c.beginPath();c.moveTo(-len,0);c.lineTo(-len-8,-7);c.lineTo(-len+6,0);c.lineTo(-len-8,7);c.closePath();c.fill();}
+  c.restore();}
 function balloon(x,y,col,ty,ex){c.strokeStyle='rgba(60,60,60,.6)';c.lineWidth=1.5;c.beginPath();c.moveTo(x,y+26);c.quadraticCurveTo(x+6,(y+ty)/2,ex,ty);c.stroke();
   c.fillStyle=col;c.beginPath();c.ellipse(x,y,20,25,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.45)';c.beginPath();c.ellipse(x-7,y-9,5,8,-.4,0,7);c.fill();}
+/* draws the shooter in the archer's hands, aimed along ang */
+function drawShooter(ang,pull,loaded){const X=sh(),A=am(),ca=Math.cos(ang),sa=Math.sin(ang);
+  if(X.id==='sling'){const px=BX-ca*pull*1.3,py=BY-12-sa*pull*1.3,f1=[BX-11,BY-30],f2=[BX+11,BY-30];
+    c.strokeStyle=X.col;c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(BX,BY+22);c.lineTo(BX,BY-10);c.moveTo(BX,BY-8);c.lineTo(...f1);c.moveTo(BX,BY-8);c.lineTo(...f2);c.stroke();
+    const qx=pull?px:BX,qy=pull?py:BY-22;c.strokeStyle='#ef5350';c.lineWidth=3;c.beginPath();c.moveTo(...f1);c.lineTo(qx,qy);c.lineTo(...f2);c.stroke();
+    if(loaded)proj(qx,qy,ang,A);return;}
+  c.save();c.translate(BX,BY);c.rotate(ang);
+  if(X.id==='bow'){c.strokeStyle='#eceff1';c.lineWidth=1.5;c.beginPath();c.moveTo(0,-44);c.lineTo(-pull,0);c.lineTo(0,44);c.stroke();c.strokeStyle=X.col;c.lineWidth=7;c.beginPath();c.moveTo(0,-44);c.quadraticCurveTo(34,0,0,44);c.stroke();c.restore();if(loaded)proj(BX+ca*(40-pull),BY+sa*(40-pull),ang,A);return;}
+  if(X.id==='cross'){c.fillStyle=X.col;c.fillRect(-30,-5,64,10);c.fillRect(-26,4,10,14);c.strokeStyle='#eceff1';c.lineWidth=1.5;c.beginPath();c.moveTo(26,-30);c.lineTo(22-pull*.6,0);c.lineTo(26,30);c.stroke();c.strokeStyle='#3e2723';c.lineWidth=6;c.beginPath();c.moveTo(26,-30);c.quadraticCurveTo(38,0,26,30);c.stroke();c.restore();if(loaded)proj(BX+ca*(46-pull*.6),BY+sa*(46-pull*.6),ang,A);return;}
+  if(X.id==='blow'){c.strokeStyle=X.col;c.lineWidth=9;c.lineCap='round';c.beginPath();c.moveTo(-14,0);c.lineTo(72,0);c.stroke();c.strokeStyle='#33691e';c.lineWidth=11;c.beginPath();c.moveTo(20,0);c.lineTo(26,0);c.moveTo(48,0);c.lineTo(54,0);c.stroke();c.restore();if(loaded)proj(BX+ca*76,BY+sa*76,ang,A);return;}
+  if(X.id==='harp'){c.fillStyle=X.col;c.fillRect(-26,-8,58,16);c.fillStyle='#263238';c.fillRect(30,-4,26,8);c.fillRect(-6,6,9,16);c.fillStyle='#ffc21a';c.fillRect(-22,-8,6,16);c.restore();if(loaded)proj(BX+ca*82,BY+sa*82,ang,A);return;}
+  if(X.id==='laser'){c.fillStyle=X.col;rr(-22,-10,56,20,8);c.fill();c.fillStyle='#4527a0';c.fillRect(-6,8,10,16);c.fillStyle='#b39ddb';c.fillRect(-14,-16,24,7);
+    const g=.4+.4*Math.sin(tt*10)+pull/40;c.fillStyle=A.col;c.globalAlpha=Math.min(1,g);c.beginPath();c.arc(38,0,6+pull/8,0,7);c.fill();c.globalAlpha=1;c.restore();return;}
+  c.restore();}
 
 function draw(){
   const sky=c.createLinearGradient(0,0,0,G);sky.addColorStop(0,'#5ec4ff');sky.addColorStop(1,'#c9ecff');c.fillStyle=sky;c.fillRect(0,0,W,H);
@@ -189,21 +237,16 @@ function draw(){
   tree(330,.9);tree(470,.7);tree(860,1.1);
   c.fillStyle='#4caf50';c.fillRect(0,G,W,H-G);c.fillStyle='#43a047';for(let x=0;x<W;x+=36){c.fillRect(x,G,18,H-G);}
   c.fillStyle='#8d6e63';for(let x=200;x<W;x+=60){c.fillRect(x,G-34,8,36);}c.fillRect(200,G-26,700,6);c.fillRect(200,G-12,700,6);
-  // wind flag
-  const fx=230,fy=G-120;c.fillStyle='#5d4037';c.fillRect(fx-2,fy,4,86);
-  if(wind){const dir=Math.sign(wind),len=18+Math.abs(wind)*.25,wv=Math.sin(tt*8)*4;c.fillStyle='#e53935';c.beginPath();c.moveTo(fx,fy);c.quadraticCurveTo(fx+dir*len/2,fy+wv,fx+dir*len,fy+8);c.lineTo(fx,fy+18);c.fill();
-    c.font='16px "Lilita One",sans-serif';c.fillStyle='#10223a';c.textAlign='center';c.fillText('Wind '+(dir>0?'→':'←')+' '+Math.round(Math.abs(wind)/10),fx,fy-10);}
-  else{c.fillStyle='#e53935';c.beginPath();c.moveTo(fx,fy);c.lineTo(fx+6,fy+28);c.lineTo(fx,fy+30);c.fill();}
-  for(const g of ground)arrowAt(g.x,g.y,g.a,g.t,46);
+  for(const g of ground)proj(g.x,g.y,g.a,g.am);
   // target
-  const T=tpos(tt),Rr=tr();
+  const T=tpos(),Rr=tr();
   balloon(T.x-24,T.y-Rr-64,'#e53935',T.y-Rr-4,T.x-8);balloon(T.x+24,T.y-Rr-74,'#ffc21a',T.y-Rr-4,T.x+8);
   c.fillStyle='rgba(0,0,0,.15)';c.beginPath();c.ellipse(T.x,G+6,Rr*.8,7,0,0,7);c.fill();
   c.fillStyle='#6d4c2f';c.beginPath();c.arc(T.x,T.y,Rr+6,0,7);c.fill();
   [['#ffffff',1],['#263238',.8],['#1e88e5',.6],['#e53935',.4],['#ffc21a',.2]].forEach(([col,f])=>{c.fillStyle=col;c.beginPath();c.arc(T.x,T.y,Rr*f,0,7);c.fill();c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=1;c.stroke();});
-  for(const s of stuck)arrowAt(T.x+s.ox,T.y+s.oy,s.a,s.t,44);
+  for(const s of stuck){if(s.scorch){c.fillStyle='rgba(30,20,20,.55)';c.beginPath();c.arc(T.x+s.ox,T.y+s.oy,5,0,7);c.fill();}else proj(T.x+s.ox,T.y+s.oy,s.a,s.am);}
   // archer
-  const s=shot(),ang=s?s.a:(fly?Math.atan2(fly.vy,fly.vx)*.3-.3:-.3),pull=s?s.f*34:0;
+  const s=shot(),f0=flies[0],ang=s?s.a:(f0?Math.atan2(f0.vy,f0.vx)*.3-.3:-.3),pull=s?s.f*34:0;
   c.fillStyle='#3e2723';c.fillRect(AX-18,AY+40,9,G-AY-40);c.fillRect(AX-4,AY+40,9,G-AY-40);
   c.fillStyle='#2e7d32';c.beginPath();c.moveTo(AX-24,AY+46);c.lineTo(AX+10,AY+46);c.lineTo(AX+4,AY-2);c.lineTo(AX-18,AY-2);c.fill();
   c.fillStyle='#1b5e20';c.beginPath();c.moveTo(AX-18,AY);c.lineTo(AX-36,AY+50);c.lineTo(AX-14,AY+44);c.fill();
@@ -212,20 +255,17 @@ function draw(){
   c.fillStyle='#e53935';c.beginPath();c.moveTo(AX-12,AY-36);c.lineTo(AX-34,AY-46);c.lineTo(AX-14,AY-30);c.fill();
   c.fillStyle='#10223a';c.beginPath();c.arc(AX,AY-17,2.2,0,7);c.fill();
   c.strokeStyle='#ffcc99';c.lineWidth=6;c.lineCap='round';c.beginPath();c.moveTo(AX,AY+6);c.lineTo(BX+Math.cos(ang)*4,BY+Math.sin(ang)*4);c.stroke();
-  const b=bow();c.save();c.translate(BX,BY);c.rotate(ang);
-  c.strokeStyle='#eceff1';c.lineWidth=1.5;c.beginPath();c.moveTo(0,-44);c.lineTo(-pull,0);c.lineTo(0,44);c.stroke();
-  c.strokeStyle=b.col;c.lineWidth=7;c.beginPath();c.moveTo(0,-44);c.quadraticCurveTo(34,0,0,44);c.stroke();
-  if(b.id==='star'||b.id==='dragon'||b.id==='gold'){c.fillStyle=b.id==='star'?'#ffeb3b':'#fff59d';c.beginPath();c.arc(14,0,4,0,7);c.fill();}
-  c.restore();
-  if(!fly&&wait<=0)arrowAt(BX+Math.cos(ang)*(40-pull),BY+Math.sin(ang)*(40-pull),ang,arr(),52);
-  c.strokeStyle='#ffcc99';c.lineWidth=6;if(s){c.beginPath();c.moveTo(AX-4,AY+4);c.lineTo(BX-Math.cos(ang)*pull,BY-Math.sin(ang)*pull);c.stroke();}
+  // harpoon rope
+  for(const f of flies)if(f.am.shape==='harp'){c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=1.5;c.beginPath();c.moveTo(BX+Math.cos(ang)*40,BY+Math.sin(ang)*40);c.quadraticCurveTo((BX+f.x)/2,Math.max(BY,f.y)+40,f.x-Math.cos(Math.atan2(f.vy,f.vx))*56,f.y-Math.sin(Math.atan2(f.vy,f.vx))*56);c.stroke();}
+  drawShooter(ang,pull,!flies.length&&wait<=0);
+  if(s&&(S.sh==='bow'||S.sh==='cross')){c.strokeStyle='#ffcc99';c.lineWidth=6;c.beginPath();c.moveTo(AX-4,AY+4);c.lineTo(BX-Math.cos(ang)*pull,BY-Math.sin(ang)*pull);c.stroke();}
   // aim guide
-  if(s){let x=BX+Math.cos(s.a)*22,y=BY+Math.sin(s.a)*22,vx=Math.cos(s.a)*s.v,vy=Math.sin(s.a)*s.v;const n=b.guide;
-    for(let i=0;i<n;i++){for(let k=0;k<3;k++){const h=.012;vy+=900*arr().grav*h;vx+=wind*h;x+=vx*h;y+=vy*h;}
+  if(s){const A=am();let x=BX+Math.cos(s.a)*22,y=BY+Math.sin(s.a)*22,vx=Math.cos(s.a)*s.v,vy=Math.sin(s.a)*s.v;const n=sh().guide;
+    for(let i=0;i<n;i++){for(let k=0;k<3;k++){const h=.012;vy+=900*A.grav*h;x+=vx*h;y+=vy*h;}
       c.fillStyle=`rgba(255,255,255,${.95-i/n*.8})`;c.beginPath();c.arc(x,y,3.5,0,7);c.fill();}}
-  // flying arrow
-  if(fly){const t=arr();if(t.trail&&fly.tr.length>1){for(let i=1;i<fly.tr.length;i++){c.strokeStyle=t.trail==='rainbow'?`hsl(${(i*25+tt*300)%360},90%,60%)`:t.trail;c.globalAlpha=i/fly.tr.length;c.lineWidth=t.id==='fire'?8:5;c.beginPath();c.moveTo(...fly.tr[i-1]);c.lineTo(...fly.tr[i]);c.stroke();}c.globalAlpha=1;}
-    arrowAt(fly.x,fly.y,Math.atan2(fly.vy,fly.vx),t,52);}
+  // flying ammo
+  for(const f of flies){const A=f.am;if(A.trail&&f.tr.length>1){for(let i=1;i<f.tr.length;i++){c.strokeStyle=A.trail==='rainbow'?`hsl(${(i*25+tt*300)%360},90%,60%)`:A.trail;c.globalAlpha=i/f.tr.length*(A.shape==='laser'?.7:1);c.lineWidth=A.id==='bow-fire'?8:5;c.beginPath();c.moveTo(...f.tr[i-1]);c.lineTo(...f.tr[i]);c.stroke();}c.globalAlpha=1;}
+    proj(f.x,f.y,Math.atan2(f.vy,f.vx),A);}
   for(const p of parts){c.globalAlpha=Math.min(1,p.life);c.fillStyle=p.col;c.fillRect(p.x-4,p.y-3,8,6);}c.globalAlpha=1;
   c.textAlign='center';for(const f of floats){if(f.t<0)continue;c.globalAlpha=1-f.t/1.3;c.font=(f.big?34:24)+'px "Lilita One",sans-serif';c.lineWidth=5;c.strokeStyle='rgba(16,34,58,.75)';c.strokeText(f.s,f.x,f.y-f.t*50);c.fillStyle=f.col;c.fillText(f.s,f.x,f.y-f.t*50);}c.globalAlpha=1;
   // HUD
@@ -233,31 +273,33 @@ function draw(){
   c.font='22px "Lilita One",sans-serif';c.textAlign='left';c.fillStyle='#fff';c.fillText('Score '+R.score,30,48);c.fillStyle='#ffe082';c.fillText('Bullseyes '+R.bulls,150,48);c.fillStyle='#ffc21a';c.font='30px "Lilita One",sans-serif';c.fillText('∞',282,50);
   c.fillStyle='#ffc21a';c.beginPath();c.arc(W-158,40,12,0,7);c.fill();c.fillStyle='#c78f00';c.font='16px "Lilita One",sans-serif';c.textAlign='center';c.fillText('$',W-158,46);
   c.font='24px "Lilita One",sans-serif';c.textAlign='left';c.fillStyle='#fff';c.fillText(S.coins,W-138,49);
-  if(!S.seen&&!fly&&!aim&&stuck.length+ground.length===0){c.textAlign='center';c.font='26px "Lilita One",sans-serif';c.lineWidth=6;c.strokeStyle='rgba(16,34,58,.7)';const m='Drag backward from anywhere, then let go!';c.strokeText(m,W/2,H-24);c.fillStyle='#fff';c.fillText(m,W/2,H-24);}
+  if(!S.seen&&!flies.length&&!aim&&stuck.length+ground.length===0){c.textAlign='center';c.font='26px "Lilita One",sans-serif';c.lineWidth=6;c.strokeStyle='rgba(16,34,58,.7)';const m='Drag backward from anywhere, then let go!';c.strokeText(m,W/2,H-24);c.fillStyle='#fff';c.fillText(m,W/2,H-24);}
 }
 function rr(x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
 
 /* ---------- panels ---------- */
-function bar(){document.getElementById('gear').innerHTML=`<span class="coins">${S.coins} coins</span><br>Using <b>${bow().name}</b> with <b>${arr().name}s</b>`;}
+function bar(){document.getElementById('gear').innerHTML=`<span class="coins">${S.coins} coins</span><br>Using the <b>${sh().name}</b> with <b>${am().name}s</b>`;}
 function open(html){paused=true;aim=null;panel.innerHTML=html;ov.hidden=false;panel.querySelector('button')?.focus();}
-function close(){if(R.over){showEnd();return}ov.hidden=true;paused=false;}
+function close(){if(R.over){showEnd();return}ov.hidden=true;paused=false;bar();}
 function endRound(){R.over=true;S.seen=true;persist();bar();showEnd();}
-function showEnd(){const acc=R.shots?Math.round(R.bulls/R.shots*100):0;open(`<h2>${R.shots?'Nice shooting!':'Ready when you are'}</h2><p>${R.shots?`You shot <b>${R.shots}</b> arrow${R.shots===1?'':'s'} and hit <b>${R.bulls}</b> bullseye${R.bulls===1?'':'s'} (${acc}%). You earned <b>${R.coins} coins</b>.`:'You haven\'t shot any arrows yet.'}</p>
+function showEnd(){const acc=R.shots?Math.round(R.bulls/R.shots*100):0;open(`<h2>${R.shots?'Nice shooting!':'Ready when you are'}</h2><p>${R.shots?`You took <b>${R.shots}</b> shot${R.shots===1?'':'s'} and hit <b>${R.bulls}</b> bullseye${R.bulls===1?'':'s'}. You earned <b>${R.coins} coins</b>.`:'You haven\'t taken any shots yet.'}</p>
  <div class="big" style="margin-top:12px">${R.score}<span style="font-size:24px;color:var(--muted)"> pts</span></div>
  <div class="row"><button data-act="next">Play again</button><button class="ghost" data-act="keep">Keep shooting</button><button class="ghost" data-act="shop">Shop</button><button class="ghost" data-act="prizes">Prizes</button></div>`);}
 function bars(rows){return`<div class="st">${rows.map(([k,v])=>`<span>${k}</span><i><u style="width:${Math.round(Math.max(.04,Math.min(1,v))*100)}%"></u></i>`).join('')}</div>`;}
-function shopHTML(){const isB=shopTab==='bows',L=isB?BOWS:ARROWS,own=isB?S.bows:S.arrows,eq=isB?S.bow:S.arrow;
-  return`<h2>Shop</h2><p>You have <span class="coins">${S.coins} coins</span>. Each one evolves from the one before it.</p>
-  <div class="tabs"><button class="${isB?'on':'ghost'}" data-act="tab" data-v="bows">Bows</button><button class="${!isB?'on':'ghost'}" data-act="tab" data-v="arrows">Arrows</button></div>
-  <div class="cards">${L.map((it,i)=>{const o=own.includes(it.id),prev=i===0||own.includes(L[i-1].id);
-    const st=isB?bars([['Power',(it.power-700)/600],['Aim line',it.guide/40],['Slow-mo',it.steady/.72]]):bars([['Straight',(1.05-it.grav)/.45],['Magnet',it.mag/1.5],['Coins',it.coin/2]]);
-    const btn=eq===it.id?`<button disabled>Equipped</button>`:o?`<button class="ghost" data-act="equip" data-v="${it.id}">Equip</button>`:!prev?`<button disabled>Evolve ${L[i-1].name} first</button>`:`<button data-act="buy" data-v="${it.id}" ${S.coins<it.cost?'disabled':''}>Evolve · ${it.cost} coins</button>`;
-    return`<div class="card ${eq===it.id?'eq':''}"><h3><span class="sw" style="background:${it.col}"></span>${it.name}</h3><p>${it.d}</p>${st}${btn}</div>`}).join('')}</div>
+function buyBtn(it,owned,eq){return eq?`<button disabled>Using it</button>`:owned?`<button class="ghost" data-act="equip" data-v="${it.id}">Use it</button>`:`<button data-act="buy" data-v="${it.id}" ${S.coins<it.cost?'disabled':''}>Buy · ${it.cost} coins</button>`;}
+function shopHTML(){const isS=shopTab==='sh',X=sh();
+  const tabs=`<div class="tabs"><button class="${isS?'on':'ghost'}" data-act="tab" data-v="sh">Shooters</button><button class="${!isS?'on':'ghost'}" data-act="tab" data-v="ammo">${X.name} ammo</button></div>`;
+  const cards=isS?SHOOTERS.map(it=>{const o=S.shooters.includes(it.id),e=S.sh===it.id;
+      return`<div class="card ${e?'eq':''}"><h3><span class="sw" style="background:${it.col}"></span>${it.name}</h3><p>${it.d}</p>${bars([['Power',(it.power-700)/700],['Aim line',it.guide/40],['Slow-mo',it.steady/.6]])}<p>Ammo: ${AMMO.filter(a=>a.sh===it.id).map(a=>a.name).join(', ')}</p>${buyBtn(it,o,e)}</div>`}).join('')
+    :AMMO.filter(a=>a.sh===X.id).map(it=>{const o=S.ammo.includes(it.id),e=am().id===it.id;
+      return`<div class="card ${e?'eq':''}"><h3><span class="sw" style="background:${it.col}"></span>${it.name}</h3><p>${it.d}</p>${bars([['Straight',(1.2-it.grav)/1.1],['Magnet',(it.mag||0)/1.2],['Coins',it.coin/2.5]])}${buyBtn(it,o,e)}</div>`}).join('');
+  return`<h2>Shop</h2><p>You have <span class="coins">${S.coins} coins</span>. ${isS?'Every shooter comes with its own ammo.':`This ammo only works with the ${X.name}. Pick a different shooter to see its ammo.`}</p>${tabs}<div class="cards">${cards}</div>
   <div class="row"><button class="ghost" data-act="close">Back to the range</button></div>`;}
 function prizeHTML(){const got=PRIZES.filter(p=>S.prizes[p.id]).length;
   return`<h2>Prize shelf</h2><p>${got} of ${PRIZES.length} found. Every bullseye wins a surprise. ${S.bulls} bullseyes so far.</p>
   <div class="prizes">${PRIZES.map(p=>{const n=S.prizes[p.id]||0;return`<div class="pz ${n?'':'no'}"><div class="gem" style="background:${p.col}">${n?p.l:'?'}</div><b>${n?p.name:'Not found yet'}</b><small>${p.r}${n?' · x'+n:''}</small></div>`}).join('')}</div>
   <div class="row"><button class="ghost" data-act="close">Back to the range</button></div>`;}
+function useShooter(id){S.sh=id;const free=AMMO.find(a=>a.sh===id&&a.cost===0);if(!S.ammo.includes(free.id))S.ammo.push(free.id);if(!S.eq[id])S.eq[id]=free.id;}
 panel.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v;
   if(a==='next'){R.over=false;ov.hidden=true;paused=false;newRound();}
   else if(a==='keep'){R.over=false;ov.hidden=true;paused=false;}
@@ -265,18 +307,27 @@ panel.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');
   else if(a==='prizes'){open(prizeHTML());}
   else if(a==='close'){close();}
   else if(a==='tab'){shopTab=v;open(shopHTML());}
-  else if(a==='buy'){const L=shopTab==='bows'?BOWS:ARROWS,it=L.find(x=>x.id===v);if(it&&S.coins>=it.cost){S.coins-=it.cost;(shopTab==='bows'?S.bows:S.arrows).push(v);if(shopTab==='bows')S.bow=v;else S.arrow=v;persist();bar();snd(660,.2,'triangle',.12);setTimeout(()=>snd(990,.25,'triangle',.12),110);open(shopHTML());}}
-  else if(a==='equip'){if(shopTab==='bows')S.bow=v;else S.arrow=v;persist();bar();open(shopHTML());}});
+  else if(a==='buy'){const it=SHOOTERS.find(x=>x.id===v)||AMMO.find(x=>x.id===v);if(it&&S.coins>=it.cost){S.coins-=it.cost;
+      if(it.sh){S.ammo.push(v);S.eq[it.sh]=v;}else{S.shooters.push(v);useShooter(v);}
+      persist();bar();snd(660,.2,'triangle',.12);setTimeout(()=>snd(990,.25,'triangle',.12),110);open(shopHTML());}}
+  else if(a==='equip'){const it=AMMO.find(x=>x.id===v);if(it)S.eq[it.sh]=v;else useShooter(v);persist();bar();open(shopHTML());}});
 ov.addEventListener('click',e=>{if(e.target===ov)close();});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close();});
-document.getElementById('bStop').onclick=()=>{if(!fly)endRound();};
-document.getElementById('bShop').onclick=()=>{shopTab='bows';open(shopHTML());};
+document.getElementById('bStop').onclick=()=>{if(!flies.length)endRound();};
+document.getElementById('bShop').onclick=()=>{shopTab='sh';open(shopHTML());};
 document.getElementById('bPrize').onclick=()=>open(prizeHTML());
 
+/* Saves from the first version had bows and arrows. Give back the coins spent on them. */
+const OLD_COSTS={oak:60,long:160,gold:320,dragon:560,star:900,steel:80,fire:220,magnet:420,rainbow:750};
+function migrate(o){if(!o||!Array.isArray(o.bows)||o.shooters)return o;let back=0;for(const k of [...o.bows,...(o.arrows||[])])back+=OLD_COSTS[k]||0;
+  return{coins:(o.coins||0)+back,prizes:o.prizes||{},bulls:o.bulls||0,seen:!!o.seen,refund:back};}
 function start(d){let ls=null;try{ls=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
-  const src=(d&&typeof d.coins==='number')?d:ls;if(src&&typeof src==='object')S=Object.assign(S,src);
+  let src=(d&&typeof d.coins==='number')?d:ls;src=migrate(src);if(src&&typeof src==='object')S=Object.assign(S,src);
+  if(!SHOOTERS.some(x=>x.id===S.sh))S.sh='bow';
   try{window.claude?.hot?.snapshot?.(()=>S)}catch(e){}
-  size();newRound();bar();requestAnimationFrame(loop);}
+  size();newRound();bar();requestAnimationFrame(loop);
+  if(S.refund){const r=S.refund;delete S.refund;persist();open(`<h2>New shooters are here!</h2><p>Bullseye Quest now has 6 shooters, and each one has its own ammo. You got back <b>${r} coins</b> for the bows and arrows you already bought, so you can pick new ones.</p><div class="row"><button data-act="shop">Go to the shop</button><button class="ghost" data-act="close">Start shooting</button></div>`);}
+  else persist();}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>

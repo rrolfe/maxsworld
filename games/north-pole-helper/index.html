@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#14284d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>North Pole Helper · Max's Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1b2140;--night:#14284d;--red:#d7263d;--green:#1b9e5a;--gold:#ffc93c;--snow:#f7fbff;--cream:#fff8ec;--h:'Lilita One','Arial Rounded MT Bold',system-ui,sans-serif;--f:'Nunito',system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;min-height:100%;background:linear-gradient(#0d1b3a,#1f3d75 60%,#2c5597);background-attachment:fixed;color:var(--ink);font:800 16px/1.35 var(--f);-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+h1,h2,h3{font-family:var(--h);font-weight:400;margin:0;line-height:1.05}
+button{font:900 16px var(--f);border:0;border-radius:14px;min-height:44px;padding:0 16px;cursor:pointer;color:var(--ink);background:var(--gold);box-shadow:0 4px 0 #b98400}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 #b98400}
+button[disabled]{opacity:.45;cursor:default}
+button.red{background:var(--red);color:#fff;box-shadow:0 4px 0 #8f1424}
+button.green{background:var(--green);color:#fff;box-shadow:0 4px 0 #0f6a3b}
+button.ghost{background:#fff;box-shadow:0 4px 0 #c9d3e6}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<style>
+#bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;background:rgba(13,27,58,.85);backdrop-filter:blur(6px)}
+#bar a,#bar .pill{font:900 15px var(--f);color:#fff;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.45);border-radius:99px;padding:7px 14px;text-decoration:none;min-height:0;box-shadow:none}
+#bar .sp{flex:1}
+#bar #coins{background:var(--gold);color:var(--ink);border-color:#fff}
+main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:16px 14px 60px}
+.box{background:var(--cream);border:4px solid #fff;border-radius:26px;padding:16px;box-shadow:0 8px 0 rgba(0,0,0,.22)}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;color:#fff}
+.top h1{font-size:clamp(34px,7vw,56px);color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink)}
+.top h1 span{color:var(--gold)}
+.top .back{min-height:40px}
+.santa{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.santa svg{flex:none;width:78px;height:78px}
+.bubble{background:#fff;border-radius:18px;padding:10px 14px;position:relative;font-size:17px}
+.bubble::before{content:"";position:absolute;left:-10px;top:24px;border:10px solid transparent;border-right-color:#fff;border-left:0}
+.check{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
+.check span{background:rgba(255,255,255,.14);color:#fff;border-radius:99px;padding:7px 12px;font-size:14px;border:2px solid rgba(255,255,255,.3)}
+.check span.ok{background:var(--green);border-color:#7ee2a8}
+.check button{margin-left:auto}
+.areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
+.area{background:var(--cream);border:4px solid #fff;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.area svg{display:block;width:100%;height:auto}
+.area .in{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.area h3{font-size:24px}
+.area p{margin:0;font-size:14px;color:#5a6280}
+.area button{margin-top:auto}
+.area.locked svg{filter:grayscale(.8) brightness(.8)}
+.lock{font-size:14px;background:#eef1f8;border-radius:10px;padding:8px 10px;color:#5a6280}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:#5a6280;font-size:14px}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translate(-50%,160%);z-index:50;background:#fff;border:4px solid var(--ink);border-radius:20px;padding:8px 16px 8px 8px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 0 rgba(0,0,0,.3);transition:transform .3s;max-width:calc(100% - 24px)}
+#toast.on{transform:translate(-50%,0)}
+#toast svg{width:52px;height:52px;flex:none}
+#toast .st{color:#f4a300;font-size:18px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.pop{animation:pop .35s}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+</style>
+<div id="bar"><a href="../">◀ Arcade</a><span class="sp"></span><span class="pill" id="coins">🪙 0</span><button class="pill" id="mute" aria-label="Sound on or off">🔊</button></div>
+<main id="app"></main>
+<div id="toast"></div>
+
+<style>
+/* workshop */
+.ws{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px}
+@media(max-width:640px){.ws{grid-template-columns:1fr}}
+.ticket{background:#fff;border:3px dashed #e2b04a;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;font-size:18px}
+.ticket b{font-family:var(--h);font-weight:400;font-size:22px}
+.ticket .ln{display:flex;align-items:center;gap:10px}
+.ticket .ln.done{opacity:.45;text-decoration:line-through}
+.sw{width:26px;height:26px;border-radius:8px;border:3px solid rgba(0,0,0,.15);flex:none;display:inline-block}
+.bench{background:linear-gradient(#f4e4c9,#e9d2ab);border-radius:18px;min-height:220px;display:grid;place-items:center;border:4px solid #c9a06a;position:relative}
+.bench .big{font-size:110px;line-height:1}
+.bench svg{width:170px;height:170px}
+.steps{display:flex;gap:8px;margin:14px 0 10px}
+.steps span{flex:1;text-align:center;background:#eef1f8;border-radius:12px;padding:8px;font-size:15px;color:#5a6280}
+.steps span.on{background:var(--red);color:#fff}
+.steps span.ok{background:var(--green);color:#fff}
+.choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.choices button{min-height:96px;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#fff;box-shadow:0 4px 0 #c9d3e6;border:3px solid #e3e8f3}
+.choices button .e{font-size:44px;line-height:1}
+.choices button .sw{width:46px;height:46px;border-radius:12px}
+.pile{margin-top:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pile svg{width:34px;height:34px}
+/* dock */
+.dock{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:700px){.dock{grid-template-columns:1fr}}
+.sleighwrap{background:linear-gradient(#183463,#2b5a9c);border-radius:20px;padding:24px 12px 12px;position:relative;overflow:hidden}
+.sleigh{position:relative;transition:transform .5s cubic-bezier(.3,1.6,.5,1);transform-origin:50% 90%}
+.sleigh svg{width:100%;height:auto;display:block}
+.slots{position:absolute;left:16%;right:12%;top:10%;display:grid;grid-template-columns:repeat(8,1fr);gap:3px;align-items:end}
+.slot{border:3px dashed rgba(255,255,255,.55);border-radius:8px;aspect-ratio:1;display:grid;place-items:end center}
+.slot:has(svg){border-color:transparent}
+.slot svg{width:100%;height:auto}
+.slot.mid{margin-right:6px}
+.meter{height:16px;border-radius:8px;background:linear-gradient(90deg,#e63946,#ffc93c 30%,#2a9d5c 45% 55%,#ffc93c 70%,#e63946);position:relative;margin:12px 4px 0}
+.meter i{position:absolute;top:-6px;width:8px;height:28px;border-radius:4px;background:#fff;border:2px solid var(--ink);transform:translateX(-50%);transition:left .4s}
+.next{display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}
+.next svg{width:130px;height:130px}
+.next .row{justify-content:center}
+.next .row button{flex:1;min-height:60px;font-size:18px}
+/* barn */
+.deer{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:12px}
+.rd{background:linear-gradient(#f9e9cf,#efd3a7);border:4px solid #c9a06a;border-radius:20px;padding:10px;text-align:center;cursor:pointer;position:relative;min-height:190px}
+.rd .face{font-size:72px;line-height:1;margin-top:34px}
+.rd .want{position:absolute;top:8px;right:10px;background:#fff;border-radius:16px;padding:4px 10px;font-size:34px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.rd .nm{font-family:var(--h);font-size:22px}
+.rd.full{background:linear-gradient(#d7f5e2,#aee6c4);border-color:#4fbf83}
+.rd .hearts{position:absolute;top:8px;left:10px;font-size:22px}
+.tray{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px;background:#7a4b26;border-radius:18px;padding:12px}
+.tray button{font-size:40px;min-height:72px;min-width:80px;background:#fff;box-shadow:0 4px 0 #3e2310;border:4px solid transparent}
+.tray button.sel{border-color:var(--gold);transform:translateY(-4px)}
+.tray button small{display:block;font-size:12px}
+/* rockets */
+.rockets{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:560px;margin:0 auto}
+.boost{background:linear-gradient(#183463,#2b5a9c);border-radius:20px;padding:14px;text-align:center;color:#fff}
+.tube{position:relative;height:260px;width:90px;margin:8px auto;border-radius:44px 44px 18px 18px;background:#dfe6f2;border:5px solid #fff;overflow:hidden}
+.tube .zone{position:absolute;left:0;right:0;bottom:85%;top:0;background:rgba(42,157,92,.35);border-bottom:3px dashed #2a9d5c}
+.tube .fuel{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#ffd166,#ff6b35);transition:none}
+.tube .pct{position:absolute;left:0;right:0;top:40%;font:28px var(--h);color:var(--ink)}
+.boost.done .tube{border-color:#7ee2a8}
+#pump{display:block;margin:16px auto 0;min-height:84px;width:min(100%,360px);font-size:24px;touch-action:none}
+/* building (house + shop) */
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{flex:1}
+.tabs button.on{background:var(--red);color:#fff;box-shadow:0 4px 0 #8f1424}
+.room{position:relative;aspect-ratio:16/10;border-radius:18px;overflow:hidden;border:5px solid #6b3f1d}
+.room .wall{position:absolute;left:0;right:0;top:0;height:64%}
+.room .floor{position:absolute;left:0;right:0;bottom:0;height:36%;border-top:6px solid rgba(0,0,0,.25)}
+.room .win{position:absolute;left:41%;top:12%;width:18%;height:30%;border:6px solid #fff;border-radius:10px;background:linear-gradient(#0d1b3a,#2c5597);box-shadow:inset 0 0 0 3px #c9d3e6}
+.room .win::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;background:#fff;transform:translateX(-50%)}
+.spot{position:absolute;z-index:2;isolation:isolate;transform:translate(-50%,-50%);width:15%;aspect-ratio:1;border-radius:16px;border:3px dashed rgba(255,255,255,.8);background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:clamp(30px,7vw,62px);line-height:1;cursor:pointer;padding:0;min-height:0;box-shadow:none;color:#fff}
+.spot:active{transform:translate(-50%,-50%) scale(.94)}
+.spot.full{border-color:transparent;background:transparent}
+.spot.wallspot{width:11%;font-size:clamp(24px,5vw,44px)}
+.spot.sel{border:4px solid var(--gold);background:rgba(255,201,60,.25)}
+.spot .fp{position:absolute;inset:8% 4% 0;background:repeating-linear-gradient(0deg,#9b3d2b 0 10px,#7d2f21 10px 12px);border-radius:10px 10px 0 0;z-index:-1}
+.picker{margin-top:14px;background:#fff;border-radius:18px;padding:12px;border:3px solid #e3e8f3}
+.picker h3{font-size:22px;margin-bottom:8px}
+.cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,120px),1fr));gap:8px}
+.cat button{background:#f6f8fc;box-shadow:0 4px 0 #c9d3e6;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;padding:6px}
+.cat button .e{font-size:38px;line-height:1}
+.cat button.own{background:#d7f5e2;box-shadow:0 4px 0 #8fd6ad}
+.cat .swatch{width:100%;height:40px;border-radius:10px;border:2px solid rgba(0,0,0,.12)}
+.outside svg{width:100%;height:auto;display:block;border-radius:18px}
+.crumble{animation:crumble .5s forwards}
+@keyframes crumble{to{transform:translate(-50%,-10%) scale(.2) rotate(40deg);opacity:0}}
+.elves{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.elf{background:#fff;border-radius:16px;padding:8px 12px;text-align:center;border:3px solid #7ee2a8;min-width:92px}
+.elf .e{font-size:40px;line-height:1}
+.elf.grumpy{border-color:#ff8a8a;background:#ffecec}
+.stat{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.stat div{background:#fff;border-radius:14px;padding:8px 14px;border:3px solid #e3e8f3}
+.stat b{font-family:var(--h);font-weight:400;font-size:24px;display:block}
+/* launch */
+#launch{position:fixed;inset:0;z-index:60;background:linear-gradient(#050d22,#14284d);display:none;overflow:hidden}
+#launch.on{display:block}
+#launch .stars{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 20% 30%,#fff,transparent),radial-gradient(2px 2px at 70% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 70%,#fff,transparent),radial-gradient(2px 2px at 85% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 10% 80%,#fff,transparent),radial-gradient(2px 2px at 55% 45%,#fff,transparent)}
+#launch .moon{position:absolute;right:10%;top:10%;width:120px;height:120px;border-radius:50%;background:#fff6d5;box-shadow:0 0 60px #fff6d5}
+#launch .fly{position:absolute;left:-40%;top:65%;width:40%;animation:fly 4.2s ease-in forwards}
+@keyframes fly{to{left:110%;top:5%;transform:rotate(-12deg)}}
+#launch h2{position:absolute;left:0;right:0;bottom:12%;text-align:center;color:#fff;font-size:clamp(36px,8vw,70px);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--red)}
+</style>
+
+<div id="launch"><div class="stars"></div><div class="moon"></div><div class="fly" id="flyer"></div><h2>Merry Christmas!</h2></div>
+
+<script src="../zoomfix.js"></script>
+<script>
+{
+const KEY='north-pole-helper-v1';
+const $=id=>document.getElementById(id);
+const app=$('app');
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- things in the game ---------- */
+const TOYS=[{id:'bear',e:'🧸',n:'Teddy bear',w:1},{id:'robot',e:'🤖',n:'Robot',w:2},{id:'train',e:'🚂',n:'Train',w:3},{id:'ball',e:'⚽',n:'Ball',w:1},
+  {id:'car',e:'🚗',n:'Race car',w:2},{id:'drum',e:'🥁',n:'Drum',w:3},{id:'rocket',e:'🚀',n:'Toy rocket',w:2},{id:'dino',e:'🦖',n:'Dino',w:2},{id:'guitar',e:'🎸',n:'Guitar',w:3},{id:'duck',e:'🦆',n:'Rubber duck',w:1}];
+const PAPERS=[{id:'red',c:'#e63946',n:'Red'},{id:'green',c:'#2a9d5c',n:'Green'},{id:'blue',c:'#3a86ff',n:'Blue'},{id:'purple',c:'#8e44ad',n:'Purple'},{id:'gold',c:'#f4b400',n:'Gold'},{id:'pink',c:'#ff7eb6',n:'Pink'}];
+const BOWS=[{id:'gold',c:'#ffd23f',n:'Gold'},{id:'white',c:'#ffffff',n:'White'},{id:'red',c:'#c1121f',n:'Red'},{id:'silver',c:'#aeb7c4',n:'Silver'},{id:'lime',c:'#7ed957',n:'Lime'}];
+const FOODS=[{id:'carrot',e:'🥕',n:'Carrot'},{id:'apple',e:'🍎',n:'Apple'},{id:'oats',e:'🌾',n:'Oats'},{id:'cookie',e:'🍪',n:'Cookie'},{id:'candy',e:'🍬',n:'Candy'}];
+const DEER=['Dasher','Dancer','Prancer','Comet'];
+const ELF_NAMES=['Pip','Jingle','Tinsel','Sprout','Buddy','Holly','Sparkle','Nutmeg','Twinkle','Snowy','Pepper','Cocoa','Ginger','Flurry'];
+const AREAS=[
+ {id:'workshop',n:'Toy Workshop',d:'Build toys, wrap them and tie the bows.',cost:0,need:'',ok:()=>true,col:'#d7263d',roof:'#8f1424',e:'🔨'},
+ {id:'dock',n:'Sleigh Dock',d:'Pack the presents onto Santa\'s sleigh. Keep it balanced!',cost:25,need:'Make 5 presents',ok:()=>S.made>=5,col:'#2a7fd4',roof:'#174f8a',e:'🛷'},
+ {id:'barn',n:'Reindeer Barn',d:'Feed each reindeer the snack it wants.',cost:50,need:'Pack the sleigh once',ok:()=>S.loads>=1,col:'#a0612b',roof:'#6b3f1d',e:'🦌'},
+ {id:'rocket',n:'Rocket Booster Station',d:'Fill the sleigh\'s rocket boosters. Don\'t overfill!',cost:80,need:'Feed all the reindeer once',ok:()=>S.feeds>=1,col:'#7b5cd6',roof:'#4b3496',e:'🚀'},
+ {id:'house',n:'My Elf House',d:'Your own house. Build it, decorate it, tear stuff down and change it.',cost:120,need:'Launch Santa\'s sleigh once',ok:()=>S.launches>=1,col:'#1b9e5a',roof:'#0f6a3b',e:'🏠'},
+ {id:'shop',n:'My Toy Shop',d:'Your own shop. Hire elves, pay them, and fill it with stands that earn coins.',cost:200,need:'Put 3 things in your house',ok:()=>count(S.house)>=3,col:'#e07a1f',roof:'#9c4f0c',e:'🏪'}];
+/* the house and shop: floor spots, wall spots, wallpaper and floors, and outside */
+const HOUSE_FLOOR=[{id:'bed',e:'🛏️',n:'Bed',c:40},{id:'couch',e:'🛋️',n:'Couch',c:50},{id:'tree',e:'🎄',n:'Christmas tree',c:60},{id:'fire',e:'🔥',n:'Fireplace',c:90,fp:1},{id:'cocoa',e:'☕',n:'Cocoa maker',c:35},{id:'train',e:'🚂',n:'Train set',c:70},{id:'teddy',e:'🧸',n:'Giant teddy',c:30},{id:'piano',e:'🎹',n:'Piano',c:120},{id:'gifts',e:'🎁',n:'Gift pile',c:25},{id:'kitten',e:'🐱',n:'Kitten',c:100},{id:'puppy',e:'🐶',n:'Puppy',c:100},{id:'plant',e:'🪴',n:'Plant',c:20},{id:'tv',e:'📺',n:'TV',c:80},{id:'game',e:'🎮',n:'Game console',c:110}];
+const HOUSE_WALL=[{id:'paint',e:'🖼️',n:'Painting',c:25},{id:'clock',e:'🕰️',n:'Clock',c:30},{id:'star',e:'🌟',n:'Star',c:20},{id:'sock',e:'🧦',n:'Stocking',c:15},{id:'bell',e:'🔔',n:'Bells',c:20},{id:'mirror',e:'🪞',n:'Mirror',c:30},{id:'candle',e:'🕯️',n:'Candle',c:15},{id:'snowflake',e:'❄️',n:'Snowflake',c:15}];
+const SHOP_FLOOR=[{id:'shelf',e:'🧸',n:'Teddy shelf',c:60,inc:3},{id:'candy',e:'🍭',n:'Candy counter',c:80,inc:4},{id:'cocoa',e:'☕',n:'Cocoa stand',c:100,inc:5},{id:'wrap',e:'🎁',n:'Gift wrap desk',c:120,inc:6},{id:'train',e:'🚂',n:'Train table',c:140,inc:7},{id:'icecream',e:'🍦',n:'Ice cream cart',c:160,inc:8},{id:'robot',e:'🤖',n:'Robot display',c:180,inc:9},{id:'plant',e:'🪴',n:'Plant',c:20,inc:0}];
+const SHOP_WALL=[{id:'sign',e:'🪧',n:'Big sign',c:30,inc:1},{id:'star',e:'🌟',n:'Star',c:40,inc:1},{id:'clock',e:'🕰️',n:'Clock',c:30,inc:0},{id:'bell',e:'🔔',n:'Door bell',c:20,inc:1},{id:'garland',e:'✨',n:'Sparkles',c:25,inc:0}];
+const WALLS=[{id:'cream',n:'Cream',c:0,bg:'#f6ead6'},{id:'candy',n:'Candy stripes',c:30,bg:'repeating-linear-gradient(90deg,#fff 0 22px,#f6b8c0 22px 44px)'},{id:'mint',n:'Mint stripes',c:30,bg:'repeating-linear-gradient(90deg,#e8fff3 0 22px,#a8e6c3 22px 44px)'},
+ {id:'snow',n:'Snowflakes',c:40,bg:'radial-gradient(circle,#fff 3px,transparent 4px) 0 0/34px 34px,#a9d6ff'},{id:'plaid',n:'Red plaid',c:50,bg:'repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 8px,transparent 8px 28px),repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 8px,transparent 8px 28px),#c0392b'},
+ {id:'ginger',n:'Gingerbread',c:50,bg:'radial-gradient(circle,#fff6 4px,transparent 5px) 0 0/30px 30px,#c98a4b'},{id:'night',n:'Starry night',c:60,bg:'radial-gradient(circle,#ffe58a 2px,transparent 3px) 0 0/40px 40px,radial-gradient(circle,#fff 1.5px,transparent 2.5px) 20px 20px/40px 40px,#1d2b64'},{id:'green',n:'Pine green',c:30,bg:'#2e8b57'}];
+const FLOORS=[{id:'wood',n:'Wood',c:0,bg:'repeating-linear-gradient(90deg,#b07440 0 60px,#9c6434 60px 63px)'},{id:'check',n:'Checkers',c:30,bg:'conic-gradient(#fff 25%,#d7263d 0 50%,#fff 0 75%,#d7263d 0) 0 0/44px 44px'},{id:'carpet',n:'Red carpet',c:35,bg:'#a4161a'},
+ {id:'ice',n:'Ice',c:40,bg:'linear-gradient(135deg,#e6f6ff,#b8e2ff)'},{id:'grass',n:'Fake grass',c:30,bg:'repeating-linear-gradient(90deg,#3fa34d 0 6px,#2f8a3c 6px 12px)'},{id:'tiles',n:'Blue tiles',c:35,bg:'conic-gradient(#cfe8ff 25%,#86c1ff 0 50%,#cfe8ff 0 75%,#86c1ff 0) 0 0/40px 40px'}];
+const OUTSIDE=[{id:'chimney',e:'🧱',n:'Chimney',c:80},{id:'lights',e:'💡',n:'String lights',c:60},{id:'wreath',e:'🎀',n:'Door wreath',c:30},{id:'snowman',e:'⛄',n:'Snowman',c:40},{id:'mailbox',e:'📮',n:'Mailbox',c:25},{id:'tree',e:'🌲',n:'Pine tree',c:35},{id:'sled',e:'🛷',n:'Sled',c:30}];
+const PAINTS=[{id:'green',n:'Green',c:0,v:'#2a9d5c'},{id:'red',n:'Red',c:20,v:'#d7263d'},{id:'blue',n:'Blue',c:20,v:'#3a86ff'},{id:'purple',n:'Purple',c:20,v:'#8e44ad'},{id:'ginger',n:'Gingerbread',c:30,v:'#b8763c'},{id:'white',n:'Snow white',c:20,v:'#eef3fb'}];
+const ROOFS=[{id:'red',n:'Red roof',c:0,v:'#8f1424'},{id:'blue',n:'Blue roof',c:15,v:'#174f8a'},{id:'brown',n:'Brown roof',c:15,v:'#5d3a1a'},{id:'gold',n:'Gold roof',c:30,v:'#d49b00'},{id:'pink',n:'Candy roof',c:25,v:'#e85d9a'}];
+const FLOOR_SPOTS=[[12,80],[30,84],[50,80],[70,84],[88,80]];
+const WALL_SPOTS=[[16,30],[30,22],[70,22],[84,30]];
+const blankBuild=()=>({floor:[null,null,null,null,null],wall:[null,null,null,null],wp:'cream',fl:'wood',out:[],paint:'green',roof:'red',ownWp:['cream'],ownFl:['wood'],ownPaint:['green'],ownRoof:['red']});
+const count=b=>b?b.floor.filter(Boolean).length+b.wall.filter(Boolean).length:0;
+
+/* ---------- saved game ---------- */
+let S={coins:0,made:0,pile:[],loads:0,feeds:0,launches:0,own:['workshop'],sleigh:{L:[],R:[]},deer:null,fedAll:false,boost:[0,0],boostDone:[false,false],
+  house:null,shop:null,elves:[],till:0,payIn:60,due:0,mute:false};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object')S=Object.assign(S,o);}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let screen='map',sel=null,tab='inside';
+
+/* ---------- sound ---------- */
+let ac=null;
+function snd(f,d,type,v){if(S.mute)return;try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(40,f*.6),ac.currentTime+d);g.gain.setValueAtTime(v||.1,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const good=()=>{snd(660,.12,'triangle');setTimeout(()=>snd(990,.16,'triangle'),90)};
+const bad=()=>snd(160,.25,'sawtooth',.08);
+const cha=()=>{snd(880,.1,'square',.05);setTimeout(()=>snd(1320,.18,'square',.05),80)};
+$('mute').onclick=()=>{S.mute=!S.mute;$('mute').textContent=S.mute?'🔇':'🔊';save();};$('mute').textContent=S.mute?'🔇':'🔊';
+
+/* ---------- pictures ---------- */
+function santaSVG(){return`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="56" r="34" fill="#fff"/><path d="M16 50 Q50 2 84 50 Z" fill="#d7263d"/><circle cx="84" cy="24" r="9" fill="#fff"/><path d="M78 34 Q84 22 84 24" stroke="#d7263d" stroke-width="10" fill="none"/>
+ <rect x="14" y="44" width="72" height="12" rx="6" fill="#fff"/><circle cx="50" cy="60" r="20" fill="#ffd3b0"/><circle cx="42" cy="58" r="3" fill="#1b2140"/><circle cx="58" cy="58" r="3" fill="#1b2140"/><circle cx="36" cy="66" r="5" fill="#ff9aa8"/><circle cx="64" cy="66" r="5" fill="#ff9aa8"/>
+ <path d="M28 66 Q50 104 72 66 Q62 76 50 74 Q38 76 28 66Z" fill="#fff"/><path d="M40 70 Q50 64 60 70" stroke="#e8e8e8" stroke-width="5" fill="none"/><circle cx="50" cy="65" r="4" fill="#ff8a8a"/></svg>`;}
+function presentSVG(p,b,x){const P=(PAPERS.find(q=>q.id===p)||PAPERS[0]).c,B=(BOWS.find(q=>q.id===b)||BOWS[0]).c;return`<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="12" y="38" width="76" height="56" rx="6" fill="${P}"/><rect x="8" y="30" width="84" height="16" rx="5" fill="${P}" stroke="rgba(0,0,0,.15)" stroke-width="2"/><rect x="44" y="30" width="12" height="64" fill="${B}"/>
+ ${x===false?'':`<path d="M50 30 C30 6 18 26 46 30 Z M50 30 C70 6 82 26 54 30 Z" fill="${B}" stroke="rgba(0,0,0,.2)" stroke-width="2"/><circle cx="50" cy="29" r="6" fill="${B}" stroke="rgba(0,0,0,.2)" stroke-width="2"/>`}</svg>`;}
+function sleighSVG(fire){return`<svg viewBox="0 0 400 200" aria-hidden="true">${fire?'<path d="M10 120 L-60 110 L-20 132 L-70 150 L12 140Z" fill="#ff9f1c"/><path d="M10 124 L-30 120 L-6 132 L-34 142 L12 136Z" fill="#ffe066"/>':''}
+ <rect x="18" y="112" width="56" height="26" rx="13" fill="#9aa5b8"/><rect x="18" y="146" width="56" height="26" rx="13" fill="#9aa5b8"/><path d="M18 112 l-14 13 14 13z M18 146 l-14 13 14 13z" fill="#ff6b35"/>
+ <path d="M60 80 L330 80 Q360 80 360 50 L380 50 Q380 150 300 150 L90 150 Q60 150 60 120 Z" fill="#d7263d" stroke="#8f1424" stroke-width="6"/><path d="M80 96 L320 96" stroke="#ffc93c" stroke-width="6"/>
+ <path d="M70 170 L330 170 Q370 170 380 140" stroke="#ffc93c" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M110 150 L100 170 M290 150 L300 170" stroke="#ffc93c" stroke-width="7"/></svg>`;}
+function buildingSVG(a,locked){return`<svg viewBox="0 0 240 140" aria-hidden="true"><rect width="240" height="140" fill="#1a3466"/><circle cx="200" cy="28" r="14" fill="#fff6d5"/><circle cx="30" cy="20" r="2" fill="#fff"/><circle cx="90" cy="14" r="2" fill="#fff"/><circle cx="150" cy="30" r="1.6" fill="#fff"/>
+ <rect y="112" width="240" height="28" fill="#f2f7ff"/><rect x="58" y="58" width="124" height="62" fill="${a.col}"/><path d="M46 62 L120 18 L194 62 Z" fill="${a.roof}"/><path d="M46 62 L120 18 L194 62 L184 62 L120 26 L56 62Z" fill="#fff"/>
+ <rect x="106" y="84" width="28" height="36" rx="6" fill="#5d3a1a"/><rect x="70" y="72" width="24" height="20" rx="4" fill="${locked?'#3b4a6b':'#ffe08a'}"/><rect x="146" y="72" width="24" height="20" rx="4" fill="${locked?'#3b4a6b':'#ffe08a'}"/>
+ <text x="120" y="56" text-anchor="middle" font-size="22">${locked?'🔒':a.e}</text></svg>`;}
+function houseOutSVG(B){const paint=(PAINTS.find(p=>p.id===B.paint)||PAINTS[0]).v,roof=(ROOFS.find(p=>p.id===B.roof)||ROOFS[0]).v,has=k=>B.out.includes(k);
+ const lights=has('lights')?Array.from({length:11},(_,i)=>`<circle cx="${112+i*18}" cy="${132+Math.sin(i)*3}" r="6" fill="${['#ff4d6d','#ffd23f','#4dd2ff','#7ed957'][i%4]}"><animate attributeName="opacity" values="1;.35;1" dur="${1+i%3*.4}s" repeatCount="indefinite"/></circle>`).join(''):'';
+ return`<svg viewBox="0 0 480 300" role="img" aria-label="Your elf house from outside"><rect width="480" height="300" fill="#1a3466"/><circle cx="410" cy="50" r="24" fill="#fff6d5"/><rect y="250" width="480" height="50" fill="#f2f7ff"/>
+ ${has('chimney')?`<rect x="290" y="40" width="34" height="80" fill="#9b3d2b"/><rect x="284" y="34" width="46" height="12" fill="#7d2f21"/><g fill="#dfe6f2" opacity=".85"><circle cx="307" cy="24" r="10"><animate attributeName="cy" values="24;-6" dur="3s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="3s" repeatCount="indefinite"/></circle><circle cx="316" cy="20" r="8"><animate attributeName="cy" values="22;-8" dur="3s" begin="1s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="3s" begin="1s" repeatCount="indefinite"/></circle></g>`:''}
+ <rect x="110" y="130" width="260" height="122" fill="${paint}"/><path d="M90 136 L240 40 L390 136Z" fill="${roof}"/><path d="M90 136 L240 40 L390 136 L374 136 L240 52 L106 136Z" fill="#fff"/>
+ <rect x="218" y="180" width="46" height="72" rx="8" fill="#5d3a1a"/><circle cx="254" cy="218" r="4" fill="#ffc93c"/><rect x="134" y="160" width="56" height="46" rx="6" fill="#ffe08a" stroke="#fff" stroke-width="5"/><rect x="292" y="160" width="56" height="46" rx="6" fill="#ffe08a" stroke="#fff" stroke-width="5"/>
+ ${has('wreath')?'<circle cx="241" cy="170" r="16" fill="none" stroke="#1b9e5a" stroke-width="9"/><circle cx="241" cy="184" r="5" fill="#d7263d"/>':''}${lights}
+ ${has('snowman')?'<circle cx="420" cy="232" r="24" fill="#fff"/><circle cx="420" cy="196" r="17" fill="#fff"/><circle cx="414" cy="192" r="2.5"/><circle cx="426" cy="192" r="2.5"/><path d="M420 198 l12 3 -12 3z" fill="#ff8c1a"/><rect x="406" y="176" width="28" height="6" fill="#222"/><rect x="411" y="160" width="18" height="18" fill="#222"/>':''}
+ ${has('mailbox')?'<rect x="58" y="214" width="6" height="40" fill="#5d3a1a"/><rect x="44" y="196" width="34" height="22" rx="10" fill="#d7263d"/>':''}
+ ${has('tree')?'<path d="M40 250 L70 150 L100 250Z" fill="#1b7a45"/><path d="M48 210 L70 130 L92 210Z" fill="#23934f"/><rect x="64" y="250" width="12" height="12" fill="#5d3a1a"/>':''}
+ ${has('sled')?'<rect x="380" y="262" width="70" height="10" rx="4" fill="#d7263d"/><path d="M378 276 L456 276 Q466 276 466 266" stroke="#5d3a1a" stroke-width="4" fill="none"/>':''}</svg>`;}
+
+/* ---------- money ---------- */
+const cozy=()=>count(S.house);
+const bonus=()=>Math.min(.5,cozy()*.05);
+function coinsUI(){$('coins').textContent='🪙 '+Math.floor(S.coins);}
+let toastT=0;
+function toast(html,santa){const t=$('toast');t.innerHTML=(santa?santaSVG():'')+`<div>${html}</div>`;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2800);}
+/* Santa pays you when he likes your work. Your cozy house makes him pay a bit more. */
+function santaPays(base,stars,msg){const amt=Math.round(base*(1+bonus()));S.coins+=amt;coinsUI();save();cha();
+  toast(`<b>${msg||'Ho ho ho! Great job!'}</b><br><span class="st">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</span> Santa paid you <b>${amt} coins</b>`,true);}
+function spend(n){if(S.coins<n){bad();toast('Not enough coins yet! Help Santa to earn more.');return false}S.coins-=n;coinsUI();save();return true;}
+
+/* ---------- the map ---------- */
+function nextGoal(){if(S.made<5)return'Welcome, little elf! Can you make me 5 presents in the Toy Workshop?';
+  if(!S.own.includes('dock'))return'Great presents! Buy the Sleigh Dock so we can pack them.';
+  if(S.loads<1)return'Pack 8 presents onto my sleigh. Keep both sides even!';
+  if(!S.own.includes('barn'))return'My reindeer are hungry! Buy the Reindeer Barn.';
+  if(S.feeds<1)return'Give each reindeer the snack it wants.';
+  if(!S.own.includes('rocket'))return'This year my sleigh has rockets! Buy the Rocket Booster Station.';
+  if(S.launches<1)return ready()?'Everything is ready! Press LAUNCH!':'Get the sleigh packed, the reindeer fed and the boosters full. Then we launch!';
+  if(!S.own.includes('house'))return'You earned your own house! Buy My Elf House.';
+  if(!S.own.includes('shop'))return count(S.house)>=3?'Want your own toy shop? Buy My Toy Shop!':'Put 3 things in your house. Then you can get your own shop.';
+  return ready()?'Ready for another trip? Press LAUNCH!':'Keep the North Pole busy! Every launch pays big.';}
+const packed=()=>S.sleigh.L.length+S.sleigh.R.length>=8;
+const ready=()=>packed()&&S.fedAll&&S.boostDone[0]&&S.boostDone[1];
+function mapView(){
+  const ck=(ok,t)=>`<span class="${ok?'ok':''}">${ok?'✓ ':''}${t}</span>`;
+  return`<div class="top"><h1>North Pole <span>Helper</span></h1></div>
+  <div class="santa">${santaSVG()}<div class="bubble">${nextGoal()}</div></div>
+  <div class="check">${ck(packed(),'Sleigh packed')}${ck(S.fedAll,'Reindeer fed')}${ck(S.boostDone[0]&&S.boostDone[1],'Boosters full')}
+   <button class="red" data-go="launch" ${ready()?'':'disabled'}>🚀 LAUNCH THE SLEIGH</button></div>
+  <div class="areas">${AREAS.map(a=>{const own=S.own.includes(a.id),ok=a.ok();
+    const btn=own?`<button class="green" data-go="${a.id}">Go in ▶</button>`:ok?`<button data-buy="${a.id}" ${S.coins<a.cost?'disabled':''}>Buy · ${a.cost} coins</button>`:`<div class="lock">🔒 First: ${a.need}<br>Then it costs ${a.cost} coins</div>`;
+    return`<div class="area ${own||ok?'':'locked'}">${buildingSVG(a,!own&&!ok)}<div class="in"><h3>${a.n}</h3><p>${a.d}</p>${btn}</div></div>`}).join('')}</div>`;}
+
+/* ---------- toy workshop ---------- */
+let W=null;
+function newOrder(){W={toy:rnd(TOYS),paper:rnd(PAPERS),bow:rnd(BOWS),step:0,miss:0,t0:Date.now()};W.ch=choicesFor();}
+function choicesFor(){const L=[TOYS,PAPERS,BOWS][W.step],right=[W.toy,W.paper,W.bow][W.step];return shuffle([right,...shuffle(L.filter(x=>x!==right)).slice(0,3)]);}
+function workshopView(){if(!W)newOrder();
+  const bench=W.step===0?`<div class="big" style="opacity:.25">?</div>`:W.step===1?`<div class="big pop">${W.toy.e}</div>`:`<div class="pop">${presentSVG(W.paper.id,W.bow.id,W.step>=3)}</div>`;
+  const lab=['Build the toy','Pick the paper','Pick the bow'];
+  const btns=W.ch.map((x,i)=>`<button data-pick="${i}">${x.e?`<span class="e">${x.e}</span>`:`<span class="sw" style="background:${x.c}"></span>`}${x.n}</button>`).join('');
+  const minis=S.pile.slice(-14).map(p=>presentSVG(p.p,p.b)).join('');
+  return`${head('Toy Workshop','Make the present on Santa\'s order. Faster and no mistakes = more coins.')}
+  <div class="box"><div class="ws"><div class="ticket"><b>Santa's order</b>
+    <div class="ln ${W.step>0?'done':''}"><span style="font-size:34px">${W.toy.e}</span> ${W.toy.n}</div>
+    <div class="ln ${W.step>1?'done':''}"><span class="sw" style="background:${W.paper.c}"></span> ${W.paper.n} paper</div>
+    <div class="ln ${W.step>2?'done':''}"><span class="sw" style="background:${W.bow.c}"></span> ${W.bow.n} bow</div></div>
+   <div class="bench" id="bench">${bench}</div></div>
+   <div class="steps">${lab.map((l,i)=>`<span class="${i<W.step?'ok':i===W.step?'on':''}">${i+1}. ${l}</span>`).join('')}</div>
+   <div class="choices" id="choices">${W.step<3?btns:''}</div>
+   <div class="pile"><b>Ready for the sleigh: ${S.pile.length}</b>${minis}</div></div>`;}
+function pick(i){if(!W||W.step>=3)return;const right=[W.toy,W.paper,W.bow][W.step];
+  if(W.ch[i]===right){W.step++;good();if(W.step<3)W.ch=choicesFor();render();if(W.step===3)finishPresent();}
+  else{W.miss++;bad();$('choices').classList.add('shake');setTimeout(()=>$('choices')&&$('choices').classList.remove('shake'),400);}}
+function finishPresent(){const secs=(Date.now()-W.t0)/1000,stars=1+(W.miss===0?1:0)+(secs<9?1:0);
+  S.pile.push({t:W.toy.id,p:W.paper.id,b:W.bow.id,w:W.toy.w});S.made++;
+  santaPays(4+stars*2,stars,['Ho ho ho! Lovely present!','Wonderful wrapping!','That bow is perfect!'][stars-1]);
+  setTimeout(()=>{newOrder();if(screen==='workshop')render();},900);}
+
+/* ---------- sleigh dock ---------- */
+const wsum=a=>a.reduce((s,p)=>s+p.w,0);
+function dockView(){const L=S.sleigh.L,R=S.sleigh.R,diff=wsum(L)-wsum(R),done=packed();const p=S.pile[0];
+  const slot=(arr,i,mid)=>`<div class="slot ${mid?'mid':''}">${arr[i]?presentSVG(arr[i].p,arr[i].b):''}</div>`;
+  const slots=[0,1,2,3].map(i=>slot(L,3-i,i===3)).join('')+[0,1,2,3].map(i=>slot(R,i)).join('');
+  const W3=w=>['','Light','Medium','Heavy'][w];
+  const side=done?`<div class="next"><h3 style="font-size:26px">Sleigh packed! ✓</h3><p class="muted">${S.launches?'':'Next: '}Feed the reindeer and fill the boosters, then launch from the map.</p><button class="green" data-go="map">Back to the map</button></div>`
+   :p?`<div class="next"><b>Next present</b>${presentSVG(p.p,p.b)}<div>${TOYS.find(t=>t.id===p.t).e} ${W3(p.w)} ${'●'.repeat(p.w)}</div>
+      <div class="row" style="width:100%"><button data-side="L" ${L.length>=4?'disabled':''}>◀ Left</button><button data-side="R" ${R.length>=4?'disabled':''}>Right ▶</button></div>
+      <p class="muted">${S.pile.length} present${S.pile.length===1?'':'s'} waiting</p></div>`
+   :`<div class="next"><b>No presents left!</b><p class="muted">Make more in the Toy Workshop.</p><button data-go="workshop">Go to the Toy Workshop</button></div>`;
+  return`${head('Sleigh Dock','Put 8 presents on the sleigh. Heavy presents tip it, so keep both sides even!')}
+  <div class="box"><div class="dock"><div class="sleighwrap"><div class="sleigh" id="sleigh" style="transform:rotate(${Math.max(-14,Math.min(14,-diff*3.5))}deg)">${sleighSVG()}<div class="slots">${slots}</div></div>
+   <div class="meter" aria-label="Balance"><i style="left:${50-Math.max(-45,Math.min(45,diff*11))}%"></i></div>
+   <p style="color:#fff;text-align:center;margin:8px 0 0">${diff===0?'Perfectly even!':diff>0?'Left side is heavier':'Right side is heavier'}</p></div>${side}</div></div>`;}
+function place(side){const p=S.pile[0];if(!p||packed())return;const arr=S.sleigh[side];if(arr.length>=4)return;
+  arr.push(p);const diff=wsum(S.sleigh.L)-wsum(S.sleigh.R);
+  if(Math.abs(diff)>=4){arr.pop();bad();toast('Whoa! The sleigh tipped and it slid off. Try the other side!');render();$('sleigh')&&$('sleigh').classList.add('shake');return;}
+  S.pile.shift();snd(500,.1,'triangle');save();
+  if(packed()){const d=Math.abs(diff),stars=d===0?3:d<=1?2:1;S.loads++;santaPays(15+stars*6,stars,'The sleigh is packed! Ho ho ho!');}
+  render();}
+
+/* ---------- reindeer barn ---------- */
+let food=null;
+function makeDeer(){S.deer=DEER.map(n=>({n,want:shuffle(FOODS).slice(0,2).map(f=>f.id),got:0}));S.miss=0;}
+function barnView(){if(!S.deer)makeDeer();
+  return`${head('Reindeer Barn','Tap a snack, then tap the reindeer that wants it. Each reindeer eats 2 snacks.')}
+  <div class="box"><div class="deer">${S.deer.map((d,i)=>{const full=d.got>=2,w=full?null:FOODS.find(f=>f.id===d.want[d.got]);
+    return`<div class="rd ${full?'full':''}" data-deer="${i}" role="button" tabindex="0"><span class="hearts">${'❤️'.repeat(d.got)}</span>${w?`<span class="want">${w.e}</span>`:'<span class="want">😊</span>'}<div class="face">🦌</div><div class="nm">${d.n}</div><div class="muted">${full?'All full!':'Wants: '+w.n}</div></div>`}).join('')}</div>
+   ${S.fedAll?`<p style="text-align:center;margin:14px 0 0">All the reindeer are full and ready to fly! ✓</p>`:`<div class="tray">${FOODS.map(f=>`<button data-food="${f.id}" class="${food===f.id?'sel':''}">${f.e}<small>${f.n}</small></button>`).join('')}</div>`}</div>`;}
+function feed(i){if(S.fedAll)return;const d=S.deer[i];if(!d||d.got>=2)return;
+  if(!food){toast('First tap a snack in the tray, then tap the reindeer.');return}
+  if(d.want[d.got]===food){d.got++;good();food=null;
+    if(S.deer.every(x=>x.got>=2)){S.fedAll=true;S.feeds++;const stars=S.miss===0?3:S.miss<3?2:1;santaPays(18+stars*5,stars,'My reindeer are happy and full!');}
+    save();render();}
+  else{S.miss=(S.miss||0)+1;bad();toast(`${d.n} says: Yuck! Not that one.`);const el=document.querySelector(`[data-deer="${i}"]`);el&&el.classList.add('shake');setTimeout(()=>el&&el.classList.remove('shake'),400);}}
+
+/* ---------- rocket boosters ---------- */
+let pumping=false,rate=0,raf=0,spills=0;
+function rocketView(){const i=S.boostDone[0]?1:0,all=S.boostDone[0]&&S.boostDone[1];
+  return`${head('Rocket Booster Station','Hold PUMP to fill the booster. Let go in the green part. Too much and it spills!')}
+  <div class="box"><div class="rockets">${[0,1].map(k=>`<div class="boost ${S.boostDone[k]?'done':''}"><b>${k?'Right':'Left'} booster</b><div class="tube"><div class="zone"></div><div class="fuel" id="fuel${k}" style="height:${S.boost[k]}%"></div><div class="pct" id="pct${k}">${Math.round(S.boost[k])}%</div></div>${S.boostDone[k]?'✓ Full!':k===i?'Filling now':''}</div>`).join('')}</div>
+   ${all?`<p style="text-align:center;margin:14px 0 0">Both boosters are full! ✓</p>`:`<button id="pump" class="red">⛽ HOLD TO PUMP</button>`}</div>`;}
+function pumpStart(e){e.preventDefault();if(pumping)return;pumping=true;rate=18;let last=performance.now();const k=S.boostDone[0]?1:0;
+  const tick=t=>{if(!pumping)return;const dt=Math.min(.05,(t-last)/1000);last=t;rate+=dt*34;S.boost[k]+=rate*dt;
+    if(S.boost[k]>100){pumping=false;S.boost[k]=30;spills++;bad();toast('SPLOOSH! It spilled. Let go sooner!');render();return}
+    const f=$('fuel'+k),p=$('pct'+k);if(f){f.style.height=S.boost[k]+'%';p.textContent=Math.round(S.boost[k])+'%';}
+    if(Math.round(t/90)%2)snd(200+S.boost[k]*4,.05,'sine',.03);raf=requestAnimationFrame(tick);};raf=requestAnimationFrame(tick);}
+function pumpEnd(){if(!pumping)return;pumping=false;cancelAnimationFrame(raf);const k=S.boostDone[0]?1:0;
+  if(S.boost[k]>=85){S.boostDone[k]=true;good();if(S.boostDone[0]&&S.boostDone[1]){const stars=spills===0?3:spills<3?2:1;spills=0;santaPays(20+stars*5,stars,'Rockets ready! Zoom zoom!');}}
+  save();render();}
+
+/* ---------- launch ---------- */
+function launch(){if(!ready())return;const el=$('launch');$('flyer').innerHTML=sleighSVG(true);el.classList.add('on');
+  [523,659,784,1046].forEach((f,i)=>setTimeout(()=>snd(f,.3,'triangle',.1),i*180));
+  setTimeout(()=>{el.classList.remove('on');S.launches++;S.sleigh={L:[],R:[]};S.deer=null;S.fedAll=false;S.boost=[0,0];S.boostDone=[false,false];
+    santaPays(Math.min(200,60+S.launches*20),3,`Launch #${S.launches}! Ho ho ho, Merry Christmas!`);render();},4400);}
+
+/* ---------- my house and my shop: build, tear down, decorate ---------- */
+function build(kind){if(!S[kind])S[kind]=blankBuild();return S[kind];}
+function roomView(kind){const B=build(kind),isShop=kind==='shop',FL=isShop?SHOP_FLOOR:HOUSE_FLOOR,WL=isShop?SHOP_WALL:HOUSE_WALL;
+  const wp=WALLS.find(w=>w.id===B.wp)||WALLS[0],fl=FLOORS.find(w=>w.id===B.fl)||FLOORS[0];
+  const spot=(type,i,[x,y])=>{const id=B[type][i],it=id&&(type==='floor'?FL:WL).find(q=>q.id===id),s=sel&&sel.type===type&&sel.i===i;
+    return`<button class="spot ${type==='wall'?'wallspot':''} ${it?'full':''} ${s?'sel':''}" style="left:${x}%;top:${y}%" data-spot="${type}:${i}" aria-label="${it?it.n:'Empty spot'}">${it?(it.fp?'<span class="fp"></span>':'')+it.e:'+'}</button>`};
+  const room=`<div class="room" id="room"><div class="wall" style="background:${wp.bg}"></div>${isShop?'':'<div class="win"></div>'}<div class="floor" style="background:${fl.bg}"></div>
+    ${WALL_SPOTS.map((p,i)=>spot('wall',i,p)).join('')}${FLOOR_SPOTS.map((p,i)=>spot('floor',i,p)).join('')}</div>`;
+  let picker='';
+  if(sel){const L=sel.type==='floor'?FL:WL,cur=B[sel.type][sel.i],it=cur&&L.find(q=>q.id===cur);
+    picker=`<div class="picker"><h3>${it?it.e+' '+it.n:'Empty '+(sel.type==='floor'?'floor':'wall')+' spot'}</h3>
+     ${it?`<div class="row" style="margin-bottom:10px"><button class="red" data-tear="1">💥 Tear it down (get ${Math.floor(it.c/2)} coins back)</button></div><p class="muted">Or swap it for something new:</p>`:'<p class="muted">Pick something to put here:</p>'}
+     <div class="cat">${L.map(q=>`<button data-put="${q.id}" ${q.id===cur?'disabled':''}><span class="e">${q.e}</span>${q.n}<span>${q.c} coins</span>${isShop&&q.inc?`<span class="muted">+${q.inc}/min</span>`:''}</button>`).join('')}</div>
+     <div class="row" style="margin-top:10px"><button class="ghost" data-desel="1">Done</button></div></div>`;}
+  const looks=`<div class="picker"><h3>Wallpaper</h3><div class="cat">${WALLS.map(w=>`<button data-wp="${w.id}" class="${B.ownWp.includes(w.id)?'own':''}" ${B.wp===w.id?'disabled':''}><span class="swatch" style="background:${w.bg}"></span>${w.n}<span>${B.ownWp.includes(w.id)?(B.wp===w.id?'On the wall':'Yours · free'):w.c+' coins'}</span></button>`).join('')}</div>
+    <h3 style="margin-top:14px">Floor</h3><div class="cat">${FLOORS.map(w=>`<button data-fl="${w.id}" class="${B.ownFl.includes(w.id)?'own':''}" ${B.fl===w.id?'disabled':''}><span class="swatch" style="background:${w.bg}"></span>${w.n}<span>${B.ownFl.includes(w.id)?(B.fl===w.id?'On the floor':'Yours · free'):w.c+' coins'}</span></button>`).join('')}</div></div>`;
+  const outside=`<div class="outside">${houseOutSVG(B)}</div>
+    <div class="picker"><h3>Outside things</h3><p class="muted">Tap one you have to tear it down (you get half back).</p><div class="cat">${OUTSIDE.map(o=>{const h=B.out.includes(o.id);return`<button data-out="${o.id}" class="${h?'own':''}"><span class="e">${o.e}</span>${o.n}<span>${h?'💥 Tear down':o.c+' coins'}</span></button>`}).join('')}</div>
+    <h3 style="margin-top:14px">Paint</h3><div class="cat">${PAINTS.map(w=>`<button data-paint="${w.id}" class="${B.ownPaint.includes(w.id)?'own':''}" ${B.paint===w.id?'disabled':''}><span class="swatch" style="background:${w.v}"></span>${w.n}<span>${B.ownPaint.includes(w.id)?'Yours · free':w.c+' coins'}</span></button>`).join('')}</div>
+    <h3 style="margin-top:14px">Roof</h3><div class="cat">${ROOFS.map(w=>`<button data-roof="${w.id}" class="${B.ownRoof.includes(w.id)?'own':''}" ${B.roof===w.id?'disabled':''}><span class="swatch" style="background:${w.v}"></span>${w.n}<span>${B.ownRoof.includes(w.id)?'Yours · free':w.c+' coins'}</span></button>`).join('')}</div></div>`;
+  const tabs=`<div class="tabs"><button data-tab="inside" class="${tab==='inside'?'on':'ghost'}">🛋️ Inside</button><button data-tab="looks" class="${tab==='looks'?'on':'ghost'}">🎨 Wallpaper and floor</button><button data-tab="outside" class="${tab==='outside'?'on':'ghost'}">🏠 Outside</button>${isShop?`<button data-tab="elves" class="${tab==='elves'?'on':'ghost'}">🧝 Elves</button>`:''}</div>`;
+  const body=tab==='outside'?outside:tab==='looks'?room+looks:tab==='elves'&&isShop?room+elvesView():room+(picker||`<p class="muted" style="margin:10px 0 0">Tap a <b>+</b> spot to build something there. Tap something you built to tear it down or swap it.</p>`);
+  const info=isShop?`<div class="stat"><div><b id="rate">${shopRate()}</b>coins a minute</div><div><b id="till">${Math.floor(S.till)}</b>coins in the till</div><div><b>${S.elves.length}</b>elves</div></div><div class="row"><button class="green" data-collect="1">💰 Collect the till</button></div>`
+    :`<div class="stat"><div><b>${cozy()}</b>cozy points</div><div><b>+${Math.round(bonus()*100)}%</b>more coins from Santa</div></div>`;
+  return`${head(isShop?'My Toy Shop':'My Elf House',isShop?'Build stands that sell toys. Hire elves to run them. Pay them on payday!':'Your very own house! Every thing you build makes it cozier, and Santa pays you more.')}
+  <div class="box">${info}${tabs}${body}</div>`;}
+function putItem(id){const kind=screen,B=build(kind),L=sel.type==='floor'?(kind==='shop'?SHOP_FLOOR:HOUSE_FLOOR):(kind==='shop'?SHOP_WALL:HOUSE_WALL),it=L.find(q=>q.id===id);if(!it)return;
+  if(!spend(it.c))return;const old=B[sel.type][sel.i];if(old){const o=L.find(q=>q.id===old);if(o){S.coins+=Math.floor(o.c/2);coinsUI();}}
+  B[sel.type][sel.i]=id;good();save();const keep=sel;render();sel=keep;const b=document.querySelector(`[data-spot="${keep.type}:${keep.i}"]`);b&&b.classList.add('pop');}
+function tearDown(){const kind=screen,B=build(kind),L=sel.type==='floor'?(kind==='shop'?SHOP_FLOOR:HOUSE_FLOOR):(kind==='shop'?SHOP_WALL:HOUSE_WALL),it=L.find(q=>q.id===B[sel.type][sel.i]);if(!it)return;
+  const b=document.querySelector(`[data-spot="${sel.type}:${sel.i}"]`);b&&b.classList.add('crumble');snd(120,.4,'sawtooth',.12);setTimeout(()=>snd(80,.3,'square',.08),120);
+  setTimeout(()=>{B[sel.type][sel.i]=null;S.coins+=Math.floor(it.c/2);coinsUI();save();toast(`💥 Torn down! You got ${Math.floor(it.c/2)} coins back.`);render();},450);}
+function buyLook(key,ownKey,list,id){const B=build(screen),it=list.find(q=>q.id===id);if(!it)return;
+  if(!B[ownKey].includes(id)){if(!spend(it.c))return;B[ownKey].push(id);}B[key]=id;good();save();render();}
+function toggleOut(id){const B=build(screen),o=OUTSIDE.find(q=>q.id===id);if(!o)return;
+  if(B.out.includes(id)){B.out=B.out.filter(x=>x!==id);S.coins+=Math.floor(o.c/2);coinsUI();snd(120,.4,'sawtooth',.12);toast(`💥 ${o.n} torn down! You got ${Math.floor(o.c/2)} coins back.`);}
+  else{if(!spend(o.c))return;B.out.push(id);good();}save();render();}
+
+/* shop money: stands earn coins each minute, elves make them earn more, and elves get paid every payday */
+function shopBase(){const B=S.shop;if(!B)return 0;let n=0;for(const id of B.floor){const it=id&&SHOP_FLOOR.find(q=>q.id===id);if(it)n+=it.inc}for(const id of B.wall){const it=id&&SHOP_WALL.find(q=>q.id===id);if(it)n+=it.inc}return n;}
+const working=()=>S.elves.filter(e=>e.happy).length;
+const shopRate=()=>Math.round(shopBase()*(1+working()*.5));
+const wage=()=>5;
+function elvesView(){const n=S.elves.length,max=6;
+  return`<div class="picker"><h3>Your elves</h3>
+   <p class="muted">Each elf pays you 15 coins to join your team. Every working elf makes your shop earn 50% more. Every minute it's payday: pay each elf ${wage()} coins or they get grumpy and stop working.</p>
+   <div class="elves">${S.elves.map(e=>`<div class="elf ${e.happy?'':'grumpy'}"><div class="e">🧝</div><b>${e.n}</b><div class="muted">${e.happy?'Working':'Grumpy'}</div></div>`).join('')||'<p class="muted">No elves yet.</p>'}</div>
+   <div class="row" style="margin-top:12px"><button data-hire="1" ${n>=max?'disabled':''}>🧝 Hire an elf (+15 coins)</button>
+    <button class="green" data-pay="1" ${n?'':'disabled'}>💵 Pay elves (${n*wage()} coins)</button></div>
+   <p class="muted" id="payinfo">${payText()}</p></div>`;}
+function payText(){if(!S.elves.length)return'';if(S.due>0)return`⏰ Payday! Pay your elves in ${Math.ceil(S.due)} seconds or they get grumpy.`;return`Next payday in ${Math.ceil(S.payIn)} seconds.`;}
+function hire(){if(S.elves.length>=6)return;const used=S.elves.map(e=>e.n),n=rnd(ELF_NAMES.filter(x=>!used.includes(x)));S.elves.push({n,happy:true});S.coins+=15;coinsUI();good();toast(`🧝 ${n} joined your shop and paid you 15 coins!`);save();render();}
+function payElves(){const n=S.elves.length;if(!n)return;if(!spend(n*wage()))return;S.elves.forEach(e=>e.happy=true);S.due=0;S.payIn=60;good();toast(`💵 You paid your elves ${n*wage()} coins. They're happy!`);save();render();}
+function collect(){const n=Math.floor(S.till);if(!n){toast('The till is empty. Wait for customers!');return}S.till-=n;S.coins+=n;coinsUI();cha();toast(`💰 You collected ${n} coins from your shop!`);save();render();}
+
+/* the shop keeps running on every screen */
+let santaVisit=90;
+setInterval(()=>{if(!S.own.includes('shop'))return;const dt=.5;
+  S.till+=shopRate()/60*dt;
+  if(S.elves.length){if(S.due>0){S.due-=dt;if(S.due<=0){S.due=0;S.payIn=60;S.elves.forEach(e=>e.happy=false);bad();toast('😠 Your elves didn\'t get paid, so they stopped working. Pay them in your shop!');if(screen==='shop')render();}}
+    else{S.payIn-=dt;if(S.payIn<=0){S.due=30;toast('⏰ Payday! Go to My Toy Shop and pay your elves.');}}}
+  santaVisit-=dt;if(santaVisit<=0){santaVisit=90;if(shopBase()>0&&S.elves.length&&S.elves.every(e=>e.happy))santaPays(20,3,'Santa visited your shop and loved it!');}
+  if(screen==='shop'){const t=$('till'),r=$('rate'),p=$('payinfo');if(t)t.textContent=Math.floor(S.till);if(r)r.textContent=shopRate();if(p)p.textContent=payText();}
+},500);
+setInterval(save,5000);
+
+/* ---------- screens ---------- */
+function head(t,d){return`<div class="top"><button class="ghost back" data-go="map">◀ Map</button><div><h1 style="font-size:clamp(30px,6vw,46px)">${t}</h1><div style="color:#dfe8ff">${d}</div></div></div>`;}
+function render(){coinsUI();if(screen!=='house'&&screen!=='shop')sel=null;
+  app.innerHTML=screen==='workshop'?workshopView():screen==='dock'?dockView():screen==='barn'?barnView():screen==='rocket'?rocketView():screen==='house'||screen==='shop'?roomView(screen):mapView();
+  const p=$('pump');if(p){p.addEventListener('pointerdown',pumpStart);for(const ev of['pointerup','pointerleave','pointercancel'])p.addEventListener(ev,pumpEnd);}}
+function go(s){if(s==='launch'){launch();return}screen=s;sel=null;tab='inside';food=null;window.scrollTo(0,0);render();}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-buy],[data-pick],[data-side],[data-deer],[data-food],[data-spot],[data-put],[data-tear],[data-desel],[data-tab],[data-wp],[data-fl],[data-out],[data-paint],[data-roof],[data-hire],[data-pay],[data-collect]');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.go)go(d.go);
+  else if(d.buy){const a=AREAS.find(x=>x.id===d.buy);if(a&&a.ok()&&spend(a.cost)){S.own.push(a.id);good();toast(`🎉 You bought the ${a.n}!`);save();go(a.id);}}
+  else if(d.pick)pick(+d.pick);
+  else if(d.side)place(d.side);
+  else if(d.deer)feed(+d.deer);
+  else if(d.food){food=food===d.food?null:d.food;snd(700,.06,'sine');render();}
+  else if(d.spot){const[t,i]=d.spot.split(':');sel={type:t,i:+i};tab='inside';render();document.querySelector('.picker')?.scrollIntoView({behavior:'smooth',block:'nearest'});}
+  else if(d.put)putItem(d.put);
+  else if(d.tear)tearDown();
+  else if(d.desel){sel=null;render();}
+  else if(d.tab){tab=d.tab;sel=null;render();}
+  else if(d.wp)buyLook('wp','ownWp',WALLS,d.wp);
+  else if(d.fl)buyLook('fl','ownFl',FLOORS,d.fl);
+  else if(d.paint)buyLook('paint','ownPaint',PAINTS,d.paint);
+  else if(d.roof)buyLook('roof','ownRoof',ROOFS,d.roof);
+  else if(d.out)toggleOut(d.out);
+  else if(d.hire)hire();
+  else if(d.pay)payElves();
+  else if(d.collect)collect();});
+app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.deer){e.preventDefault();feed(+e.target.dataset.deer);}});
+
+/* ---------- falling snow ---------- */
+{const cv=$('snow'),c=cv.getContext('2d');let fl=[];
+ const sz=()=>{cv.width=innerWidth;cv.height=innerHeight;fl=Array.from({length:70},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:1+Math.random()*2.5,s:20+Math.random()*40}))};sz();addEventListener('resize',sz);
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let last=0;
+ const f=t=>{const dt=Math.min(.05,(t-last)/1000||0);last=t;c.clearRect(0,0,cv.width,cv.height);c.fillStyle='rgba(255,255,255,.85)';
+   for(const p of fl){if(!still){p.y+=p.s*dt;p.x+=Math.sin(t/1000+p.r)*8*dt;if(p.y>cv.height){p.y=-5;p.x=Math.random()*cv.width}}c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill();}
+   requestAnimationFrame(f)};requestAnimationFrame(f);}
+
+render();
+}
+</script>
+</body>
+</html>

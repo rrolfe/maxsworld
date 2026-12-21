@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#8fd3ff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Bullseye Quest · Max's Arcade</title>
-<meta name="claude:search" content="An archery target practice game. Drag back to pull the bow, let go to shoot at a target that floats around on balloons, and earn coins for hitting the middle. Spend coins in the shop to evolve your bow and arrows, and win prizes for every bullseye. A colorful cartoon archery range like a carnival shooting game.">
+<meta name="claude:search" content="An archery target practice game. Drag back to pull the bow, let go to shoot at a target hanging from balloons, with unlimited arrows, and earn coins for hitting the middle. Spend coins in the shop to evolve your bow and arrows, and win prizes for every bullseye. A colorful cartoon archery range like a carnival shooting game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -68,12 +68,13 @@ canvas{display:block;width:100%;aspect-ratio:900/560;touch-action:none;cursor:cr
 <header>
   <a class="bk" href="../">◀ Arcade</a>
   <h1 style="flex:1">Bullseye Quest</h1>
-  <p>Drag back, aim, let go. Hit the gold middle to win prizes.</p>
+  <p>Drag back, aim, let go. Shoot as long as you want, then press Stop.</p>
 </header>
 <div class="wrap">
   <div class="stage"><canvas id="cv" aria-label="Archery range game"></canvas></div>
   <div class="bar">
     <div class="gear" id="gear"></div>
+    <button class="ghost" id="bStop">Stop</button>
     <button id="bShop">Shop</button>
     <button class="ghost" id="bPrize">Prizes</button>
   </div>
@@ -114,40 +115,38 @@ const cv=document.getElementById('cv'),c=cv.getContext('2d'),ov=document.getElem
 let R={},tt=0,last=0,aim=null,fly=null,stuck=[],ground=[],parts=[],floats=[],wait=0,paused=false,wind=0,ac=null,shopTab='bows';
 const clouds=[{x:120,y:70,s:1},{x:420,y:50,s:1.3},{x:700,y:95,s:.9},{x:880,y:40,s:1.1}];
 const bow=()=>BOWS.find(b=>b.id===S.bow),arr=()=>ARROWS.find(a=>a.id===S.arrow);
-const tr=()=>Math.max(30,52-S.level*2);
+const tr=()=>46;
 
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function tpos(t){const L=S.level,ax=Math.min(10+L*16,130),ay=Math.min(30+L*20,150),sp=.5+L*.1;
-  let y=260+Math.sin(t*sp*1.2+1)*ay;y=Math.max(105,Math.min(G-70,y));
-  return{x:650+Math.sin(t*sp*.7)*ax,y};}
+function tpos(){return{x:660,y:250};}
 
 function snd(f,d,type,v){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(40,f*.5),ac.currentTime+d);g.gain.setValueAtTime(v||.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 
-function newRound(){R={arrows:5,score:0,goal:Math.min(12+S.level*3,36),streak:0,over:false};stuck=[];ground=[];fly=null;wait=0;
-  wind=S.level>=3?Math.round((Math.random()*2-1)*Math.min(S.level-2,6)*35):0;}
+function newRound(){R={shots:0,score:0,bulls:0,coins:0,streak:0,over:false};stuck=[];ground=[];fly=null;wait=0;wind=0;}
 
 function size(){const w=cv.clientWidth||900,dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(w*H/W*dpr);c.setTransform(cv.width/W,0,0,cv.height/H,0,0);}
 const ro=new ResizeObserver(size);ro.observe(cv);
 
 function loc(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
 cv.addEventListener('pointerdown',e=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(_){}}
-  if(paused||fly||R.arrows<=0||wait>0)return;const p=loc(e);aim={sx:p.x,sy:p.y,x:p.x,y:p.y};cv.setPointerCapture(e.pointerId);});
+  if(paused||fly||wait>0)return;const p=loc(e);aim={sx:p.x,sy:p.y,x:p.x,y:p.y};cv.setPointerCapture(e.pointerId);});
 cv.addEventListener('pointermove',e=>{if(!aim)return;const p=loc(e);aim.x=p.x;aim.y=p.y;});
 cv.addEventListener('pointerup',e=>{if(!aim)return;const s=shot();aim=null;if(!s)return;
-  fly={x:BX+Math.cos(s.a)*22,y:BY+Math.sin(s.a)*22,vx:Math.cos(s.a)*s.v,vy:Math.sin(s.a)*s.v,tr:[]};R.arrows--;snd(520,.18,'triangle',.15);});
+  fly={x:BX+Math.cos(s.a)*22,y:BY+Math.sin(s.a)*22,vx:Math.cos(s.a)*s.v,vy:Math.sin(s.a)*s.v,tr:[]};R.shots++;snd(520,.18,'triangle',.15);});
 cv.addEventListener('pointercancel',()=>aim=null);
 function shot(){if(!aim)return null;const dx=aim.sx-aim.x,dy=aim.sy-aim.y,l=Math.min(Math.hypot(dx,dy),MAXP);if(l<14)return null;return{a:Math.atan2(dy,dx),v:bow().power*l/MAXP,f:l/MAXP};}
 
 function hit(T,d){const Rr=tr(),f=d/Rr,pts=f<.2?10:f<.4?8:f<.6?6:f<.8?4:2;
   stuck.push({ox:fly.x-T.x,oy:fly.y-T.y,a:Math.atan2(fly.vy,fly.vx),t:arr()});
+  if(stuck.length>14)stuck.shift();
   R.score+=pts;let coins=Math.round(pts*arr().coin);
-  if(pts===10){R.streak++;S.bulls++;coins+=5*R.streak;
+  if(pts===10){R.streak++;S.bulls++;R.bulls++;coins+=5*R.streak;
     floats.push({x:T.x,y:T.y-Rr-20,t:0,s:R.streak>1?`BULLSEYE x${R.streak}!`:'BULLSEYE!',col:'#ffc21a',big:1});
     for(let i=0;i<40;i++){const a=Math.random()*6.28,v=80+Math.random()*260;parts.push({x:T.x,y:T.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,life:1.2,col:['#ffc21a','#e53935','#29b6f6','#43a047','#fff'][i%5]})}
     snd(880,.25,'square',.08);setTimeout(()=>snd(1320,.3,'square',.08),120);prize();
   }else{R.streak=0;floats.push({x:T.x,y:T.y-Rr-16,t:0,s:'+'+pts,col:'#fff'});snd(220,.12,'sine',.2);}
   floats.push({x:T.x,y:T.y-Rr+8,t:-.15,s:'+'+coins+' coins',col:'#ffe082'});
-  S.coins+=coins;fly=null;wait=.8;persist();bar();}
+  S.coins+=coins;R.coins+=coins;fly=null;wait=.8;persist();bar();}
 
 function prize(){let tot=PRIZES.reduce((a,p)=>a+p.w,0),r=Math.random()*tot,p=PRIZES[0];for(const q of PRIZES){if((r-=q.w)<=0){p=q;break}}
   S.prizes[p.id]=(S.prizes[p.id]||0)+1;if(p.coins)S.coins+=p.coins;
@@ -161,10 +160,10 @@ function update(dt){
     if(a.mag&&d<tr()*2.4&&d>1){fly.vx+=dx/d*a.mag*1100*h;fly.vy+=dy/d*a.mag*1100*h;}
     fly.x+=fly.vx*h;fly.y+=fly.vy*h;
     const d2=Math.hypot(T.x-fly.x,T.y-fly.y);if(d2<tr()){hit(T,d2);break;}
-    if(fly.y>=G+4){ground.push({x:fly.x,y:G+6,a:Math.atan2(fly.vy,fly.vx),t:a});floats.push({x:fly.x,y:G-30,t:0,s:'Miss',col:'#fff'});snd(120,.15,'sine',.2);R.streak=0;fly=null;wait=.7;break;}
+    if(fly.y>=G+4){if(ground.length>10)ground.shift();ground.push({x:fly.x,y:G+6,a:Math.atan2(fly.vy,fly.vx),t:a});floats.push({x:fly.x,y:G-30,t:0,s:'Miss',col:'#fff'});snd(120,.15,'sine',.2);R.streak=0;fly=null;wait=.7;break;}
     if(fly.x>W+60||fly.x<-60){floats.push({x:W-80,y:Math.max(60,Math.min(G-40,fly.y)),t:0,s:'Miss',col:'#fff'});R.streak=0;fly=null;wait=.7;break;}}
     if(fly){fly.tr.push([fly.x,fly.y]);if(fly.tr.length>16)fly.tr.shift();}}
-  if(wait>0){wait-=dt;if(wait<=0&&R.arrows<=0&&!fly)endRound();}
+  if(wait>0)wait-=dt;
   for(const p of parts){p.vy+=500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;}parts=parts.filter(p=>p.life>0);
   for(const f of floats)f.t+=dt;floats=floats.filter(f=>f.t<1.3);}
 
@@ -218,7 +217,7 @@ function draw(){
   c.strokeStyle=b.col;c.lineWidth=7;c.beginPath();c.moveTo(0,-44);c.quadraticCurveTo(34,0,0,44);c.stroke();
   if(b.id==='star'||b.id==='dragon'||b.id==='gold'){c.fillStyle=b.id==='star'?'#ffeb3b':'#fff59d';c.beginPath();c.arc(14,0,4,0,7);c.fill();}
   c.restore();
-  if(!fly&&R.arrows>0&&wait<=0)arrowAt(BX+Math.cos(ang)*(40-pull),BY+Math.sin(ang)*(40-pull),ang,arr(),52);
+  if(!fly&&wait<=0)arrowAt(BX+Math.cos(ang)*(40-pull),BY+Math.sin(ang)*(40-pull),ang,arr(),52);
   c.strokeStyle='#ffcc99';c.lineWidth=6;if(s){c.beginPath();c.moveTo(AX-4,AY+4);c.lineTo(BX-Math.cos(ang)*pull,BY-Math.sin(ang)*pull);c.stroke();}
   // aim guide
   if(s){let x=BX+Math.cos(s.a)*22,y=BY+Math.sin(s.a)*22,vx=Math.cos(s.a)*s.v,vy=Math.sin(s.a)*s.v;const n=b.guide;
@@ -231,9 +230,7 @@ function draw(){
   c.textAlign='center';for(const f of floats){if(f.t<0)continue;c.globalAlpha=1-f.t/1.3;c.font=(f.big?34:24)+'px "Lilita One",sans-serif';c.lineWidth=5;c.strokeStyle='rgba(16,34,58,.75)';c.strokeText(f.s,f.x,f.y-f.t*50);c.fillStyle=f.col;c.fillText(f.s,f.x,f.y-f.t*50);}c.globalAlpha=1;
   // HUD
   c.fillStyle='rgba(16,34,58,.78)';rr(14,14,300,52,16);c.fill();rr(W-184,14,170,52,16);c.fill();
-  c.font='22px "Lilita One",sans-serif';c.textAlign='left';c.fillStyle='#fff';c.fillText('Level '+S.level,30,48);
-  c.fillStyle=R.score>=R.goal?'#a5d6a7':'#ffe082';c.fillText(R.score+' / '+R.goal,128,48);
-  for(let i=0;i<5;i++){c.fillStyle=i<R.arrows?'#ffc21a':'rgba(255,255,255,.25)';c.beginPath();c.moveTo(232+i*15,26);c.lineTo(238+i*15,34);c.lineTo(234+i*15,34);c.lineTo(234+i*15,54);c.lineTo(230+i*15,54);c.lineTo(230+i*15,34);c.lineTo(226+i*15,34);c.fill();}
+  c.font='22px "Lilita One",sans-serif';c.textAlign='left';c.fillStyle='#fff';c.fillText('Score '+R.score,30,48);c.fillStyle='#ffe082';c.fillText('Bullseyes '+R.bulls,150,48);c.fillStyle='#ffc21a';c.font='30px "Lilita One",sans-serif';c.fillText('∞',282,50);
   c.fillStyle='#ffc21a';c.beginPath();c.arc(W-158,40,12,0,7);c.fill();c.fillStyle='#c78f00';c.font='16px "Lilita One",sans-serif';c.textAlign='center';c.fillText('$',W-158,46);
   c.font='24px "Lilita One",sans-serif';c.textAlign='left';c.fillStyle='#fff';c.fillText(S.coins,W-138,49);
   if(!S.seen&&!fly&&!aim&&stuck.length+ground.length===0){c.textAlign='center';c.font='26px "Lilita One",sans-serif';c.lineWidth=6;c.strokeStyle='rgba(16,34,58,.7)';const m='Drag backward from anywhere, then let go!';c.strokeText(m,W/2,H-24);c.fillStyle='#fff';c.fillText(m,W/2,H-24);}
@@ -244,10 +241,10 @@ function rr(x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.
 function bar(){document.getElementById('gear').innerHTML=`<span class="coins">${S.coins} coins</span><br>Using <b>${bow().name}</b> with <b>${arr().name}s</b>`;}
 function open(html){paused=true;aim=null;panel.innerHTML=html;ov.hidden=false;panel.querySelector('button')?.focus();}
 function close(){if(R.over){showEnd();return}ov.hidden=true;paused=false;}
-function endRound(){R.over=true;const pass=R.score>=R.goal;R.pass=pass;if(pass){R.bonus=10+S.level*2;S.coins+=R.bonus;S.level++;S.best=Math.max(S.best,S.level);}S.seen=true;persist();bar();showEnd();}
-function showEnd(){const p=R.pass;open(`<h2>${p?'Level clear!':'So close!'}</h2><p>You scored <b>${R.score}</b> of the <b>${R.goal}</b> points you needed.${p?` Bonus: <b>+${R.bonus} coins</b>. Next up is level ${S.level}, and the target gets trickier.`:' Try that level again. Every hit still earns coins.'}</p>
+function endRound(){R.over=true;S.seen=true;persist();bar();showEnd();}
+function showEnd(){const acc=R.shots?Math.round(R.bulls/R.shots*100):0;open(`<h2>${R.shots?'Nice shooting!':'Ready when you are'}</h2><p>${R.shots?`You shot <b>${R.shots}</b> arrow${R.shots===1?'':'s'} and hit <b>${R.bulls}</b> bullseye${R.bulls===1?'':'s'} (${acc}%). You earned <b>${R.coins} coins</b>.`:'You haven\'t shot any arrows yet.'}</p>
  <div class="big" style="margin-top:12px">${R.score}<span style="font-size:24px;color:var(--muted)"> pts</span></div>
- <div class="row"><button data-act="next">${p?'Next level':'Try again'}</button><button class="ghost" data-act="shop">Shop</button><button class="ghost" data-act="prizes">Prizes</button></div>`);}
+ <div class="row"><button data-act="next">Play again</button><button class="ghost" data-act="keep">Keep shooting</button><button class="ghost" data-act="shop">Shop</button><button class="ghost" data-act="prizes">Prizes</button></div>`);}
 function bars(rows){return`<div class="st">${rows.map(([k,v])=>`<span>${k}</span><i><u style="width:${Math.round(Math.max(.04,Math.min(1,v))*100)}%"></u></i>`).join('')}</div>`;}
 function shopHTML(){const isB=shopTab==='bows',L=isB?BOWS:ARROWS,own=isB?S.bows:S.arrows,eq=isB?S.bow:S.arrow;
   return`<h2>Shop</h2><p>You have <span class="coins">${S.coins} coins</span>. Each one evolves from the one before it.</p>
@@ -263,6 +260,7 @@ function prizeHTML(){const got=PRIZES.filter(p=>S.prizes[p.id]).length;
   <div class="row"><button class="ghost" data-act="close">Back to the range</button></div>`;}
 panel.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v;
   if(a==='next'){R.over=false;ov.hidden=true;paused=false;newRound();}
+  else if(a==='keep'){R.over=false;ov.hidden=true;paused=false;}
   else if(a==='shop'){open(shopHTML());}
   else if(a==='prizes'){open(prizeHTML());}
   else if(a==='close'){close();}
@@ -271,6 +269,7 @@ panel.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');
   else if(a==='equip'){if(shopTab==='bows')S.bow=v;else S.arrow=v;persist();bar();open(shopHTML());}});
 ov.addEventListener('click',e=>{if(e.target===ov)close();});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close();});
+document.getElementById('bStop').onclick=()=>{if(!fly)endRound();};
 document.getElementById('bShop').onclick=()=>{shopTab='bows';open(shopHTML());};
 document.getElementById('bPrize').onclick=()=>open(prizeHTML());
 

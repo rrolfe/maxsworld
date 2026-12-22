@@ -27,6 +27,10 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:none}
 .pad{position:absolute;left:10px;bottom:10px;display:flex;gap:10px}
 .pad button{width:70px;height:70px;border-radius:50%;font-size:30px;background:rgba(255,255,255,.85);box-shadow:0 4px 0 rgba(15,53,80,.35);touch-action:none;padding:0}
+.bomb{position:absolute;right:10px;bottom:10px;width:76px;height:76px;border-radius:50%;padding:0;font-size:12px;line-height:1.05;background:var(--gold);touch-action:none;overflow:hidden}
+.bomb b{display:block;font-size:28px;line-height:1}
+@media (max-width:700px),(max-height:500px){.pad{left:6px;bottom:6px;gap:6px}.pad button{width:50px;height:50px;font-size:22px}.bomb{right:6px;bottom:6px;width:58px;height:58px;font-size:10px}.bomb b{font-size:20px}}
+.bomb[disabled]{opacity:.85;background:#dff1f8;box-shadow:0 4px 0 #9cc4d6}
 .ctrl{max-width:min(100%,calc(72vh * 1.778));margin:12px auto 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .ctrl .info{flex:1 1 200px}
 .ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(15,53,80,.45);padding:12px;z-index:3}
@@ -55,6 +59,7 @@ canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:none}
 <div class="wrap">
   <div class="stage"><canvas id="cv" aria-label="Squirt gun game"></canvas>
     <div class="pad"><button id="bL" aria-label="Move left">◀</button><button id="bR" aria-label="Move right">▶</button></div>
+    <button class="bomb" id="bBomb" aria-label="Fly the Water Bomber"></button>
     <div class="ov" id="ov" hidden><div class="card" id="card"></div></div></div>
   <div class="ctrl">
     <div class="info" id="info"></div>
@@ -83,11 +88,21 @@ const TANKS=[
  {id:'barrel',n:'Giant barrel tank',c:480,cap:550,col:'#5d3a1a',d:'A whole barrel on your back!'}];
 const GEAR=[
  {id:'squirttank',n:'Squirt Tank',c:1200,col:'#2f8f4e',d:'Drive a real tank that shoots a giant water cannon! Takes half the soaking, but it moves slower.'},
+ {id:'megabomber',n:'Mega Bomber',c:500,col:'#ff8a1f',d:'Your Water Bomber drops giant water bombs and flies longer!'},
  {id:'raincoat',n:'Raincoat',c:150,col:'#ffd23f',d:'Water balloons only soak you half as much.'},
  {id:'refill',n:'Turbo pool pump',c:120,col:'#18b5e8',d:'Refill your tank 3 times faster at the pool.'},
  {id:'boots',n:'Speedy flip-flops',c:90,col:'#ff7eb6',d:'Run faster.'}];
 
-let S={coins:0,wave:1,best:1,guns:['pistol'],gun:'pistol',tanks:['small'],tank:'small',gear:[],driving:false,mute:false,seen:false};
+/* teammates: you start with 2 and can add 3 more in the shop */
+const TEAM=[
+ {n:'Splash',c:0,shirt:'#ffd23f',col:'#18b5e8',x:225,dy:-7},
+ {n:'Bubbles',c:0,shirt:'#ff7eb6',col:'#7ed957',x:320,dy:18},
+ {n:'Puddles',c:100,shirt:'#7ed957',col:'#b45cff',x:385,dy:-7},
+ {n:'Drizzle',c:220,shirt:'#b45cff',col:'#ffc93c',x:265,dy:18},
+ {n:'Cannonball',c:400,shirt:'#ff4d6d',col:'#ff8a1f',x:430,dy:18}];
+const FLY_Y=125,RECHARGE=22;
+
+let S={team:2,news:false,coins:0,wave:1,best:1,guns:['pistol'],gun:'pistol',tanks:['small'],tank:'small',gear:[],driving:false,mute:false,seen:false};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)S=Object.assign(S,o)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const has=g=>S.gear.includes(g);
@@ -96,17 +111,18 @@ const TANKGUN={id:'tankgun',rate:50,spd:950,wet:2.4,st:2,spread:.05,col:'#2f8f4e
 const gun=()=>driving()?TANKGUN:(GUNS.find(g=>g.id===S.gun)||GUNS[0]);
 const cap=()=>(TANKS.find(t=>t.id===S.tank)||TANKS[0]).cap+(driving()?400:0);
 const cv=$('cv'),c=cv.getContext('2d');
-let phase='play',px=200,water=0,soak=0,maxSoak=10,enemies=[],drops=[],balloons=[],parts=[],floats=[],aim=null,moveL=false,moveR=false,spawnT=0,toSpawn=0,emit=0,tt=0,last=0,paused=false,shopTab='guns',flash=0;
+let phase='play',px=200,water=0,soak=0,maxSoak=10,enemies=[],drops=[],balloons=[],parts=[],floats=[],aim=null,moveL=false,moveR=false,spawnT=0,toSpawn=0,emit=0,tt=0,last=0,paused=false,shopTab='guns',flash=0,pals=[],fly=null,charge=RECHARGE,bombs=[];
 
 let ac=null;
 function snd(f,d,t,v){if(S.mute)return;try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t||'sine';o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(40,f*.5),ac.currentTime+d);g.gain.setValueAtTime(v||.1,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 $('bMute').onclick=()=>{S.mute=!S.mute;$('bMute').textContent=S.mute?'🔇':'🔊';save()};$('bMute').textContent=S.mute?'🔇':'🔊';
 
 /* ---------- waves ---------- */
-function startWave(){phase='play';water=cap();soak=0;enemies=[];drops=[];balloons=[];px=200;
-  toSpawn=2+S.wave;spawnT=.5;if(S.wave%5===0)enemies.push(mkEnemy('boss'));ui();}
+function startWave(){phase='play';water=cap();soak=0;enemies=[];drops=[];balloons=[];px=200;fly=null;bombs=[];charge=RECHARGE;pals=TEAM.slice(0,S.team).map(mkPal);
+  toSpawn=4+Math.floor(S.wave*1.25);spawnT=.5;if(S.wave%5===0)enemies.push(mkEnemy('boss'));ui();}
+function mkPal(t){return{...t,home:t.x,wet:0,out:0,burst:0,rest:.5+Math.random()*1.5,emit:0,a:-.3,ph:Math.random()*6}}
 function mkEnemy(type){const w=S.wave,big=type==='big',boss=type==='boss';
-  return{type,x:W+40,stop:boss?800:560+Math.random()*320,hp:boss?60+w*6:big?14+w:7+w*.6,max:0,cool:1.5+Math.random()*1.5,soaked:0,
+  return{type,x:W+40,stop:boss?800:530+Math.random()*350,hp:boss?60+w*6:big?14+w:7+w*.6,max:0,cool:1.5+Math.random()*1.5,soaked:0,
     col:boss?'#6b7a8f':['#ff4d6d','#7ed957','#b45cff','#ffc93c','#ff8a1f'][Math.floor(Math.random()*5)],bob:Math.random()*6}}
 function ui(){$('bTank').hidden=!has('squirttank');$('bTank').textContent=driving()?'🏃 Get out of the tank':'🚜 Drive the Squirt Tank';
   $('info').innerHTML=`Wave <b>${S.wave}</b> · ${driving()?'Driving the <b>Squirt Tank</b>':'Using the <b>'+gun().n+'</b>'} · <b>${Math.floor(S.coins)}</b> coins`;}
@@ -118,15 +134,44 @@ cv.addEventListener('pointermove',e=>{if(aim&&aim.id===e.pointerId){const p=loc(
 for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{if(aim&&aim.id===e.pointerId)aim=null});
 const hold=(id,set)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();set(true);b.setPointerCapture(e.pointerId)});for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>set(false))};
 hold('bL',v=>moveL=v);hold('bR',v=>moveR=v);
-addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')moveL=true;if(e.key==='ArrowRight'||e.key==='d')moveR=true});
+addEventListener('keydown',e=>{if((e.key==='b'||e.key==='B')&&!e.repeat)startFly();if(e.key==='ArrowLeft'||e.key==='a')moveL=true;if(e.key==='ArrowRight'||e.key==='d')moveR=true});
 addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')moveL=false;if(e.key==='ArrowRight'||e.key==='d')moveR=false});
+function startFly(){if(paused||phase!=='play'||fly||charge<RECHARGE)return;S.seen=true;aim=null;
+  fly={x:-60,vx:300,dir:1,t:has('megabomber')?10:7,e:0,b:.2};charge=0;snd(160,.6,'sawtooth',.06);
+  floats.push({x:W/2,y:250,s:'WATER BOMBER!',t:0,col:'#ffe082',big:1})}
+$('bBomb').onclick=startFly;
+let bombTxt='';
+function bombBtn(){const ready=charge>=RECHARGE&&!fly,t=fly?`<b>✈️</b>${Math.ceil(fly.t)}`:ready?'<b>✈️</b>Water<br>Bomber':`<b>💧</b>${Math.ceil(RECHARGE-charge)}`;
+  if(t!==bombTxt){bombTxt=t;$('bBomb').innerHTML=t;$('bBomb').disabled=!ready}}
 const nozzle=()=>driving()?{x:px+40,y:G-62}:{x:px+18,y:G-46};
-function pbox(){return driving()?{x1:px-46,x2:px+46,y1:G-70,y2:G}:{x1:px-14,x2:px+14,y1:G-66,y2:G}}
+function pbox(){return fly?{x1:fly.x-48,x2:fly.x+48,y1:FLY_Y-20,y2:FLY_Y+22}:driving()?{x1:px-46,x2:px+46,y1:G-70,y2:G}:{x1:px-14,x2:px+14,y1:G-66,y2:G}}
 
 /* ---------- update ---------- */
 function splash(x,y,n,col){for(let i=0;i<n;i++){const a=-Math.random()*Math.PI,v=40+Math.random()*160;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.3+Math.random()*.4,col:col||'#7fd6ff'})}}
+/* you fly the plane: slide a finger or use the arrows, and it dumps water the whole time */
+function updateFly(dt){const f=fly;f.t-=dt;let want;
+  if(moveL||moveR)want=moveL?-430:430;else if(aim)want=Math.max(-480,Math.min(480,(aim.x-f.x)*6));
+  else{if(f.x>W-90)f.dir=-1;if(f.x<330)f.dir=1;want=300*f.dir}
+  f.vx+=(want-f.vx)*Math.min(1,dt*7);f.x=Math.max(-60,Math.min(W-50,f.x+f.vx*dt));if(Math.abs(f.vx)>40)f.dir=f.vx>0?1:-1;
+  const m=has('megabomber'),up=1+S.wave*.06;f.e+=130*dt;f.b-=dt;
+  while(f.e>=1){f.e--;drops.push({x:f.x+(Math.random()-.5)*44,y:FLY_Y+22,vx:f.vx*.25+(Math.random()-.5)*30,vy:120+Math.random()*80,w:.052*up,col:'#59c9ff'})}
+  if(f.b<=0){f.b=.5;bombs.push({x:f.x,y:FLY_Y+24,vx:f.vx*.25,vy:60,r:m?17:11,R:m?85:55,w:(m?5.5:3)*up});snd(620,.35,'sine',.05)}
+  if(f.t<=0){fly=null;aim=null}}
+function updateBombs(dt){bombs=bombs.filter(b=>{b.vy+=GRAV*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;let hit=b.y>=G-6;
+  for(const e of enemies){if(e.soaked)continue;const q=ebox(e);if(b.x>q.x1-b.r&&b.x<q.x2+b.r&&b.y>q.y1)hit=true}
+  if(!hit)return true;splash(b.x,Math.min(b.y,G),b.r>12?34:20);snd(150,.25,'triangle',.09);
+  for(const e of enemies){if(e.soaked)continue;const q=ebox(e);if(q.x2>b.x-b.R&&q.x1<b.x+b.R){e.hp-=b.w;if(e.hp<=0)soakEnemy(e)}}return false})}
+/* teammates aim at the closest kid and squirt in short bursts */
+function palAim(p){let t=null;for(const e of enemies)if(!e.soaked&&e.x<W-10&&(!t||e.x<t.x))t=e;if(!t)return null;
+  const v=720,x=t.x-(p.x+18),y=-8,q=v**4-GRAV*(GRAV*x*x+2*y*v*v);return x<20||q<0?-.5:-Math.atan((v*v-Math.sqrt(q))/(GRAV*x))}
+function updatePals(dt){for(const p of pals){p.x=p.home+Math.sin(tt*.9+p.ph)*16;
+  if(p.out>0){p.out-=dt;if(p.out<=0){p.wet=0;floats.push({x:p.x,y:G-90,s:p.n+' is back!',t:0,col:'#fff'})}continue}
+  const a=palAim(p);if(a===null){p.burst=0;continue}p.a+=(a-p.a)*Math.min(1,dt*8);
+  if(p.burst>0){p.burst-=dt;p.emit+=9*dt;while(p.emit>=1){p.emit--;const aa=p.a+(Math.random()-.5)*.07,v=720*(.96+Math.random()*.08);drops.push({x:p.x+18,y:G-46,vx:Math.cos(aa)*v,vy:Math.sin(aa)*v,w:.18+S.wave*.03,col:'#59c9ff'})}if(p.burst<=0)p.rest=1+Math.random()}
+  else{p.rest-=dt;if(p.rest<=0)p.burst=1.1}}}
 function update(dt){tt+=dt;if(flash>0)flash-=dt;
   if(phase!=='play')return;
+  if(fly)updateFly(dt);else{charge=Math.min(RECHARGE,charge+dt);
   const sp=(driving()?110:200)*(has('boots')&&!driving()?1.4:1);
   if(moveL)px-=sp*dt;if(moveR)px+=sp*dt;px=Math.max(driving()?60:40,Math.min(430,px));
   // refill at the pool
@@ -137,14 +182,15 @@ function update(dt){tt+=dt;if(flash>0)flash-=dt;
       for(let i=0;i<g.st;i++){const aa=a+(i-(g.st-1)/2)*g.spread*2+(Math.random()-.5)*g.spread,v=g.spd*(.9+Math.random()*.15);drops.push({x:n.x,y:n.y,vx:Math.cos(aa)*v,vy:Math.sin(aa)*v,w:g.wet,col:g.col})}}
     if(Math.random()<.3)snd(900+Math.random()*300,.04,'sine',.015);}
   else emit=0;
-  if(aim&&water<=0&&Math.random()<.02)floats.push({x:px,y:G-90,s:'Out of water! Go to the pool!',t:0,col:'#fff'});
+  if(aim&&water<=0&&Math.random()<.02)floats.push({x:px,y:G-90,s:'Out of water! Go to the pool!',t:0,col:'#fff'});}
+  updatePals(dt);updateBombs(dt);
   // drops
   drops=drops.filter(d=>{d.vy+=GRAV*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;
     for(const e of enemies){if(e.soaked)continue;const b=ebox(e);if(d.x>b.x1&&d.x<b.x2&&d.y>b.y1&&d.y<b.y2){e.hp-=d.w;if(Math.random()<.3)splash(d.x,d.y,2);if(e.hp<=0)soakEnemy(e);return false}}
     for(const b of balloons){if(Math.hypot(b.x-d.x,b.y-d.y)<12){b.pop=1;splash(b.x,b.y,10,'#ff8ab0');snd(700,.08,'square',.05);return false}}
     if(d.y>=G){if(Math.random()<.15)splash(d.x,G,2);return false}return d.x<W+20&&d.x>-20});
   // enemies
-  if(toSpawn>0){spawnT-=dt;if(spawnT<=0){toSpawn--;spawnT=Math.max(.8,2.4-S.wave*.12);enemies.push(mkEnemy(S.wave>=3&&Math.random()<.3?'big':'kid'))}}
+  if(toSpawn>0){spawnT-=dt;if(spawnT<=0){toSpawn--;spawnT=Math.max(.6,1.9-S.wave*.12);enemies.push(mkEnemy(S.wave>=3&&Math.random()<.3?'big':'kid'))}}
   for(const e of enemies){if(!e.max)e.max=e.hp;
     if(e.soaked){e.soaked+=dt;e.x+=160*dt;continue}
     if(e.x>e.stop)e.x-=(e.type==='boss'?50:90+S.wave*4)*dt;
@@ -152,14 +198,17 @@ function update(dt){tt+=dt;if(flash>0)flash-=dt;
   enemies=enemies.filter(e=>!(e.soaked&&e.x>W+60));
   // water balloons
   balloons=balloons.filter(b=>{if(b.pop)return false;b.vy+=GRAV*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;const p=pbox();
+    for(const q of pals){if(b.pal!==q||q.out>0)continue;if(Math.abs(b.x-q.x)<16&&b.y>G-66&&b.y<G){q.wet+=b.big?2:1;splash(b.x,b.y,16,'#ff8ab0');snd(220,.15,'sawtooth',.04);
+      if(q.wet>=4){q.out=6;q.burst=0;floats.push({x:q.x,y:G-90,s:q.n+' got soaked!',t:0,col:'#ff8ab0'})}return false}}
     if(b.x>p.x1&&b.x<p.x2&&b.y>p.y1&&b.y<p.y2){soak+=(b.big?2:1)*(has('raincoat')?.5:1)*(driving()?.5:1);flash=.35;splash(b.x,b.y,16,'#ff8ab0');snd(180,.2,'sawtooth',.08);if(soak>=maxSoak)lose();return false}
     if(b.y>=G){splash(b.x,G,12,'#ff8ab0');snd(300,.1,'sine',.06);return false}return true});
   if(toSpawn<=0&&enemies.length===0)win();
   for(const p of parts){p.vy+=500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}parts=parts.filter(p=>p.life>0);
   for(const f of floats)f.t+=dt;floats=floats.filter(f=>f.t<1.4);}
 function ebox(e){return e.type==='boss'?{x1:e.x-60,x2:e.x+60,y1:G-80,y2:G}:e.type==='big'?{x1:e.x-18,x2:e.x+18,y1:G-86,y2:G}:{x1:e.x-14,x2:e.x+14,y1:G-66,y2:G}}
-function throwB(e){const p=pbox(),tx=(p.x1+p.x2)/2+(Math.random()-.5)*Math.max(20,90-S.wave*6),ty=p.y1+20,sx=e.x-10,sy=G-(e.type==='boss'?80:60),T=1.1+Math.random()*.4;
-  balloons.push({x:sx,y:sy,vx:(tx-sx)/T,vy:(ty-sy-.5*GRAV*T*T)/T,big:e.type==='boss',col:['#ff4d6d','#ffd23f','#7ed957','#b45cff'][Math.floor(Math.random()*4)]});snd(400,.08,'triangle',.04)}
+function throwB(e){const up=pals.filter(q=>q.out<=0),pal=up.length&&Math.random()<.5?up[Math.floor(Math.random()*up.length)]:null;
+  const p=pal?{x1:pal.x-14,x2:pal.x+14,y1:G-66}:pbox(),tx=(p.x1+p.x2)/2+(Math.random()-.5)*Math.max(20,90-S.wave*6),ty=p.y1+20,sx=e.x-10,sy=G-(e.type==='boss'?80:60),T=1.1+Math.random()*.4;
+  balloons.push({x:sx,y:sy,vx:(tx-sx)/T,vy:(ty-sy-.5*GRAV*T*T)/T,pal,big:e.type==='boss',col:['#ff4d6d','#ffd23f','#7ed957','#b45cff'][Math.floor(Math.random()*4)]});snd(400,.08,'triangle',.04)}
 function soakEnemy(e){e.soaked=.01;const coins=e.type==='boss'?60+S.wave*5:e.type==='big'?16+S.wave:8+S.wave;S.coins+=coins;
   floats.push({x:e.x,y:G-110,s:(e.type==='boss'?'BOSS SOAKED! +':'SOAKED! +')+coins,t:0,col:'#ffe082',big:1});splash(e.x,G-50,26);snd(880,.2,'square',.07);save();ui()}
 function win(){phase='over';const bonus=15+S.wave*5;S.coins+=bonus;S.wave++;S.best=Math.max(S.best,S.wave);save();ui();aim=null;
@@ -181,6 +230,17 @@ function squirtTank(x,col,face,aimA){c.fillStyle='#333';rr(x-50,G-22,100,22,11);
   c.fillStyle=col;rr(x-46,G-52,92,32,10);c.fill();c.fillStyle=col;rr(x-24,G-74,48,26,12);c.fill();
   c.save();c.translate(x,G-62);c.rotate(aimA);c.fillStyle='#24323f';rr(0,-6,58,12,6);c.fill();c.restore();
   c.fillStyle='#18b5e8';c.beginPath();c.arc(x-6,G-62,8,0,7);c.fill();c.fillStyle='#fff';c.font='14px "Lilita One",sans-serif';c.textAlign='center';c.fillText(face>0?'SQUIRT':'BOSS',x,G-30)}
+function drawPal(p){c.save();c.translate(0,p.dy);kid(p.x,62,p.col,1,p.out>0,p.shirt);
+  c.save();c.translate(p.x+6,G-42);c.rotate(p.out>0?.9:p.a);c.fillStyle='#ff8a1f';rr(0,-5,24,10,5);c.fill();c.fillStyle='#ffd23f';c.fillRect(2,-9,9,5);c.restore();
+  if(p.out<=0&&p.wet){c.fillStyle='#ff7eb6';c.fillRect(p.x-14,G-74,28*p.wet/4,5)}c.restore()}
+function drawPlane(){const m=has('megabomber');c.save();c.translate(fly.x,FLY_Y+Math.sin(tt*6)*2);c.scale(fly.dir*(m?1.25:1),m?1.25:1);c.rotate(Math.min(.12,Math.abs(fly.vx)/4000));
+  c.fillStyle='#e8541e';c.beginPath();c.moveTo(-52,-4);c.lineTo(-66,-32);c.lineTo(-46,-32);c.lineTo(-28,-8);c.fill();
+  c.fillStyle='#ff8a1f';rr(-56,-16,106,30,15);c.fill();c.fillStyle='#fff';c.fillRect(-40,2,78,5);
+  c.fillStyle='#18b5e8';rr(-26,10,48,13,6);c.fill();
+  c.fillStyle='#ffd3b0';c.beginPath();c.arc(20,-19,9,0,7);c.fill();c.fillStyle='#4a2c17';c.beginPath();c.arc(20,-22,9,Math.PI,0);c.fill();
+  c.fillStyle='#0f3550';c.fillRect(16,-22,14,5);c.fillStyle='rgba(180,235,255,.65)';c.beginPath();c.arc(20,-14,17,Math.PI,0);c.fill();
+  c.fillStyle='#c94412';rr(-20,-6,44,9,4);c.fill();
+  c.fillStyle='#24323f';c.beginPath();c.arc(51,-1,5,0,7);c.fill();c.fillStyle='rgba(36,50,63,.55)';const h=10+14*Math.abs(Math.sin(tt*40));c.beginPath();c.ellipse(55,-1,3,h,0,0,7);c.fill();c.restore()}
 function draw(){
   const sky=c.createLinearGradient(0,0,0,G);sky.addColorStop(0,'#4fc2ff');sky.addColorStop(1,'#c8f1ff');c.fillStyle=sky;c.fillRect(0,0,W,H);
   c.fillStyle='#fff3a8';c.beginPath();c.arc(860,70,40,0,7);c.fill();
@@ -194,15 +254,19 @@ function draw(){
   c.fillStyle='#0f3550';c.font='16px "Lilita One",sans-serif';c.textAlign='center';c.fillText('REFILL POOL',85,G+34);
   // me
   const n=nozzle(),a=aim?Math.atan2(aim.y-n.y,aim.x-n.x):-.2;
-  if(driving()){squirtTank(px,'#2f8f4e',1,a)}
+  for(const p of pals)if(p.dy<0)drawPal(p);
+  if(!fly){if(driving()){squirtTank(px,'#2f8f4e',1,a)}
   else{kid(px,66,'#ff8a1f',1,false,'#18b5e8');const tk=TANKS.find(t=>t.id===S.tank)||TANKS[0];c.fillStyle=tk.col;rr(px-24,G-56,12,26,5);c.fill();
-    c.save();c.translate(px+6,G-44);c.rotate(a);const g=gun();c.fillStyle=g.col;rr(0,-6,g.id==='hose'||g.id==='cannon'?34:24,12,5);c.fill();c.fillStyle='#ffd23f';c.fillRect(2,-10,10,6);c.restore()}
+    c.save();c.translate(px+6,G-44);c.rotate(a);const g=gun();c.fillStyle=g.col;rr(0,-6,g.id==='hose'||g.id==='cannon'?34:24,12,5);c.fill();c.fillStyle='#ffd23f';c.fillRect(2,-10,10,6);c.restore()}}
+  for(const p of pals)if(p.dy>0)drawPal(p);
   if(flash>0){const p=pbox();c.fillStyle=`rgba(255,138,176,${flash})`;c.fillRect(p.x1-6,p.y1-6,p.x2-p.x1+12,p.y2-p.y1+6)}
   // them
   for(const e of enemies){if(e.type==='boss'){squirtTank(e.x,e.soaked?'#8fb8d9':'#6b7a8f',-1,Math.PI+.4)}else kid(e.x,e.type==='big'?86:66,e.col,-1,e.soaked>0,'#333');
     if(!e.soaked){const b=ebox(e),w=b.x2-b.x1;c.fillStyle='rgba(15,53,80,.5)';rr(b.x1,b.y1-14,w,7,3);c.fill();c.fillStyle='#18b5e8';rr(b.x1,b.y1-14,w*(1-Math.max(0,e.hp)/e.max),7,3);c.fill();
       if(e.x<=e.stop&&e.cool<.6){c.fillStyle='#ff4d6d';c.beginPath();c.arc(e.x-14,G-(e.type==='boss'?84:62),7,0,7);c.fill()}}}
   for(const d of drops){c.fillStyle=d.col==='#2f8f4e'?'#5fd0ff':'#59c9ff';c.beginPath();c.arc(d.x,d.y,d.w>1.5?4:3,0,7);c.fill()}
+  for(const b of bombs){c.fillStyle='rgba(120,215,255,.5)';c.beginPath();c.moveTo(b.x-b.r*.8,b.y);c.lineTo(b.x,b.y-b.r*3.2);c.lineTo(b.x+b.r*.8,b.y);c.fill();c.fillStyle='#2fb4f0';c.beginPath();c.arc(b.x,b.y,b.r,0,7);c.fill();c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.arc(b.x-b.r*.35,b.y-b.r*.35,b.r*.28,0,7);c.fill()}
+  if(fly)drawPlane();
   for(const b of balloons){c.fillStyle=b.col;c.beginPath();c.ellipse(b.x,b.y,b.big?13:9,b.big?16:11,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.arc(b.x-3,b.y-4,3,0,7);c.fill()}
   for(const p of parts){c.globalAlpha=Math.min(1,p.life*2);c.fillStyle=p.col;c.beginPath();c.arc(p.x,p.y,2.6,0,7);c.fill()}c.globalAlpha=1;
   c.textAlign='center';for(const f of floats){c.globalAlpha=1-f.t/1.4;c.font=(f.big?30:20)+'px "Lilita One",sans-serif';c.lineWidth=5;c.strokeStyle='#0f3550';c.strokeText(f.s,f.x,f.y-f.t*40);c.fillStyle=f.col;c.fillText(f.s,f.x,f.y-f.t*40)}c.globalAlpha=1;
@@ -215,7 +279,7 @@ function draw(){
   c.fillStyle='#ff7eb6';rr(290,36,Math.min(150,150*soak/maxSoak),14,7);c.fill();
   c.fillStyle='#ffc93c';c.beginPath();c.arc(W-146,37,11,0,7);c.fill();c.fillStyle='#fff';c.font='22px "Lilita One",sans-serif';c.fillText(Math.floor(S.coins),W-128,45);
   if(!S.seen){c.textAlign='center';c.font='24px "Lilita One",sans-serif';c.lineWidth=6;c.strokeStyle='#0f3550';const m='Hold your finger on the screen to spray. Use ◀ ▶ to move.';c.strokeText(m,W/2+60,H-26);c.fillStyle='#fff';c.fillText(m,W/2+60,H-26)}}
-function loop(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;if(!paused)update(dt);draw();requestAnimationFrame(loop)}
+function loop(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;if(!paused)update(dt);bombBtn();draw();requestAnimationFrame(loop)}
 function size(){const w=cv.clientWidth||960,d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(w*d);cv.height=Math.round(w*H/W*d);c.setTransform(cv.width/W,0,0,cv.height/H,0,0)}
 const ro=new ResizeObserver(size);ro.observe(cv);
 
@@ -226,8 +290,9 @@ function shopHTML(){const t=shopTab;let list='';
   if(t==='guns')list=GUNS.map(g=>{const own=S.guns.includes(g.id),eq=S.gun===g.id;return`<div class="it ${eq?'eq':''}"><h3><i style="background:${g.col}"></i>${g.n}</h3><p>${g.d}</p>${bars([['Range',(g.spd-500)/400],['Power',g.rate*g.wet*g.st/240],['Streams',g.st/3]])}${eq?'<button disabled>Using it</button>':own?`<button class="ghost" data-a="useg" data-v="${g.id}">Use it</button>`:`<button data-a="buyg" data-v="${g.id}" ${S.coins<g.c?'disabled':''}>Buy · ${g.c} coins</button>`}</div>`}).join('');
   if(t==='tanks')list=TANKS.map(g=>{const own=S.tanks.includes(g.id),eq=S.tank===g.id;return`<div class="it ${eq?'eq':''}"><h3><i style="background:${g.col}"></i>${g.n}</h3><p>${g.d}</p>${bars([['Water',g.cap/550]])}${eq?'<button disabled>Using it</button>':own?`<button class="ghost" data-a="uset" data-v="${g.id}">Use it</button>`:`<button data-a="buyt" data-v="${g.id}" ${S.coins<g.c?'disabled':''}>Buy · ${g.c} coins</button>`}</div>`}).join('');
   if(t==='gear')list=GEAR.map(g=>{const own=has(g.id);return`<div class="it ${own?'eq':''}"><h3><i style="background:${g.col}"></i>${g.n}</h3><p>${g.d}</p>${own?'<button disabled>You have it</button>':`<button data-a="buyx" data-v="${g.id}" ${S.coins<g.c?'disabled':''}>Buy · ${g.c} coins</button>`}</div>`}).join('');
+  if(t==='team')list=TEAM.map((g,i)=>{const own=i<S.team,next=i===S.team;return`<div class="it ${own?'eq':''}"><h3><i style="background:${g.shirt}"></i>${g.n}</h3><p>${own?'On your team, squirting kids with you.':'Joins your team and squirts kids with you.'}</p>${own?'<button disabled>On your team</button>':`<button data-a="buyp" ${!next||S.coins<g.c?'disabled':''}>Add · ${g.c} coins</button>`}</div>`}).join('');
   return`<h2>Splash Shop</h2><p>You have <b>${Math.floor(S.coins)} coins</b>. Soak kids to earn more!</p>
-  <div class="tabs"><button class="${t==='guns'?'on':'ghost'}" data-a="tab" data-v="guns">🔫 Squirt guns</button><button class="${t==='tanks'?'on':'ghost'}" data-a="tab" data-v="tanks">🛢️ Water tanks</button><button class="${t==='gear'?'on':'ghost'}" data-a="tab" data-v="gear">🚜 Squirt Tank and gear</button></div>
+  <div class="tabs"><button class="${t==='guns'?'on':'ghost'}" data-a="tab" data-v="guns">🔫 Squirt guns</button><button class="${t==='tanks'?'on':'ghost'}" data-a="tab" data-v="tanks">🛢️ Water tanks</button><button class="${t==='gear'?'on':'ghost'}" data-a="tab" data-v="gear">🚜 Squirt Tank and gear</button><button class="${t==='team'?'on':'ghost'}" data-a="tab" data-v="team">🧒 Your team</button></div>
   <div class="items">${list}</div><div class="row"><button class="aqua" data-a="close">Back to the backyard</button></div>`}
 let afterShop=false;
 $('card').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;const buy=(L,own,cb)=>{const g=L.find(x=>x.id===v);if(g&&S.coins>=g.c){S.coins-=g.c;own.push(v);cb&&cb();save();snd(660,.2,'triangle');card(shopHTML())}};
@@ -237,6 +302,7 @@ $('card').addEventListener('click',e=>{const b=e.target.closest('button[data-a]'
   else if(a==='buyg')buy(GUNS,S.guns,()=>S.gun=v);
   else if(a==='buyt')buy(TANKS,S.tanks,()=>{S.tank=v;water=cap()});
   else if(a==='buyx')buy(GEAR,S.gear,()=>{if(v==='squirttank'){S.driving=true;water=cap()}});
+  else if(a==='buyp'){const g=TEAM[S.team];if(g&&S.coins>=g.c){S.coins-=g.c;S.team++;pals.push(mkPal(g));save();snd(660,.2,'triangle');card(shopHTML())}}
   else if(a==='useg'){S.gun=v;S.driving=false;save();card(shopHTML())}
   else if(a==='uset'){S.tank=v;water=Math.min(water,cap());save();card(shopHTML())}
   else if(a==='close'){$('ov').hidden=true;paused=false;if(afterShop){afterShop=false;startWave()}}
@@ -245,7 +311,9 @@ $('bShop').onclick=()=>{afterShop=phase==='over';aim=null;card(shopHTML())};
 $('bTank').onclick=()=>{S.driving=!S.driving;water=Math.min(water,cap());save();ui()};
 
 size();startWave();requestAnimationFrame(loop);
-if(!S.seen)card(`<h2>Squirt Gun Showdown!</h2><p>Kids are coming into your backyard with <b>water balloons</b>!</p><p><b>Hold your finger</b> on the screen to spray where you point. Spray the balloons to pop them in the air!</p><p>Use <b>◀ ▶</b> to move. When your water runs out, run back to the <b>pool</b> to refill.</p><p>Earn coins and buy squirt guns, bigger water tanks, and even a <b>Squirt Tank</b> you can drive!</p><div class="row"><button class="aqua" data-a="close">Let's get wet!</button></div>`);
+if(!S.seen)card(`<h2>Squirt Gun Showdown!</h2><p>Kids are coming into your backyard with <b>water balloons</b>!</p><p><b>Hold your finger</b> on the screen to spray where you point. Spray the balloons to pop them in the air!</p><p>Use <b>◀ ▶</b> to move. When your water runs out, run back to the <b>pool</b> to refill.</p><p>Your <b>teammates</b> squirt too. Tap <b>✈️ Water Bomber</b> to fly a plane that dumps water on everybody!</p><p>Earn coins and buy squirt guns, bigger water tanks, and even a <b>Squirt Tank</b> you can drive!</p><div class="row"><button class="aqua" data-a="close">Let's get wet!</button></div>`);
+else if(!S.news)card(`<h2>New: Water Bomber!</h2><p>Tap <b>✈️ Water Bomber</b> to fly a plane that dumps water on everybody. Slide your finger or use <b>◀ ▶</b> to steer.</p><p>You also have <b>teammates</b> now, and more kids are coming to get you! Add more teammates in the shop.</p><div class="row"><button class="aqua" data-a="close">Let's fly!</button></div>`);
+S.news=true;save();
 }
 </script>
 </body>

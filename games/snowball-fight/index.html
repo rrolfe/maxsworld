@@ -84,7 +84,8 @@ try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)S=Object.assign(S
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const has=g=>S.gear.includes(g),gun=()=>GUNS.find(g=>g.id===S.gun)||GUNS[0];
 const cv=$('cv'),c=cv.getContext('2d');
-let cols=S.cols||[[],[],[],[],[]];
+let cols=S.cols?S.cols.map(a=>a.slice()):[[],[],[],[],[]];
+const snap=()=>cols.map(a=>a.slice());
 let phase='build',blocksLeft=0,hp=5,maxHp=5,enemies=[],balls=[],eballs=[],parts=[],floats=[],aim=null,reload=0,flash=0,tt=0,last=0,shopTab='guns',paused=false;
 const flakes=Array.from({length:50},()=>({x:Math.random()*W,y:Math.random()*H,s:20+Math.random()*30,r:1+Math.random()*2}));
 
@@ -94,19 +95,32 @@ $('bMute').onclick=()=>{S.mute=!S.mute;$('bMute').textContent=S.mute?'🔇':'�
 
 /* ---------- waves ---------- */
 const blockHp=()=>has('icewall')?4:2;
-function startBuild(first){phase='build';blocksLeft=(first&&!S.cols?12:6)+(has('blocks')?3:0);maxHp=5+(has('cocoa')?2:0);hp=maxHp;balls=[];eballs=[];
+function startBuild(first){phase='build';crack=null;blocksLeft=(first&&!S.cols?12:6)+(has('blocks')?3:0);maxHp=5+(has('cocoa')?2:0);hp=maxHp;balls=[];eballs=[];
   const n=Math.min(4,2+Math.floor((S.wave-1)/2)),xs=[880,770,660,560];
   enemies=xs.slice(0,n).map((x,i)=>({x,wall:2+Math.floor(S.wave/2),wallMax:2+Math.floor(S.wave/2),hp:1+(S.wave>=4&&i%2?1:0)+(S.wave>=8?1:0),up:false,t:1+Math.random()*2,out:0,col:['#e5383b','#2a9d5c','#8e44ad','#f08c00'][i],hat:['#ffc93c','#fff','#ff7eb6','#3a86ff'][i],thrown:false}));
   ui();}
-function startFight(){if(phase!=='build')return;phase='fight';S.cols=cols;save();ui();snd(500,.2,'triangle');}
+function startFight(){if(phase!=='build')return;phase='fight';crack=null;S.cols=snap();save();ui();snd(500,.2,'triangle');}
 function ui(){$('bFight').hidden=phase!=='build';
-  $('info').innerHTML=phase==='build'?`<b>Build your fort!</b> Tap a spot on your side to stack snow blocks. <b>${blocksLeft}</b> left.`:`Wave <b>${S.wave}</b> · Using the <b>${gun().n}</b> · <b>${Math.floor(S.coins)}</b> coins`;}
+  $('info').innerHTML=phase==='build'?`<b>Build your fort!</b> Tap a spot on your side to stack snow blocks. Tap a block twice to break it. <b>${blocksLeft}</b> left.`:`Wave <b>${S.wave}</b> · Using the <b>${gun().n}</b> · <b>${Math.floor(S.coins)}</b> coins`;}
 
 /* ---------- input ---------- */
+/* Breaking blocks while you build: the first tap on a block cracks it, a second tap breaks it and you get it back.
+   Fast taps right after placing a block keep stacking, so building a tower quickly still works. */
+let crack=null,lastAdd={col:-1,t:-1e9},lastBreak=-1e9;
+function breakBlock(col,row){if(row>=cols[col].length)return;cols[col].splice(row,1);blocksLeft++;lastBreak=performance.now();lastAdd.col=-1;
+  const x=GX+(col+.5)*CW,y=G-(row+.5)*CH;splat(x,y,22);floats=floats.filter(f=>!f.tip);floats.push({x,y:y-10,s:'+1 block',t:0,col:'#ffe082'});snd(180,.18,'sawtooth',.09);ui();}
+function buildTap(e,p){const now=performance.now(),col=Math.floor((p.x-GX)/CW),row=Math.max(0,Math.floor((G-p.y)/CH));
+  if(crack&&now<crack.until&&((col===crack.col&&row===crack.row)||Math.hypot(e.clientX-crack.cx,e.clientY-crack.cy)<18)){const k=crack;crack=null;breakBlock(k.col,k.row);return}
+  if(col<0||col>=COLS||p.y>=G+10||p.y<=G-ROWS*CH-60)return;
+  const stacking=lastAdd.col===col&&now-lastAdd.t<600;
+  if(row<cols[col].length&&!stacking){crack={col,row,cx:e.clientX,cy:e.clientY,until:now+2000};floats=floats.filter(f=>!f.tip);floats.push({x:p.x,y:p.y-14,s:'Tap again!',t:0,col:'#fff',tip:1});snd(620,.06,'square',.05);return}
+  crack=null;if(now-lastBreak<350)return;
+  if(blocksLeft<=0){floats.push({x:p.x,y:p.y,s:'No blocks left!',t:0,col:'#fff'});return}
+  if(cols[col].length>=ROWS){floats.push({x:p.x,y:p.y,s:'Too tall!',t:0,col:'#fff'});return}
+  cols[col].push(blockHp());blocksLeft--;lastAdd={col,t:now};snd(300,.08,'sine',.12);ui();}
 function loc(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
 cv.addEventListener('pointerdown',e=>{if(paused)return;const p=loc(e);
-  if(phase==='build'){const col=Math.floor((p.x-GX)/CW);if(col>=0&&col<COLS&&p.y<G+10&&p.y>G-ROWS*CH-60){if(blocksLeft<=0){floats.push({x:p.x,y:p.y,s:'No blocks left!',t:0,col:'#fff'});return}
-      if(cols[col].length>=ROWS){floats.push({x:p.x,y:p.y,s:'Too tall!',t:0,col:'#fff'});return}cols[col].push(blockHp());blocksLeft--;snd(300,.08,'sine',.12);ui();}return}
+  if(phase==='build'){buildTap(e,p);return}
   if(phase!=='fight')return;aim={sx:p.x,sy:p.y,x:p.x,y:p.y};cv.setPointerCapture(e.pointerId);});
 cv.addEventListener('pointermove',e=>{if(!aim)return;const p=loc(e);aim.x=p.x;aim.y=p.y});
 cv.addEventListener('pointerup',()=>{if(!aim)return;const s=shot();aim=null;if(!s||reload>0||phase!=='fight')return;const g=gun();
@@ -150,9 +164,9 @@ function update(dt){
     if(b.y>=G){splat(b.x,G,6);return false}}return b.x>-40});
   for(const p of parts){p.vy+=500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}parts=parts.filter(p=>p.life>0);
   for(const f of floats)f.t+=dt;floats=floats.filter(f=>f.t<1.2);}
-function winWave(){phase='over';const bonus=15+S.wave*5;S.coins+=bonus;S.wave++;S.best=Math.max(S.best,S.wave);S.cols=cols;save();ui();
+function winWave(){phase='over';const bonus=15+S.wave*5;S.coins+=bonus;S.wave++;S.best=Math.max(S.best,S.wave);S.cols=snap();save();ui();
   card(`<h2>You won wave ${S.wave-1}!</h2><p>Everyone got splatted! Bonus: <b>${bonus} coins</b>.</p><p>Next wave has ${S.wave>=8?'super tough':'tougher'} kids. Fix up your fort first!</p><div class="row"><button class="blue" data-a="next">Build for wave ${S.wave}</button><button data-a="shop">Shop</button></div>`);}
-function loseWave(){phase='over';S.cols=cols;save();ui();snd(120,.5,'sawtooth',.1);
+function loseWave(){phase='over';S.cols=snap();save();ui();snd(120,.5,'sawtooth',.1);
   card(`<h2>You got snowed!</h2><p>Try wave ${S.wave} again. Build a bigger fort, or buy a better launcher in the shop.</p><div class="row"><button class="blue" data-a="next">Try again</button><button data-a="shop">Shop</button></div>`);}
 
 /* ---------- drawing ---------- */
@@ -176,6 +190,9 @@ function draw(){
   // my fort
   for(let i=0;i<COLS;i++)cols[i].forEach((bh,r)=>{const x=GX+i*CW,y=G-(r+1)*CH,ice=has('icewall');c.fillStyle=ice?(bh>2?'#bfe9ff':'#8fd3f5'):(bh>1?'#ffffff':'#dbe6f0');rr(x+1,y+1,CW-2,CH-2,6);c.fill();c.strokeStyle='#a9c6e0';c.lineWidth=2;c.stroke();
     if(bh<blockHp()){c.strokeStyle='#8aa9c7';c.beginPath();c.moveTo(x+10,y+6);c.lineTo(x+20,y+16);c.lineTo(x+14,y+24);c.stroke()}});
+  if(crack&&phase==='build'){if(performance.now()>crack.until)crack=null;else{const x=GX+crack.col*CW+Math.sin(tt*45)*1.5,y=G-(crack.row+1)*CH;
+    c.fillStyle='#ffe9c2';rr(x+1,y+1,CW-2,CH-2,6);c.fill();c.strokeStyle='#e5383b';c.lineWidth=3;c.stroke();
+    c.strokeStyle='#14305a';c.lineWidth=2;c.beginPath();c.moveTo(x+8,y+4);c.lineTo(x+19,y+13);c.lineTo(x+14,y+26);c.moveTo(x+19,y+13);c.lineTo(x+34,y+9);c.moveTo(x+17,y+18);c.lineTo(x+31,y+25);c.stroke()}}
   // me
   const pb=playerBox();kid(GX+21,feetY(),standing()?66:36,'#2f7fe0','#e5383b',1,false);
   if(flash>0){c.fillStyle=`rgba(255,255,255,${flash})`;c.fillRect(pb.x1-6,pb.y1-6,pb.x2-pb.x1+12,pb.y2-pb.y1+6)}
@@ -201,12 +218,12 @@ function draw(){
   for(let i=0;i<maxHp;i++){c.fillStyle=i<hp?'#ff4d6d':'rgba(255,255,255,.25)';const x=130+i*26,y=35;c.beginPath();c.moveTo(x,y+8);c.bezierCurveTo(x-14,y-2,x-6,y-14,x,y-5);c.bezierCurveTo(x+6,y-14,x+14,y-2,x,y+8);c.fill()}
   c.fillStyle='#ffc93c';c.beginPath();c.arc(W-146,35,11,0,7);c.fill();c.fillStyle='#fff';c.fillText(Math.floor(S.coins),W-128,43);
   if(phase==='fight'){const g=gun(),f=Math.max(0,reload)/g.rl;c.fillStyle='rgba(20,48,90,.6)';rr(GX-10,G+30,90,12,6);c.fill();c.fillStyle=f>0?'#ffc93c':'#7ee2a8';rr(GX-10,G+30,90*(1-f),12,6);c.fill()}
-  if(phase==='build'){c.textAlign='center';c.font='26px "Lilita One",sans-serif';c.lineWidth=6;c.strokeStyle='#14305a';const m=`Tap the dashed boxes to build your fort! ${blocksLeft} blocks left`;c.strokeText(m,W/2,H-24);c.fillStyle='#fff';c.fillText(m,W/2,H-24)}
+  if(phase==='build'){c.textAlign='center';c.font='26px "Lilita One",sans-serif';c.lineWidth=6;c.strokeStyle='#14305a';const m=blocksLeft>0?`Tap the dashed boxes to build your fort! ${blocksLeft} block${blocksLeft===1?'':'s'} left`:'All built! Tap a block twice to break it and move it.';c.strokeText(m,W/2,H-24);c.fillStyle='#fff';c.fillText(m,W/2,H-24)}
   else if(phase==='fight'&&S.wave===1&&balls.length+parts.length===0&&!aim){c.textAlign='center';c.font='24px "Lilita One",sans-serif';c.lineWidth=6;c.strokeStyle='#14305a';const m='Drag backward and let go to throw!';c.strokeText(m,W/2,H-24);c.fillStyle='#fff';c.fillText(m,W/2,H-24)}}
 function loop(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;if(!paused)update(dt);draw();requestAnimationFrame(loop)}
 
 /* ---------- screen size ---------- */
-function size(){const w=cv.clientWidth||960,d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(w*d);cv.height=Math.round(w*H/W*d);c.setTransform(cv.width/W,0,0,cv.height/H,0,0)}
+function size(){const w=cv.clientWidth||960,d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(w*d);cv.height=Math.round(w*H/W*d);c.setTransform(cv.width/W,0,0,cv.height/H,0,0);c.lineJoin='round'}
 const ro=new ResizeObserver(size);ro.observe(cv);
 
 /* ---------- shop and cards ---------- */
@@ -231,7 +248,7 @@ $('bShop').onclick=()=>{afterShop=phase==='over'?'next':null;aim=null;card(shopH
 $('bFight').onclick=startFight;
 
 size();startBuild(true);requestAnimationFrame(loop);
-if(!S.cols)card(`<h2>Snowball Fort Fight!</h2><p>1. <b>Build</b> your snow fort. Blocks under you make you taller, and blocks in front of you block snowballs.</p><p>2. <b>Drag backward and let go</b> to throw. Kids pop up from behind their walls, so splat them when they peek out!</p><p>3. Earn coins and buy bigger <b>snow launchers</b> in the shop.</p><div class="row"><button class="blue" data-a="close">Let's build!</button></div>`);
+if(!S.cols)card(`<h2>Snowball Fort Fight!</h2><p>1. <b>Build</b> your snow fort. Blocks under you make you taller, and blocks in front of you block snowballs. Put one in the wrong spot? <b>Tap it twice</b> to break it and get it back.</p><p>2. <b>Drag backward and let go</b> to throw. Kids pop up from behind their walls, so splat them when they peek out!</p><p>3. Earn coins and buy bigger <b>snow launchers</b> in the shop.</p><div class="row"><button class="blue" data-a="close">Let's build!</button></div>`);
 }
 </script>
 </body>

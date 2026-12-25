@@ -103,6 +103,7 @@
       <h2><span class="n">3</span>Take binder photos</h2>
       <ul class="tips">
         <li>One binder page per photo. Get the whole page in.</li>
+        <li>Loose cards? Put up to 9 in each photo and get close, so the tiny numbers show.</li>
         <li>No flash. Tilt the binder a little so there's no glare.</li>
         <li>Send your whole binder! Up to <span id="maxN">300</span> photos at a time, and you can always send more later.</li>
       </ul>
@@ -287,9 +288,15 @@ function startSend(cover){
   function step(){
     if (i >= n) { if (window.RobotStatus) RobotStatus.save(up, slug, list.map(function(p){ return p.thumb; })); return finished(name, slug, n, cover); }
     msg.textContent = cover ? 'Sending your cover… Keep this page open.' : 'Sending photo ' + (i + 1) + ' of ' + n + '… Keep this page open until it says “Got it!”';
+    sendPhoto(BIG);
+  }
+  // Big enough to read the tiny card numbers; if the mailbox can't take one that size, send that photo smaller.
+  var BIG = 2800, SMALL = 1800;
+  function sendPhoto(size){
     loadImg(list[i].file, function(img, url){
       if (!img) { i++; return step(); }
-      var data = shrink(img, 1800, 0.82).split(',')[1]; (window.URL || window.webkitURL).revokeObjectURL(url);
+      var data = shrink(img, size, 0.82).split(',')[1]; (window.URL || window.webkitURL).revokeObjectURL(url);
+      if (size > SMALL && (!data || data.length > 7e6)) return sendPhoto(SMALL);
       var qs = 'name=' + encodeURIComponent(name) + '&slug=' + slug + '&up=' + up + '&i=' + i + '&n=' + n + '&t=' + encodeURIComponent(t), tries = 0;
       (function post(){
         fetch(base + '/vault/upload?' + qs, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: data })
@@ -297,10 +304,11 @@ function startSend(cover){
           .then(function(res){
             if (res.j && res.j.ok) { i++; job.i = i; $('barI').style.width = Math.round(i / n * 100) + '%'; data = null; step(); }
             else if (res.status === 401 && res.j && res.j.why === 'ticket') { AnimalPass.forget(slug); TICKET = ''; keySlug = ''; checkName(); fail('Tap your secret animal again in step 2, then tap Keep sending.'); }
+            else if (size > SMALL && (res.status >= 500 || res.status === 413)) sendPhoto(SMALL);
             else if ((res.status >= 500 || (res.status === 429 && res.j && res.j.busy)) && ++tries < 3) setTimeout(post, 4000 * tries);
             else fail((res.j && res.j.error) || 'Something went wrong. Please try again.');
           })
-          .catch(function(){ if (++tries < 3) setTimeout(post, 1500 * tries); else fail('Couldn\'t reach the mailbox. Check the Wi-Fi and try again.'); });
+          .catch(function(){ if (size > SMALL && tries) return sendPhoto(SMALL); if (++tries < 3) setTimeout(post, 1500 * tries); else fail('Couldn\'t reach the mailbox. Check the Wi-Fi and try again.'); });
       })();
     });
   }
@@ -311,8 +319,8 @@ var timer = null;
 function finished(name, slug, n, cover){
   busy = false; job = null; $('first').disabled = $('init').disabled = false;
   if (cover) { coverPhoto = null; drawCover(); $('coverSend').textContent = '📒 Send my cover'; $('coverMsg').textContent = ''; } else photos = [];
-  var per = CFG.pagesPerHour || 40, hrs = Math.ceil(n / per);
-  $('estimate').innerHTML = n <= 5 ? 'A few photos take about <b>5 minutes</b>. Tap <b>See my binder</b> to watch the robot work!' : n <= per ? 'A binder this size takes about <b>' + Math.max(10, Math.round(n * 1.5)) + '–60 minutes</b>. Tap <b>See my binder</b> to watch the robot work!' : 'Big binder! The Card Robot does about ' + per + ' pages an hour, so yours will take about <b>' + hrs + ' hours</b>. Your cards show up as it goes.';
+  var mins = window.robotMinutes ? window.robotMinutes(n) : 3 + 6 * Math.ceil(n / 5), hrs = Math.ceil(mins / 60);
+  $('estimate').innerHTML = mins <= 60 ? 'This many photos takes about <b>' + mins + ' minutes</b>. Tap <b>See my binder</b> to watch the robot work!' : 'Big binder! This many photos takes about <b>' + hrs + ' hours</b>. Your cards show up as it goes.';
   $('form').classList.add('hidden'); $('done').classList.remove('hidden');
   $('doneBig').textContent = cover ? '✅ Got your cover, ' + name.split(' ')[0] + '!' : '✅ Got all ' + n + ' photo' + (n > 1 ? 's' : '') + ', ' + name.split(' ')[0] + '!';
   $('doneSub').textContent = cover ? 'The Card Robot checks it and puts it on the binder shelf in a few minutes.' : 'They\'re safe in the Card Mailbox.';

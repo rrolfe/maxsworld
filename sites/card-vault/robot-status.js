@@ -82,7 +82,7 @@
     // The bar moves with time, based on how many photos were sent, and never falls behind the robot's own count.
     var STAGES = [[8, '📬 Opening the mailbox…'], [20, '✂️ Cutting out each card…'], [45, '🔍 Figuring out which card it is…'], [60, '🕵️ Checking that it’s real…'], [80, '💰 Looking up what it’s worth…'], [101, '🗂️ Putting it in your binder…']];
     var last = null, ticker = null;
-    function estMs() { var n = (thumbs && thumbs.length) || mine.n || 1; return (mine.cover ? 3 : Math.max(4, 1.5 + 2.2 * n)) * 60000; }
+    function estMs() { var n = (thumbs && thumbs.length) || mine.n || 1; return (mine.cover ? 3 : window.robotMinutes ? window.robotMinutes(n) : Math.max(4, 1.5 + 2.2 * n)) * 60000; }
     function tick() {
       var bar = el.querySelector('.rs-bar'); if (!bar) return;
       var t = Date.now() - mine.sentAt, est = estMs();
@@ -92,7 +92,9 @@
       var st = STAGES[0][1]; for (var k = 0; k < STAGES.length; k++) if (pct < STAGES[k][0]) { st = STAGES[k][1]; break; }
       el.querySelector('.rs-stage').textContent = st;
       var left = Math.ceil((est - t) / 60000), ago = Math.floor(t / 60000);
-      el.querySelector('.rs-left').textContent = (left >= 1 ? 'About ' + left + ' min left' : 'Almost done…') + (ago >= 1 ? ' · sent ' + ago + ' min ago' : '');
+      var late = t > est * 1.6 + 120000; // be honest when it's running late
+      if (late) el.querySelector('.rs-stage').textContent = '🐢 This is a tricky one!';
+      el.querySelector('.rs-left').textContent = (left >= 1 ? 'About ' + left + ' min left' : late ? 'It’s taking longer than usual. Your photos are safe, and the robot keeps trying by itself' : 'Almost done…') + (ago >= 1 ? ' · sent ' + ago + ' min ago' : '');
     }
     function draw(u) {
       last = u;
@@ -102,7 +104,7 @@
           '<p class="rs-stage" style="font-size:19px">📬 Opening the mailbox…</p>' +
           '<div class="pbar"><i class="rs-bar" style="width:3%"></i></div>' +
           '<p class="rs-left" style="font-size:15px"></p>' +
-          (u && u.total ? '<p>' + (u.done || 0) + ' of about ' + u.total + ' cards done. New cards show up below as they’re added.</p>' : '') +
+          (u && u.total ? '<p>' + (u.done || 0) + ' of ' + u.total + ' photos done' + (u.added ? ', ' + u.added + ' cards added so far' : '') + '. New cards show up below as they’re added.</p>' : '') +
           '<p style="font-size:14px;color:#5a6a8a">Why does it take a while? For every card, the robot cuts it out, figures out exactly which card it is, checks that it’s real and looks up today’s price, just like a card expert. You can leave this page open: it updates by itself.</p>' +
           (u ? skips(u) : '');
       } else {

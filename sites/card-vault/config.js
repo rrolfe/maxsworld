@@ -7,9 +7,11 @@ window.VAULT_CFG = {
   // The Card Robot starts by itself as soon as all of an upload's photos arrive (any time of day).
   // Max adds his own new cards on the same page under this name; they go into Max's binder.
   maxSlug: "max-r",
-  maxPhotos: 300,     // per send (friends can always send more pages later)
-  pagesPerHour: 40    // about how many binder pages the Card Robot finishes in an hour
+  maxPhotos: 300      // per send (friends can always send more pages later)
 };
+
+/* About how many minutes the Card Robot needs for n photos. It does 5 photos at a time. */
+window.robotMinutes = function (n) { return 3 + 6 * Math.ceil(n / 5); };
 
 /* What the Card Robot is up to after photos are sent (it starts right away now). */
 window.robotSoon = function () {

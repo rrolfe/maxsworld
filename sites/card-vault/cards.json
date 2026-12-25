@@ -4964,6 +4964,2163 @@
       "fun": "So many tiny mice! Can you count them all? Pikachu is hiding there too.",
       "added": "2026-12-25",
       "note": ""
+    },
+    {
+      "id": "30th-celebration-43",
+      "name": "Pikachu",
+      "set": "30th Celebration",
+      "number": "043/128",
+      "year": 2026,
+      "type": "Lightning",
+      "rarity": "Pikachu Rare",
+      "rarityKey": "rare",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-43.jpg",
+      "value": 1.72,
+      "source": "PokePrices (ungraded)",
+      "sourceUrl": "",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 1.72
+        }
+      ],
+      "fun": "Pikachu is having a yummy fruit party! There are 30 different Pikachu cards in this set.",
+      "added": "2026-12-25",
+      "note": "Needs a check: the glare makes it hard to tell which of the 30 Pikachu this is."
+    },
+    {
+      "id": "30th-celebration-55",
+      "name": "Zapdos",
+      "set": "30th Celebration",
+      "number": "055/128",
+      "year": 2026,
+      "type": "Lightning",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-55.jpg",
+      "value": 1.12,
+      "source": "PokePrices (ungraded)",
+      "sourceUrl": "",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 1.12
+        }
+      ],
+      "fun": "Zapdos is a legendary bird that crackles with lightning!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "30th-celebration-62",
+      "name": "Miraidon",
+      "set": "30th Celebration",
+      "number": "062/128",
+      "year": 2026,
+      "type": "Lightning",
+      "rarity": "Rare",
+      "rarityKey": "rare",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-62.jpg",
+      "value": 1.54,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-30th-celebration/miraidon-62",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 1.54
+        }
+      ],
+      "fun": "Miraidon is like a robot dragon from the future!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "mega-energy-12-2",
+      "name": "Basic Lightning Energy",
+      "set": "Mega Evolution Energy",
+      "number": "012",
+      "year": 2026,
+      "type": "Energy",
+      "rarity": "Basic Energy",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/mega-energy-12-2.jpg",
+      "value": null,
+      "source": "",
+      "sourceUrl": "",
+      "checked": "",
+      "history": [],
+      "fun": "This shiny energy has a rainbow Pikachu stamp for Pokémon's 30th birthday!",
+      "added": "2026-12-25",
+      "note": "Needs a check: the tiny card number was too small to read.",
+      "noPrice": true
+    },
+    {
+      "id": "perfect-order-50-2",
+      "name": "Gengar",
+      "set": "Perfect Order",
+      "number": "050/088",
+      "year": 2026,
+      "type": "Darkness",
+      "rarity": "Rare",
+      "rarityKey": "rare",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-50-2.jpg",
+      "value": 1.7,
+      "source": "PokePrices (ungraded)",
+      "sourceUrl": "",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 1.7
+        }
+      ],
+      "fun": "Sneaky Gengar can hop back into your hand when it gets knocked out!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "mega-energy-1",
+      "name": "Basic Grass Energy",
+      "set": "Mega Evolution Energy",
+      "number": "001",
+      "year": 2025,
+      "type": "Energy",
+      "rarity": "Basic Energy",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/mega-energy-1.jpg",
+      "value": null,
+      "source": "",
+      "sourceUrl": "",
+      "checked": "",
+      "history": [],
+      "fun": "Grass Energy helps your Grass Pokémon use their attacks!",
+      "added": "2026-12-25",
+      "note": "Needs a check: the tiny card number was too small to read.",
+      "noPrice": true
+    },
+    {
+      "id": "perfect-order-19-2",
+      "name": "Dewgong",
+      "set": "Perfect Order",
+      "number": "019/088",
+      "year": 2026,
+      "type": "Water",
+      "rarity": "Rare",
+      "rarityKey": "rare",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-19-2.jpg",
+      "value": 0.4,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/dewgong-19",
+      "checked": "2026-12-05",
+      "history": [
+        {
+          "d": "2026-12-05",
+          "v": 0.4
+        }
+      ],
+      "fun": "Dewgong loves swimming in icy cold water!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "mega-energy-4",
+      "name": "Basic Lightning Energy",
+      "set": "Mega Evolution Energy",
+      "number": "004",
+      "year": 2025,
+      "type": "Energy",
+      "rarity": "Basic Energy",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/mega-energy-4.jpg",
+      "value": null,
+      "source": "",
+      "sourceUrl": "",
+      "checked": "",
+      "history": [],
+      "fun": "Zap! Lightning Energy powers up your Lightning Pokémon.",
+      "added": "2026-12-25",
+      "note": "Needs a check: the tiny card number was too small to read.",
+      "noPrice": true
+    },
+    {
+      "id": "perfect-order-75",
+      "name": "Jacinthe",
+      "set": "Perfect Order",
+      "number": "075/088",
+      "year": 2026,
+      "type": "Trainer",
+      "rarity": "Uncommon",
+      "rarityKey": "uncommon",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-75.jpg",
+      "value": 0.23,
+      "source": "PokePrices (ungraded)",
+      "sourceUrl": "",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.23
+        }
+      ],
+      "fun": "Jacinthe is a fancy Trainer who helps heal your Pokémon.",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-45",
+      "name": "Tyrantrum",
+      "set": "Perfect Order",
+      "number": "045/088",
+      "year": 2026,
+      "type": "Fighting",
+      "rarity": "Rare",
+      "rarityKey": "rare",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-45.jpg",
+      "value": 0.23,
+      "source": "Pikawiz (near mint)",
+      "sourceUrl": "",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.23
+        }
+      ],
+      "fun": "Tyrantrum is a giant dinosaur Pokémon with mighty jaws!",
+      "added": "2026-12-25",
+      "note": "Needs a check: price sites do not agree about this card's price."
+    },
+    {
+      "id": "perfect-order-8",
+      "name": "Spewpa",
+      "set": "Perfect Order",
+      "number": "008/088",
+      "year": 2026,
+      "type": "Grass",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-8.jpg",
+      "value": 0.21,
+      "source": "PokePrices (ungraded)",
+      "sourceUrl": "",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.21
+        }
+      ],
+      "fun": "Spewpa is snuggled in fluff. One day it will turn into Vivillon!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-76",
+      "name": "Judge",
+      "set": "Perfect Order",
+      "number": "076/088",
+      "year": 2026,
+      "type": "Trainer",
+      "rarity": "Uncommon",
+      "rarityKey": "uncommon",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-76.jpg",
+      "value": 0.62,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/console/pokemon-perfect-order",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.62
+        }
+      ],
+      "fun": "The Judge makes both players shuffle and draw new cards!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-66",
+      "name": "Fletchling",
+      "set": "Perfect Order",
+      "number": "066/088",
+      "year": 2026,
+      "type": "Colorless",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-66.jpg",
+      "value": 0.11,
+      "source": "Pokemon Price Tracker (market)",
+      "sourceUrl": "",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.11
+        }
+      ],
+      "fun": "Fletchling is a tiny bird that loves to chirp!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-57",
+      "name": "Doublade",
+      "set": "Perfect Order",
+      "number": "057/088",
+      "year": 2026,
+      "type": "Metal",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-57.jpg",
+      "value": 0.14,
+      "source": "Pokemon Price Tracker (market)",
+      "sourceUrl": "",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.14
+        }
+      ],
+      "fun": "Doublade is two swords that fight as a team!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-52",
+      "name": "Drapion",
+      "set": "Perfect Order",
+      "number": "052/088",
+      "year": 2026,
+      "type": "Darkness",
+      "rarity": "Uncommon",
+      "rarityKey": "uncommon",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-52.jpg",
+      "value": 0.13,
+      "source": "Pokemon Price Tracker (market)",
+      "sourceUrl": "",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.13
+        }
+      ],
+      "fun": "Drapion has big claws and a strong, pokey tail!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-85",
+      "name": "Tarragon",
+      "set": "Perfect Order",
+      "number": "085/088",
+      "year": 2026,
+      "type": "Trainer",
+      "rarity": "Uncommon",
+      "rarityKey": "uncommon",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-85.jpg",
+      "value": 0.18,
+      "source": "Pokemon Price Tracker (market)",
+      "sourceUrl": "",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.18
+        }
+      ],
+      "fun": "Tarragon is a helper card that gets cards back for you.",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-82-2",
+      "name": "Pokémon Catcher",
+      "set": "Perfect Order",
+      "number": "082/088",
+      "year": 2026,
+      "type": "Trainer",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-82-2.jpg",
+      "value": 0.21,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/pokemon-catcher-82",
+      "checked": "2026-12-05",
+      "history": [
+        {
+          "d": "2026-12-05",
+          "v": 0.21
+        }
+      ],
+      "fun": "Flip a coin and you might grab a new Pokémon to battle!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-64-2",
+      "name": "Bunnelby",
+      "set": "Perfect Order",
+      "number": "064/088",
+      "year": 2026,
+      "type": "Colorless",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-64-2.jpg",
+      "value": 0.08,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/bunnelby-64",
+      "checked": "2026-12-05",
+      "history": [
+        {
+          "d": "2026-12-05",
+          "v": 0.08
+        }
+      ],
+      "fun": "Bunnelby can dig with its big, strong ears!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-49",
+      "name": "Haunter",
+      "set": "Perfect Order",
+      "number": "049/088",
+      "year": 2026,
+      "type": "Darkness",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-49.jpg",
+      "value": 0.17,
+      "source": "Pokemon Price Tracker (market)",
+      "sourceUrl": "",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.17
+        }
+      ],
+      "fun": "Haunter is a spooky ghost that floats around!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-56",
+      "name": "Honedge",
+      "set": "Perfect Order",
+      "number": "056/088",
+      "year": 2026,
+      "type": "Metal",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-56.jpg",
+      "value": 0.09,
+      "source": "Pokemon Price Tracker (market)",
+      "sourceUrl": "",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.09
+        }
+      ],
+      "fun": "Honedge is a Pokémon shaped like a sword!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-30",
+      "name": "Clefairy",
+      "set": "Perfect Order",
+      "number": "030/088",
+      "year": 2026,
+      "type": "Psychic",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-30.jpg",
+      "value": 0.17,
+      "source": "Pokemon Price Tracker (market)",
+      "sourceUrl": "",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.17
+        }
+      ],
+      "fun": "Clefairy is a sweet pink Pokémon that loves the moon!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-51-2",
+      "name": "Skorupi",
+      "set": "Perfect Order",
+      "number": "051/088",
+      "year": 2026,
+      "type": "Darkness",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-51-2.jpg",
+      "value": 0.07,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/skorupi-51",
+      "checked": "2026-12-05",
+      "history": [
+        {
+          "d": "2026-12-05",
+          "v": 0.07
+        }
+      ],
+      "fun": "Skorupi is a little scorpion with a poison jab!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-64-3",
+      "name": "Bunnelby",
+      "set": "Perfect Order",
+      "number": "064/088",
+      "year": 2026,
+      "type": "Colorless",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-64-3.jpg",
+      "value": 0.08,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/bunnelby-64",
+      "checked": "2026-12-05",
+      "history": [
+        {
+          "d": "2026-12-05",
+          "v": 0.08
+        }
+      ],
+      "fun": "A second Bunnelby! Its ears work like shovels.",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-68-2",
+      "name": "Antique Jaw Fossil",
+      "set": "Perfect Order",
+      "number": "068/088",
+      "year": 2026,
+      "type": "Trainer",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-68-2.jpg",
+      "value": 0.48,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/antique-jaw-fossil-68",
+      "checked": "2026-12-05",
+      "history": [
+        {
+          "d": "2026-12-05",
+          "v": 0.48
+        }
+      ],
+      "fun": "This old fossil can turn into a dinosaur Pokémon!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-35",
+      "name": "Spritzee",
+      "set": "Perfect Order",
+      "number": "035/088",
+      "year": 2026,
+      "type": "Psychic",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-35.jpg",
+      "value": 0.17,
+      "source": "Pokemon Price Tracker (market)",
+      "sourceUrl": "",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.17
+        }
+      ],
+      "fun": "Spritzee is a little bird that smells like perfume!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-84-2",
+      "name": "Rosa's Encouragement",
+      "set": "Perfect Order",
+      "number": "084/088",
+      "year": 2026,
+      "type": "Trainer",
+      "rarity": "Uncommon",
+      "rarityKey": "uncommon",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-84-2.jpg",
+      "value": 0.53,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/search-products?q=Rosa%27s+Encouragement+84+Perfect+Order&type=prices",
+      "checked": "2026-12-05",
+      "history": [
+        {
+          "d": "2026-12-05",
+          "v": 0.53
+        }
+      ],
+      "fun": "Rosa cheers your Pokémon on when you are behind!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-43-2",
+      "name": "Barbaracle",
+      "set": "Perfect Order",
+      "number": "043/088",
+      "year": 2026,
+      "type": "Fighting",
+      "rarity": "Uncommon",
+      "rarityKey": "uncommon",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-43-2.jpg",
+      "value": 0.45,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/barbaracle-43",
+      "checked": "2026-12-05",
+      "history": [
+        {
+          "d": "2026-12-05",
+          "v": 0.45
+        }
+      ],
+      "fun": "Barbaracle has lots of hands that all work together!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-67",
+      "name": "Furfrou",
+      "set": "Perfect Order",
+      "number": "067/088",
+      "year": 2026,
+      "type": "Colorless",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-67.jpg",
+      "value": 0.09,
+      "source": "Pokemon Price Tracker (market)",
+      "sourceUrl": "",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.09
+        }
+      ],
+      "fun": "Furfrou is a fluffy poodle Pokémon with a fancy haircut!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-9-2",
+      "name": "Vivillon",
+      "set": "Perfect Order",
+      "number": "009/088",
+      "year": 2026,
+      "type": "Grass",
+      "rarity": "Uncommon",
+      "rarityKey": "uncommon",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-9-2.jpg",
+      "value": 0.36,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/vivillon-9",
+      "checked": "2026-12-05",
+      "history": [
+        {
+          "d": "2026-12-05",
+          "v": 0.36
+        }
+      ],
+      "fun": "Vivillon has big, colorful butterfly wings!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-36",
+      "name": "Aromatisse",
+      "set": "Perfect Order",
+      "number": "036/088",
+      "year": 2026,
+      "type": "Psychic",
+      "rarity": "Uncommon",
+      "rarityKey": "uncommon",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-36.jpg",
+      "value": 0.14,
+      "source": "Pokemon Price Tracker (market)",
+      "sourceUrl": "",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.14
+        }
+      ],
+      "fun": "Aromatisse makes yummy smells that power its moves!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-44",
+      "name": "Tyrunt",
+      "set": "Perfect Order",
+      "number": "044/088",
+      "year": 2026,
+      "type": "Fighting",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-44.jpg",
+      "value": 0.14,
+      "source": "Pokemon Price Tracker (market)",
+      "sourceUrl": "",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.14
+        }
+      ],
+      "fun": "Tyrunt is a baby dinosaur Pokémon with big jaws!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "mega-energy-2",
+      "name": "Basic Fire Energy",
+      "set": "Mega Evolution Energy",
+      "number": "002",
+      "year": 2025,
+      "type": "Energy",
+      "rarity": "Basic Energy",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/mega-energy-2.jpg",
+      "value": null,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "",
+      "history": [],
+      "fun": "Fire Energy powers up your Fire Pokémon!",
+      "added": "2026-12-25",
+      "note": "Needs a check: which Energy set this is from.",
+      "noPrice": true
+    },
+    {
+      "id": "perfect-order-14",
+      "name": "Talonflame",
+      "set": "Perfect Order",
+      "number": "014/088",
+      "year": 2026,
+      "type": "Fire",
+      "rarity": "Uncommon",
+      "rarityKey": "uncommon",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-14.jpg",
+      "value": 0.21,
+      "source": "Pokemon Price Tracker (market)",
+      "sourceUrl": "",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.21
+        }
+      ],
+      "fun": "Talonflame is a super fast fire bird!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-6",
+      "name": "Serperior",
+      "set": "Perfect Order",
+      "number": "006/088",
+      "year": 2026,
+      "type": "Grass",
+      "rarity": "Rare",
+      "rarityKey": "rare",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-6.jpg",
+      "value": 0.16,
+      "source": "Pokemon Price Tracker (market)",
+      "sourceUrl": "",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.16
+        }
+      ],
+      "fun": "Serperior is a royal snake that soaks up sunshine!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-3",
+      "name": "Shaymin",
+      "set": "Perfect Order",
+      "number": "003/088",
+      "year": 2026,
+      "type": "Grass",
+      "rarity": "Uncommon",
+      "rarityKey": "uncommon",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-3.jpg",
+      "value": 0.14,
+      "source": "Pokemon Price Tracker (market)",
+      "sourceUrl": "",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.14
+        }
+      ],
+      "fun": "Shaymin carries flowers and loves to share them!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-35-2",
+      "name": "Spritzee",
+      "set": "Perfect Order",
+      "number": "035/088",
+      "year": 2026,
+      "type": "Psychic",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-35-2.jpg",
+      "value": 0.17,
+      "source": "Pokemon Price Tracker (market)",
+      "sourceUrl": "",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.17
+        }
+      ],
+      "fun": "Two Spritzees! This one has a sweet scent.",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-25",
+      "name": "Volcanion",
+      "set": "Perfect Order",
+      "number": "025/088",
+      "year": 2026,
+      "type": "Water",
+      "rarity": "Uncommon",
+      "rarityKey": "uncommon",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-25.jpg",
+      "value": 0.13,
+      "source": "Pokemon Price Tracker (market)",
+      "sourceUrl": "",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.13
+        }
+      ],
+      "fun": "Volcanion can blast out clouds of hot steam!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-1",
+      "name": "Spinarak",
+      "set": "Perfect Order",
+      "number": "001/088",
+      "year": 2026,
+      "type": "Grass",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-1.jpg",
+      "value": 0.21,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/spinarak-1",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.21
+        }
+      ],
+      "fun": "Spinarak spins sticky thread to catch its snacks!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-1-2",
+      "name": "Spinarak",
+      "set": "Perfect Order",
+      "number": "001/088",
+      "year": 2026,
+      "type": "Grass",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-1-2.jpg",
+      "value": 0.21,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/spinarak-1",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.21
+        }
+      ],
+      "fun": "Spinarak spins sticky thread to catch its snacks!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-78",
+      "name": "Lumiose Galette",
+      "set": "Perfect Order",
+      "number": "078/088",
+      "year": 2026,
+      "type": "Trainer",
+      "rarity": "Uncommon",
+      "rarityKey": "uncommon",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-78.jpg",
+      "value": 0.24,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/lumiose-galette-78",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.24
+        }
+      ],
+      "fun": "A yummy treat from Lumiose City that helps your Pokémon feel better!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-1-3",
+      "name": "Spinarak",
+      "set": "Perfect Order",
+      "number": "001/088",
+      "year": 2026,
+      "type": "Grass",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-1-3.jpg",
+      "value": 0.21,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/spinarak-1",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.21
+        }
+      ],
+      "fun": "Spinarak spins sticky thread to catch its snacks!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-26",
+      "name": "Shinx",
+      "set": "Perfect Order",
+      "number": "026/088",
+      "year": 2026,
+      "type": "Lightning",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-26.jpg",
+      "value": 0.4,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/shinx-26",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.4
+        }
+      ],
+      "fun": "Shinx has fur that sparks with electricity!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-57-2",
+      "name": "Doublade",
+      "set": "Perfect Order",
+      "number": "057/088",
+      "year": 2026,
+      "type": "Metal",
+      "rarity": "Uncommon",
+      "rarityKey": "uncommon",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-57-2.jpg",
+      "value": 0.16,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/doublade-57",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.16
+        }
+      ],
+      "fun": "Doublade is two swords that fight as a team!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "30th-celebration-116",
+      "name": "Eevee",
+      "set": "30th Celebration",
+      "number": "116/128",
+      "year": 2026,
+      "type": "Colorless",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-116.jpg",
+      "value": 1.52,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-30th-celebration/eevee-116",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 1.52
+        }
+      ],
+      "fun": "This Eevee has a Pikachu stamp for Pokémon's 30th birthday!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "30th-celebration-116-2",
+      "name": "Eevee",
+      "set": "30th Celebration",
+      "number": "116/128",
+      "year": 2026,
+      "type": "Colorless",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-116-2.jpg",
+      "value": 1.52,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-30th-celebration/eevee-116",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 1.52
+        }
+      ],
+      "fun": "This Eevee has a Pikachu stamp for Pokémon's 30th birthday!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-44-2",
+      "name": "Tyrunt",
+      "set": "Perfect Order",
+      "number": "044/088",
+      "year": 2026,
+      "type": "Fighting",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-44-2.jpg",
+      "value": 0.32,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/tyrunt-44",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.32
+        }
+      ],
+      "fun": "Tyrunt is a baby dinosaur Pokémon with a very big jaw!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "mega-energy-8-3",
+      "name": "Basic Metal Energy",
+      "set": "Mega Evolution Energy",
+      "number": "008",
+      "year": 2025,
+      "type": "Energy",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/mega-energy-8-3.jpg",
+      "value": null,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "",
+      "history": [],
+      "fun": "Metal Energy powers up your shiny steel Pokémon!",
+      "added": "2026-12-25",
+      "note": "",
+      "noPrice": true
+    },
+    {
+      "id": "perfect-order-61-4",
+      "name": "Raticate",
+      "set": "Perfect Order",
+      "number": "061/088",
+      "year": 2026,
+      "type": "Colorless",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-61-4.jpg",
+      "value": 0.25,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/raticate-61",
+      "checked": "2026-12-05",
+      "history": [
+        {
+          "d": "2026-12-05",
+          "v": 0.25
+        }
+      ],
+      "fun": "Raticate has super strong teeth!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-43-3",
+      "name": "Barbaracle",
+      "set": "Perfect Order",
+      "number": "043/088",
+      "year": 2026,
+      "type": "Fighting",
+      "rarity": "Uncommon",
+      "rarityKey": "uncommon",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-43-3.jpg",
+      "value": 0.45,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/barbaracle-43",
+      "checked": "2026-12-05",
+      "history": [
+        {
+          "d": "2026-12-05",
+          "v": 0.45
+        }
+      ],
+      "fun": "Barbaracle is lots of little buddies working as one!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-33",
+      "name": "Espurr",
+      "set": "Perfect Order",
+      "number": "033/088",
+      "year": 2026,
+      "type": "Psychic",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-33.jpg",
+      "value": 0.4,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/espurr-33",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.4
+        }
+      ],
+      "fun": "Espurr has big eyes and hidden mind powers!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-11",
+      "name": "Dartrix",
+      "set": "Perfect Order",
+      "number": "011/088",
+      "year": 2026,
+      "type": "Grass",
+      "rarity": "Uncommon",
+      "rarityKey": "uncommon",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-11.jpg",
+      "value": 0.32,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/dartrix-11",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.32
+        }
+      ],
+      "fun": "Dartrix throws sharp feathers like darts!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-60",
+      "name": "Rattata",
+      "set": "Perfect Order",
+      "number": "060/088",
+      "year": 2026,
+      "type": "Colorless",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-60.jpg",
+      "value": 0.15,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/rattata-60",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.15
+        }
+      ],
+      "fun": "Rattata can chew on almost anything!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "mega-energy-2-2",
+      "name": "Basic Fire Energy",
+      "set": "Mega Evolution Energy",
+      "number": "002",
+      "year": 2025,
+      "type": "Energy",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/mega-energy-2-2.jpg",
+      "value": null,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "",
+      "history": [],
+      "fun": "Fire Energy helps your fiery Pokémon blaze!",
+      "added": "2026-12-25",
+      "note": "",
+      "noPrice": true
+    },
+    {
+      "id": "perfect-order-84-3",
+      "name": "Rosa's Encouragement",
+      "set": "Perfect Order",
+      "number": "084/088",
+      "year": 2026,
+      "type": "Trainer",
+      "rarity": "Uncommon",
+      "rarityKey": "uncommon",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-84-3.jpg",
+      "value": 0.53,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/search-products?q=Rosa%27s+Encouragement+84+Perfect+Order&type=prices",
+      "checked": "2026-12-05",
+      "history": [
+        {
+          "d": "2026-12-05",
+          "v": 0.53
+        }
+      ],
+      "fun": "Rosa cheers on your Pokémon when you are behind!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-56-2",
+      "name": "Honedge",
+      "set": "Perfect Order",
+      "number": "056/088",
+      "year": 2026,
+      "type": "Metal",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-56-2.jpg",
+      "value": 0.09,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/honedge-56",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.09
+        }
+      ],
+      "fun": "Honedge is a sword that is alive!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-68-3",
+      "name": "Antique Jaw Fossil",
+      "set": "Perfect Order",
+      "number": "068/088",
+      "year": 2026,
+      "type": "Trainer",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-68-3.jpg",
+      "value": 0.48,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/antique-jaw-fossil-68",
+      "checked": "2026-12-05",
+      "history": [
+        {
+          "d": "2026-12-05",
+          "v": 0.48
+        }
+      ],
+      "fun": "This old fossil can turn into Tyrunt!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-45-2",
+      "name": "Tyrantrum",
+      "set": "Perfect Order",
+      "number": "045/088",
+      "year": 2026,
+      "type": "Fighting",
+      "rarity": "Rare",
+      "rarityKey": "holo",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-45-2.jpg",
+      "value": 0.81,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/tyrantrum-holo-45",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.81
+        }
+      ],
+      "fun": "Tyrantrum is a mighty dinosaur king, and this card is shiny!",
+      "added": "2026-12-25",
+      "note": "Needs a check: price is for the holo version."
+    },
+    {
+      "id": "perfect-order-7",
+      "name": "Scatterbug",
+      "set": "Perfect Order",
+      "number": "007/088",
+      "year": 2026,
+      "type": "Grass",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-7.jpg",
+      "value": 0.1,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/scatterbug-7",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.1
+        }
+      ],
+      "fun": "Scatterbug is a tiny bug that grows up to be Vivillon!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-36-2",
+      "name": "Aromatisse",
+      "set": "Perfect Order",
+      "number": "036/088",
+      "year": 2026,
+      "type": "Psychic",
+      "rarity": "Uncommon",
+      "rarityKey": "uncommon",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-36-2.jpg",
+      "value": 0.2,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/aromatisse-36",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.2
+        }
+      ],
+      "fun": "Aromatisse smells like fancy perfume!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-32",
+      "name": "Mawile",
+      "set": "Perfect Order",
+      "number": "032/088",
+      "year": 2026,
+      "type": "Psychic",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-32.jpg",
+      "value": 0.17,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/mawile-32",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.17
+        }
+      ],
+      "fun": "Mawile has a giant second mouth on its head!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "perfect-order-27",
+      "name": "Luxio",
+      "set": "Perfect Order",
+      "number": "027/088",
+      "year": 2026,
+      "type": "Lightning",
+      "rarity": "Uncommon",
+      "rarityKey": "uncommon",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/perfect-order-27.jpg",
+      "value": 0.27,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-perfect-order/luxio-27",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.27
+        }
+      ],
+      "fun": "Luxio has claws that crackle with electricity!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "30th-celebration-116-3",
+      "name": "Eevee",
+      "set": "30th Celebration",
+      "number": "116/128",
+      "year": 2026,
+      "type": "Colorless",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-116-3.jpg",
+      "value": 1.52,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-30th-celebration/eevee-116",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 1.52
+        }
+      ],
+      "fun": "This Eevee has a Pikachu stamp for Pokémon's 30th birthday!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "30th-celebration-116-4",
+      "name": "Eevee",
+      "set": "30th Celebration",
+      "number": "116/128",
+      "year": 2026,
+      "type": "Colorless",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-116-4.jpg",
+      "value": 1.52,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-30th-celebration/eevee-116",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 1.52
+        }
+      ],
+      "fun": "This Eevee has a Pikachu stamp for Pokémon's 30th birthday!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "mega-evolution-energy-12",
+      "name": "Basic Lightning Energy",
+      "set": "Mega Evolution Energy",
+      "number": "012",
+      "year": 2026,
+      "type": "Energy",
+      "rarity": "Holo Energy",
+      "rarityKey": "holo",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/mega-evolution-energy-12.jpg",
+      "value": null,
+      "source": "",
+      "sourceUrl": "https://www.pricecharting.com/console/pokemon-mega-evolution-energy",
+      "checked": "2026-12-25",
+      "history": [],
+      "fun": "A shiny Lightning Energy with a rainbow Pikachu on it!",
+      "added": "2026-12-25",
+      "note": "",
+      "noPrice": true
+    },
+    {
+      "id": "30th-celebration-53",
+      "name": "Pikachu ex",
+      "set": "30th Celebration",
+      "number": "053/128",
+      "year": 2026,
+      "type": "Lightning",
+      "rarity": "Double Rare",
+      "rarityKey": "double",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-53.jpg",
+      "value": 1.33,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-30th-celebration/pikachu-ex-53",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 1.33
+        }
+      ],
+      "fun": "A super strong Pikachu with 190 HP! It can call its friends with a parade.",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "30th-celebration-25",
+      "name": "Pikachu",
+      "set": "30th Celebration",
+      "number": "025/128",
+      "year": 2026,
+      "type": "Lightning",
+      "rarity": "Pikachu Rare",
+      "rarityKey": "rare",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-25.jpg",
+      "value": 1.84,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-30th-celebration/pikachu-25",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 1.84
+        }
+      ],
+      "fun": "A sparkly Pikachu from the big 30th birthday set!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "30th-celebration-119-2",
+      "name": "Snorlax",
+      "set": "30th Celebration",
+      "number": "119/128",
+      "year": 2026,
+      "type": "Colorless",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-119-2.jpg",
+      "value": 1.82,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-30th-celebration/snorlax-119",
+      "checked": "2026-12-05",
+      "history": [
+        {
+          "d": "2026-12-05",
+          "v": 1.82
+        }
+      ],
+      "fun": "Snorlax loves to nap, even during battles!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "30th-celebration-79",
+      "name": "Cosmoem",
+      "set": "30th Celebration",
+      "number": "079/128",
+      "year": 2026,
+      "type": "Psychic",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-79.jpg",
+      "value": 0.99,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-30th-celebration/cosmoem-79",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.99
+        }
+      ],
+      "fun": "Cosmoem is a tiny star shell that will grow into something huge.",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "30th-celebration-78",
+      "name": "Cosmog",
+      "set": "30th Celebration",
+      "number": "078/128",
+      "year": 2026,
+      "type": "Psychic",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-78.jpg",
+      "value": 0.77,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-30th-celebration/cosmog-78",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.77
+        }
+      ],
+      "fun": "Cosmog looks like a little cloud from space!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "30th-celebration-158",
+      "name": "Mew ex",
+      "set": "30th Celebration",
+      "number": "158/128",
+      "year": 2026,
+      "type": "Psychic",
+      "rarity": "Futuristic Rare",
+      "rarityKey": "secret",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-158.jpg",
+      "value": 30.99,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-30th-celebration/mew-ex-158",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 30.99
+        }
+      ],
+      "fun": "Wow! A very rare shiny Mew with rainbow colors. This is a big treasure!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "mega-evolution-energy-15",
+      "name": "Basic Darkness Energy",
+      "set": "Mega Evolution Energy",
+      "number": "015",
+      "year": 2026,
+      "type": "Energy",
+      "rarity": "Holo Energy",
+      "rarityKey": "holo",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/mega-evolution-energy-15.jpg",
+      "value": null,
+      "source": "",
+      "sourceUrl": "https://www.pricecharting.com/console/pokemon-mega-evolution-energy",
+      "checked": "2026-12-25",
+      "history": [],
+      "fun": "A dark moon Energy with a rainbow Pikachu on it!",
+      "added": "2026-12-25",
+      "note": "",
+      "noPrice": true
+    },
+    {
+      "id": "30th-celebration-32",
+      "name": "Pikachu",
+      "set": "30th Celebration",
+      "number": "032/128",
+      "year": 2026,
+      "type": "Lightning",
+      "rarity": "Pikachu Rare",
+      "rarityKey": "rare",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-32.jpg",
+      "value": 1.5,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-30th-celebration/pikachu-32",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 1.5
+        }
+      ],
+      "fun": "This Pikachu is zooming through a starry sky!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "30th-celebration-55-2",
+      "name": "Zapdos",
+      "set": "30th Celebration",
+      "number": "055/128",
+      "year": 2026,
+      "type": "Lightning",
+      "rarity": "Rare",
+      "rarityKey": "rare",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-55-2.jpg",
+      "value": 0.96,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-30th-celebration/zapdos-55",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.96
+        }
+      ],
+      "fun": "Zapdos is a legendary bird that makes lightning!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "30th-celebration-19",
+      "name": "Kyogre",
+      "set": "30th Celebration",
+      "number": "019/128",
+      "year": 2026,
+      "type": "Water",
+      "rarity": "Rare",
+      "rarityKey": "rare",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-19.jpg",
+      "value": 1.08,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-30th-celebration/kyogre-19",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 1.08
+        }
+      ],
+      "fun": "Kyogre is a giant legendary Pokémon that rules the sea.",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "30th-celebration-97",
+      "name": "Deino",
+      "set": "30th Celebration",
+      "number": "097/128",
+      "year": 2026,
+      "type": "Darkness",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-97.jpg",
+      "value": 1.05,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-30th-celebration/deino-97",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 1.05
+        }
+      ],
+      "fun": "Deino is a little dragon that bumps into things to explore.",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "30th-celebration-77",
+      "name": "Comfey",
+      "set": "30th Celebration",
+      "number": "077/128",
+      "year": 2026,
+      "type": "Psychic",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-77.jpg",
+      "value": 1.05,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-30th-celebration/comfey-77",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 1.05
+        }
+      ],
+      "fun": "Comfey carries pretty flowers that smell nice.",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "30th-celebration-137",
+      "name": "Chandelure",
+      "set": "30th Celebration",
+      "number": "137/128",
+      "year": 2026,
+      "type": "Psychic",
+      "rarity": "Illustration Rare",
+      "rarityKey": "ir",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-137.jpg",
+      "value": 2.0,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-30th-celebration/chandelure-137",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 2.0
+        }
+      ],
+      "fun": "A glowing lamp ghost with a special full picture!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "30th-celebration-76",
+      "name": "Xerneas",
+      "set": "30th Celebration",
+      "number": "076/128",
+      "year": 2026,
+      "type": "Psychic",
+      "rarity": "Rare",
+      "rarityKey": "rare",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-76.jpg",
+      "value": 0.95,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-30th-celebration/xerneas-76",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.95
+        }
+      ],
+      "fun": "Xerneas is a legendary deer with glowing horns.",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "30th-celebration-30",
+      "name": "Pikachu",
+      "set": "30th Celebration",
+      "number": "030/128",
+      "year": 2026,
+      "type": "Lightning",
+      "rarity": "Pikachu Rare",
+      "rarityKey": "rare",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-30.jpg",
+      "value": 1.5,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-30th-celebration/pikachu-30",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 1.5
+        }
+      ],
+      "fun": "Zap! This Pikachu is super fast with Mach Bolt.",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "30th-celebration-36",
+      "name": "Pikachu",
+      "set": "30th Celebration",
+      "number": "036/128",
+      "year": 2026,
+      "type": "Lightning",
+      "rarity": "Pikachu Rare",
+      "rarityKey": "rare",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-36.jpg",
+      "value": 1.75,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-30th-celebration/pikachu-36",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 1.75
+        }
+      ],
+      "fun": "A sneaky Pikachu peeking through the sticks!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "30th-celebration-49",
+      "name": "Pikachu",
+      "set": "30th Celebration",
+      "number": "049/128",
+      "year": 2026,
+      "type": "Lightning",
+      "rarity": "Pikachu Rare",
+      "rarityKey": "rare",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-49.jpg",
+      "value": 1.25,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-30th-celebration/pikachu-49",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 1.25
+        }
+      ],
+      "fun": "This Pikachu can do a big Fighting Lightning attack!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "mega-evolution-energy-9",
+      "name": "Basic Grass Energy",
+      "set": "Mega Evolution Energy",
+      "number": "009",
+      "year": 2026,
+      "type": "Energy",
+      "rarity": "Holo Energy",
+      "rarityKey": "holo",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/mega-evolution-energy-9.jpg",
+      "value": null,
+      "source": "",
+      "sourceUrl": "https://www.pricecharting.com/console/pokemon-mega-evolution-energy",
+      "checked": "2026-12-25",
+      "history": [],
+      "fun": "A bright green Grass Energy with a rainbow Pikachu!",
+      "added": "2026-12-25",
+      "note": "",
+      "noPrice": true
+    },
+    {
+      "id": "30th-celebration-49-2",
+      "name": "Pikachu",
+      "set": "30th Celebration",
+      "number": "049/128",
+      "year": 2026,
+      "type": "Lightning",
+      "rarity": "Pikachu Rare",
+      "rarityKey": "rare",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-49-2.jpg",
+      "value": 1.25,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-30th-celebration/pikachu-49",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 1.25
+        }
+      ],
+      "fun": "A sparkly Pikachu with a big Fighting Lightning attack!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "mega-evolution-energy-11",
+      "name": "Basic Water Energy",
+      "set": "Mega Evolution Energy",
+      "number": "011",
+      "year": 2026,
+      "type": "Energy",
+      "rarity": "Holo Energy",
+      "rarityKey": "holo",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/mega-evolution-energy-11.jpg",
+      "value": null,
+      "source": "",
+      "sourceUrl": "https://www.pricecharting.com/console/pokemon-mega-evolution-energy",
+      "checked": "2026-12-25",
+      "history": [],
+      "fun": "A cool blue Water Energy with a rainbow Pikachu!",
+      "added": "2026-12-25",
+      "note": "",
+      "noPrice": true
+    },
+    {
+      "id": "30th-celebration-85",
+      "name": "Lycanroc",
+      "set": "30th Celebration",
+      "number": "085/128",
+      "year": 2026,
+      "type": "Fighting",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-85.jpg",
+      "value": 0.97,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-30th-celebration/lycanroc-85",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.97
+        }
+      ],
+      "fun": "Lycanroc is a wolf that loves to fight at night.",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "30th-celebration-6",
+      "name": "Cherubi",
+      "set": "30th Celebration",
+      "number": "006/128",
+      "year": 2026,
+      "type": "Grass",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-6.jpg",
+      "value": 1.0,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-30th-celebration/cherubi-6",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 1.0
+        }
+      ],
+      "fun": "Cherubi has a tiny buddy on its head!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "30th-celebration-2",
+      "name": "Alolan Exeggutor",
+      "set": "30th Celebration",
+      "number": "002/128",
+      "year": 2026,
+      "type": "Grass",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-2.jpg",
+      "value": 1.32,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-30th-celebration/alolan-exeggutor-2",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 1.32
+        }
+      ],
+      "fun": "This Exeggutor grew a super long neck in the sunshine!",
+      "added": "2026-12-25",
+      "note": ""
+    },
+    {
+      "id": "30th-celebration-10",
+      "name": "Ninetales",
+      "set": "30th Celebration",
+      "number": "010/128",
+      "year": 2026,
+      "type": "Fire",
+      "rarity": "Common",
+      "rarityKey": "common",
+      "condition": "Near Mint (from photo)",
+      "photo": "photos/30th-celebration-10.jpg",
+      "value": 0.89,
+      "source": "PriceCharting (ungraded)",
+      "sourceUrl": "https://www.pricecharting.com/game/pokemon-30th-celebration/ninetales-10",
+      "checked": "2026-12-25",
+      "history": [
+        {
+          "d": "2026-12-25",
+          "v": 0.89
+        }
+      ],
+      "fun": "Ninetales has nine beautiful fluffy tails.",
+      "added": "2026-12-25",
+      "note": ""
     }
   ]
 }

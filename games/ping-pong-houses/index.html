@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Ping Pong Houses · Max's Arcade</title>
-<meta name="description" content="Build ping pong tables, play 18 funny players, and get paid even if you lose! Buy houses at the beach, in the city and on the moon, or play a friend on the same screen.">
+<meta name="description" content="Build ping pong tables, play 18 funny players, and get paid even if you lose! Buy houses at the beach, in the city and on the moon, or challenge a friend on 2 devices or on one screen!">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Max's World">
 <meta property="og:title" content="Ping Pong Houses · Max&#x27;s Arcade">
-<meta property="og:description" content="Build ping pong tables, play 18 funny players, and get paid even if you lose! Buy houses at the beach, in the city and on the moon, or play a friend on the same screen.">
+<meta property="og:description" content="Build ping pong tables, play 18 funny players, and get paid even if you lose! Buy houses at the beach, in the city and on the moon, or challenge a friend on 2 devices or on one screen!">
 <meta property="og:url" content="https://rrolfe.github.io/maxsworld/games/ping-pong-houses/">
 <meta property="og:image" content="https://rrolfe.github.io/maxsworld/previews/og/ping-pong-houses.jpg?v=1">
 <meta property="og:image:secure_url" content="https://rrolfe.github.io/maxsworld/previews/og/ping-pong-houses.jpg?v=1">
@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="Ping Pong Houses · Max&#x27;s Arcade">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Ping Pong Houses · Max&#x27;s Arcade">
-<meta name="twitter:description" content="Build ping pong tables, play 18 funny players, and get paid even if you lose! Buy houses at the beach, in the city and on the moon, or play a friend on the same screen.">
+<meta name="twitter:description" content="Build ping pong tables, play 18 funny players, and get paid even if you lose! Buy houses at the beach, in the city and on the moon, or challenge a friend on 2 devices or on one screen!">
 <meta name="twitter:image" content="https://rrolfe.github.io/maxsworld/previews/og/ping-pong-houses.jpg?v=1">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Titan+One&display=swap">
@@ -30,6 +30,7 @@ button{font:900 16px/1.15 Nunito,"Trebuchet MS",sans-serif;color:#fff;background
 button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--blued)}
 button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 button:disabled{background:#c5cfdd;color:#4a5876;box-shadow:0 4px 0 #9eabc0;cursor:default}
+.mp-card .mp-react button,#mpc button.ghost,.mp-card button.ghost{color:var(--ink)}
 .red{background:var(--red);box-shadow:0 4px 0 var(--redd)}
 .sun{background:var(--sun);color:var(--ink);box-shadow:0 4px 0 var(--sund)}
 [hidden]{display:none!important}
@@ -55,8 +56,10 @@ button:disabled{background:#c5cfdd;color:#4a5876;box-shadow:0 4px 0 #9eabc0;curs
 #hud button{pointer-events:auto;min-height:44px;background:var(--ink);box-shadow:none;font-size:14px;padding:4px 10px}
 #tip{position:absolute;left:16px;right:16px;bottom:18px;text-align:center;pointer-events:none}
 #tip span{display:inline-block;background:var(--ink);color:#fff;border-radius:14px;padding:8px 16px}
-#bar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px 14px 16px;width:100%;max-width:620px;margin:auto}
-#bar .red{grid-column:1/-1;font:400 24px/1 "Titan One","Arial Black",sans-serif;min-height:58px}
+#bar{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:12px 14px 16px;width:100%;max-width:620px;margin:auto}
+#bar button{grid-column:span 2;padding:8px 6px}
+#bar .top{grid-column:span 3;font:400 clamp(17px,4.9vw,24px)/1.05 "Titan One","Arial Black",sans-serif;min-height:58px}
+.go{background:#1d8a4a;box-shadow:0 4px 0 #11592f}
 #bar small{display:block;font-size:13px;font-weight:700}
 </style>
 <header id="top"><a href="../">◀ Arcade</a><span class="big" id="cash">$0</span><span id="tcount"></span><button id="snd">Sound on</button></header>
@@ -65,12 +68,12 @@ button:disabled{background:#c5cfdd;color:#4a5876;box-shadow:0 4px 0 #9eabc0;curs
 <div id="hud" hidden><div><span id="mname">You</span><span class="big" id="s1">0</span></div><button id="quit">Leave</button><div><span id="oname"></span><span class="big" id="s2">0</span></div></div>
 <div id="tip" hidden><span id="tipt"></span></div>
 </main>
-<nav id="bar"><button class="red" id="play">Play ping pong</button><button class="sun" id="build">Build table<small id="bprice"></small></button><button id="houses">Houses<small id="hsub"></small></button><button id="me">My player<small>Change look</small></button></nav>
+<nav id="bar"><button class="red top" id="play">Play ping pong</button><button class="go top" id="friend">Play a friend</button><button class="sun" id="build">Build table<small id="bprice"></small></button><button id="houses">Houses<small id="hsub"></small></button><button id="me">My player<small>Change look</small></button></nav>
 
 <style>
 dialog{border:0;border-radius:22px;padding:18px;width:min(520px,calc(100vw - 24px));max-height:88%;color:var(--ink);background:var(--card);overflow-y:auto}
 dialog:not([open]){display:none}
-dialog.old{display:block;position:fixed;z-index:9;left:0;right:0;top:50%;transform:translateY(-50%);margin:auto;box-shadow:0 0 0 200vmax #101c3dbb}
+dialog.old{display:block;position:fixed;z-index:9;left:0;right:0;top:50%;transform:translateY(-50%);margin:auto}
 dialog::backdrop{background:#101c3dbb}
 dialog header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .list{display:grid;gap:10px}
@@ -87,23 +90,29 @@ dialog header{display:flex;justify-content:space-between;align-items:center;gap:
 .sw button[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:-1px}
 .pic{width:100%;height:210px;border-radius:16px;display:block;margin-bottom:12px}
 .wide{width:100%;min-height:56px;font-size:19px}
+#dfriend .wide{min-height:82px;font-size:22px}#dfriend small{display:block;font-size:15px;font-weight:700;margin-top:3px}
+#shade{position:fixed;inset:0;z-index:8;background:#101c3dbb}
 #res{text-align:center}#res .list{grid-template-columns:1fr 1fr;margin-top:14px}
 #pay{font-size:46px;color:var(--go);margin:4px 0}
 </style>
-<dialog id="dopp" aria-labelledby="h1"><header><h2 id="h1">Who do you want to play?</h2><button data-x>Close</button></header><div class="list" id="lopp"></div><p style="margin-top:12px;font-size:15px">2 players share one screen. Player 1 uses the bottom half and player 2 uses the top half. An iPad is best.</p></dialog>
+<div id="shade" hidden></div>
+<dialog id="dopp" aria-labelledby="h1"><header><h2 id="h1">Who do you want to play?</h2><button data-x>Close</button></header><div class="list" id="lopp"></div><p id="duohelp" style="margin-top:12px;font-size:15px">2 players share one screen. Player 1 uses the bottom half and player 2 uses the top half. An iPad is best.</p></dialog>
+<dialog id="dfriend" aria-labelledby="h5"><header><h2 id="h5">Play a friend</h2><button data-x>Close</button></header><div class="list"><button class="wide go" id="fnet">On 2 devices<small>You each use your own iPad or phone</small></button><button class="wide" id="fsame">On this screen<small>Sit across from each other and share one iPad</small></button></div></dialog>
 <dialog id="dhouse" aria-labelledby="h2"><header><h2 id="h2">Houses</h2><button data-x>Close</button></header><div class="list" id="lhouse"></div></dialog>
 <dialog id="dbuild" aria-labelledby="h3"><header><h2 id="h3">Build a table</h2><button data-x>Close</button></header><canvas class="pic" id="bpic"></canvas><div class="sw" id="bcol" role="group" aria-label="Table color"></div><button class="wide red" id="hammer"></button></dialog>
 <dialog id="dme" aria-labelledby="h4"><header><h2 id="h4">My player</h2><button data-x>Done</button></header><canvas class="pic" id="mpic"></canvas><div id="mopt"></div></dialog>
 <dialog id="res" aria-labelledby="rt"><canvas class="pic" id="rpic"></canvas><h2 id="rt"></h2><p class="big" id="pay"></p><p id="rwhy"></p><div class="list"><button id="again" class="red">Play again</button><button id="home">Go home</button></div></dialog>
 
 <script src="../zoomfix.js"></script>
+<script src="../mp/config.js"></script><script src="../mp/mp.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),R=Math.random,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),money=n=>'$'+Math.round(n).toLocaleString('en-US');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-/* old iPads have no pop-up windows built in, so make a simple one */
-document.querySelectorAll('dialog').forEach(d=>{if(!d.showModal){d.showModal=()=>{d.setAttribute('open','');d.classList.add('old')};d.close=()=>{d.removeAttribute('open');d.classList.remove('old')}}});
+/* our own simple pop-up windows: they work on old iPads, and a friend's challenge can show up on top of them */
+document.querySelectorAll('dialog').forEach(d=>{d.setAttribute('aria-modal','true');d.showModal=()=>{d.setAttribute('open','');d.classList.add('old');d.scrollTop=0;$('shade').hidden=false;const b=d.querySelector('button');if(b)b.focus({preventScroll:true})};d.close=()=>{d.removeAttribute('open');d.classList.remove('old');$('shade').hidden=!document.querySelector('dialog[open]')}});
+const shut=()=>{const d=document.querySelector('dialog[open]');if(d&&d.id!=='res')d.close()};$('shade').onclick=shut;addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 
 /* ---------- places, houses and players ---------- */
 const PLACES=[
@@ -277,22 +286,24 @@ const TO=5,CD=4.6,CH=2.6,PZ=-2.05,OZ=2.05;
 const F=()=>Math.min(W*1.2,H*.62),pr=(x,y,z)=>{const s=F()/(z+CD);return[W/2+x*s,H*.2+(CH-y)*s,s]};
 const start=(foe,two)=>{const h=house(S.at),ease=Math.min((S.lost||0)*.03,.12);M={two:!!two,ovx:0,oup:0,foe,h,e:foe.e+ease,g:h.g||5.2,slow:h.slow||1,a:0,b:0,server:R()<.5?'me':'op',px:0,py:.25,pvx:0,up:0,sw:0,ox:0,ot:0,os:0,hits:0,rally:0,trail:[],wait:0,ph:'serve'};
  $('oname').textContent=two?'Player 2':foe.n;$('mname').textContent=two?'Player 1':'You';$('s1').textContent=$('s2').textContent=0;$('goal').hidden=$('bar').hidden=true;$('hud').hidden=false;fx=[];document.querySelectorAll('dialog[open]').forEach(d=>d.close());cv.setAttribute('aria-label','Ping pong match');serve()};
-const serve=()=>{M.ph='serve';M.rally=0;M.trail=[];M.wait=.9;const me=M.server==='me';M.ball={x:0,y:.35,z:me?PZ+.1:OZ-.1,vx:0,vy:0,vz:0,dir:me?1:-1,b:0,held:true};tip(M.two?(me?'Player 1 serves. Tap the bottom half.':'Player 2 serves. Tap the top half.'):me?'Your serve! Tap to hit it.':M.a+M.b?'':'Slide your finger to move your paddle.')};
+const serve=()=>{M.ph='serve';M.rally=0;M.trail=[];M.wait=.9;if(M.net){M.net.hold=0;M.server=(Math.floor((M.a+M.b)/2)%2===0)===M.net.first?'me':'op'}const me=M.server==='me';M.ball={x:0,y:.35,z:me?PZ+.1:OZ-.1,vx:0,vy:0,vz:0,dir:me?1:-1,b:0,held:true};tip(M.net?(me?'Your serve! Tap to hit it.':M.foe.n+' serves. Get ready!'):M.two?(me?'Player 1 serves. Tap the bottom half.':'Player 2 serves. Tap the top half.'):me?'Your serve! Tap to hit it.':M.a+M.b?'':'Slide your finger to move your paddle.')};
 const tip=t=>{$('tip').hidden=!t;$('tipt').textContent=t};
 const aim=(tx,tz,t,net)=>{const b=M.ball,g=M.g;let vy,tn;for(;;t+=.03){vy=(.5*g*t*t-b.y)/t;tn=t*(0-b.z)/(tz-b.z);if(tn<=0||t>3||b.y+vy*tn-.5*g*tn*tn>.28)break}b.vx=(tx-b.x)/t;b.vz=(tz-b.z)/t;b.vy=net?(.07-b.y+.5*g*tn*tn)/tn:vy;b.b=0;b.net=net;b.tried=0;b.dir=Math.sign(b.vz)};
-const go=me=>{const b=M.ball;b.held=false;b.serve=1;M.ph='rally';b.x=me?M.px*.8:M.ox;aim(b.x*.8,me?-1.15:1.15,.26);beep(620,.06);if(me)M.sw=1;else M.os=1;tip('')};
-const point=me=>{if(M.ph!=='rally')return;M.ph='dead';M.wait=1.15;me?M.a++:M.b++;$('s1').textContent=M.a;$('s2').textContent=M.b;pop(W/2,H*.5,M.two?(me?'Player 1 scores!':'Player 2 scores!'):me?'Your point!':M.foe.n+' scores',me?'#ffc53a':'#fff',30);if(me){sparks(W/2,H*.45,24,['#ffc53a','#de3b2f','#fff','#37bdb6']);tune([660,880])}else beep(260,.25,'triangle',.15,150);M.n=(M.n||0)+1;if(M.n%2===0)M.server=M.server==='me'?'op':'me'};
+const go=me=>{const b=M.ball;b.held=false;b.serve=1;M.ph='rally';b.x=me?M.px*.8:M.ox;if(M.net){b.tx2=cl(M.pvx*.1-b.x*.24,-.7,.7);netSend(['v',b.x,b.tx2]);M.net.hit=performance.now()}aim(b.x*.8,me?-1.15:1.15,.26);beep(620,.06);if(me)M.sw=1;else M.os=1;tip('')};
+const point=me=>{if(M.ph!=='rally')return;M.ph='dead';M.wait=1.15;me?M.a++:M.b++;if(M.net&&!me)netSend(['m']);$('s1').textContent=M.a;$('s2').textContent=M.b;pop(W/2,H*.5,M.two?(me?'Player 1 scores!':'Player 2 scores!'):me?'Your point!':M.foe.n+' scores',me?'#ffc53a':'#fff',30);if(me){sparks(W/2,H*.45,24,['#ffc53a','#de3b2f','#fff','#37bdb6']);tune([660,880])}else beep(260,.25,'triangle',.15,150);M.n=(M.n||0)+1;if(M.n%2===0)M.server=M.server==='me'?'op':'me'};
 /* where the ball will be when it gets to the hitting line */
 const step=dt=>{const b=M.ball;
  M.sw=Math.max(0,M.sw-dt*4);M.os=Math.max(0,M.os-dt*3.5);M.up*=Math.exp(-dt*7);M.pvx*=Math.exp(-dt*7);
  M.ovx*=Math.exp(-dt*7);M.oup*=Math.exp(-dt*7);if(M.two&&key2){M.ox=cl(M.ox+key2*2.6*dt,-1.5,1.5);M.ovx=key2*3}
  if(key){const nx=cl(M.px+key*2.6*dt,-1.5,1.5);M.pvx=key*3;M.px=nx}
  const near=b.dir<0&&b.z<0;M.py+=((near?cl(b.y,.05,1.1):.25)-M.py)*Math.min(1,dt*14);
- if(b.held){if(b.dir>0){b.x=M.px*.8}else{b.x=M.ox;M.wait-=dt;if(M.wait<=0&&!M.two)go(false)}return}
+ if(b.held){if(b.dir>0){b.x=M.px*.8}else{b.x=M.ox;M.wait-=dt;if(M.wait<=0&&!M.two&&!M.net)go(false)}return}
+ if(M.net){const n=M.net;M.ox+=(n.px-M.ox)*Math.min(1,dt*14);
+  if(b.dir>0&&M.ph==='rally'){if(b.z>=OZ){n.hold+=dt;if(n.hold>1.5&&$('tip').hidden)tip('Waiting for '+M.foe.n+'…');if(n.hold>7){netSend(['r']);serve()}return}dt*=n.rate}}
  const oz=b.z;b.vy-=M.g*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;
  if(b.net&&oz*b.z<=0){b.vz*=-.12;b.vx*=.3;b.net=0;b.stuck=1;beep(180,.12);point(b.dir<0)}
  if(b.y<=0&&b.vy<0){if(Math.abs(b.x)<1.03&&Math.abs(b.z)<1.83){b.y=0;b.vy*=-.85;b.b++;beep(430,.05,'triangle',.12);
-   if(b.serve){b.serve=0;const me=b.dir>0;aim(cl(me?M.pvx*.1-b.x*.3:M.two?M.ovx*.1-b.x*.3:(R()*2-1)*M.foe.w*.7,-.7,.7),me?1.15:-1.1,.85*M.slow);if(me)read()}}
+   if(b.serve){b.serve=0;const me=b.dir>0;aim(b.tx2!=null?b.tx2:cl(me?M.pvx*.1-b.x*.3:M.two?M.ovx*.1-b.x*.3:(R()*2-1)*M.foe.w*.7,-.7,.7),me?1.15:-1.1,.85*M.slow);if(me)read()}}
   else if(b.y<-1){b.y=-1;b.vy*=-.6}}
  if(M.ph==='rally'&&!b.stuck){
   if(b.dir<0&&b.b>0&&b.z<=PZ+.1&&b.z>PZ-.55&&Math.abs(b.x-M.px)<.44)hitMe();
@@ -300,15 +311,16 @@ const step=dt=>{const b=M.ball;
   else if(M.two&&b.dir>0){if(b.b>0&&b.z>=OZ-.1&&b.z<OZ+.55&&Math.abs(b.x-M.ox)<.46)hit2();else if(b.z>OZ+.8)point(true)}
   else if(b.dir>0&&b.z>=OZ&&!b.tried){b.tried=1;const pw=M.pow||0;if(Math.abs(b.x-M.ox)<.42){M.os=1;if(R()<M.e+pw*.13+Math.min(M.rally*.004,.1)){if(R()<.5){b.y=cl(b.y,.1,.8);aim((R()*2-1)*.5,-1,.8*M.slow,true);beep(560,.05)}}else hitOp()}}
   else if(b.dir>0&&b.z>OZ+.9)point(true)}
- if(M.two)return;const f=M.foe,tg=b.dir>0&&M.ph==='rally'?M.ot:0;if(M.re>0)M.re-=dt;else{const d=tg-M.ox,m=f.v*dt*(b.dir>0?1:.6);M.ox+=cl(d,-m,m)}};
+ if(M.two||M.net)return;const f=M.foe,tg=b.dir>0&&M.ph==='rally'?M.ot:0;if(M.re>0)M.re-=dt;else{const d=tg-M.ox,m=f.v*dt*(b.dir>0?1:.6);M.ox+=cl(d,-m,m)}};
 const read=()=>{const b=M.ball,t=(OZ-b.z)/b.vz;M.ot=cl(b.x+b.vx*t,-1.5,1.5)+(R()-.5)*.25;M.re=.12};
-const hitMe=()=>{const b=M.ball,p=cl(Math.max(Math.abs(M.pvx)/6,M.up/2),0,1),q=pr(b.x,b.y,b.z);M.pow=p;b.y=Math.max(b.y,.12);b.z=PZ+.1;aim(cl((b.x-M.px)*1.3+M.pvx*.16,-.82,.82),.95+R()*.45,(.98-.42*p)*M.slow);M.sw=1;M.hits++;M.rally++;read();beep(700+p*250,.07,'triangle',.25);sparks(q[0],q[1],p>.6?14:5,['#fff','#ffc53a']);if(p>.75)pop(q[0],q[1]-40,'Smash!','#ffc53a',28);else if(M.rally%5===0)pop(q[0],q[1]-40,M.rally+' in a row!','#fff',24);if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}};
+const hitMe=()=>{const b=M.ball,p=cl(Math.max(Math.abs(M.pvx)/6,M.up/2),0,1),q=pr(b.x,b.y,b.z);M.pow=p;b.y=Math.max(b.y,.12);b.z=PZ+.1;const to=[cl((b.x-M.px)*1.3+M.pvx*.16,-.82,.82),.95+R()*.45,(.98-.42*p)*M.slow];if(M.net)netHit(b,to);aim(...to);M.sw=1;M.hits++;M.rally++;read();beep(700+p*250,.07,'triangle',.25);sparks(q[0],q[1],p>.6?14:5,['#fff','#ffc53a']);if(p>.75)pop(q[0],q[1]-40,'Smash!','#ffc53a',28);else if(M.rally%5===0)pop(q[0],q[1]-40,M.rally+' in a row!','#fff',24);if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}};
 const hit2=()=>{const b=M.ball,p=cl(Math.max(Math.abs(M.ovx)/6,M.oup/2),0,1),q=pr(b.x,b.y,b.z);b.y=Math.max(b.y,.12);b.z=OZ-.1;aim(cl((b.x-M.ox)*1.3+M.ovx*.16,-.82,.82),-(.95+R()*.4),(.98-.42*p)*M.slow);M.os=1;M.hits++;M.rally++;beep(560+p*250,.07);if(p>.75)pop(q[0],q[1]-30,'Smash!','#ffc53a',24)};
 const hitOp=()=>{const b=M.ball,f=M.foe;b.y=Math.max(b.y,.12);let w=(R()*2-1)*f.w;if(R()<.4)w=-Math.sign(M.px||1)*f.w*(.6+R()*.4);aim(w,-(.9+R()*.4),f.t*(.94+R()*.16)*M.slow);beep(560,.06)};
 const drawMatch=dt=>{
  let left=Math.min(dt,.05);while(left>0){step(Math.min(left,1/120));left-=1/120}
+ if(M.net&&M.ph!=='dead'&&MP.others().every(o=>o.left)){tip(M.foe.n+' left. You win!');M.a=TO;$('s1').textContent=TO;M.ph='dead';M.wait=1.5}
  if(M.ph==='dead'&&(M.wait-=dt)<=0){if(M.a>=TO||M.b>=TO)return finish();serve()}
- const hz=H*.2;back('m'+S.at+W+H,b=>{land(b,W,H,hz+H*.04,S.at)});
+ const hz=H*.2;const at=M.net?M.net.at:S.at;back('m'+at+W+H,b=>{land(b,W,H,hz+H*.04,at)});
  const b=M.ball,q=(x,y,z)=>pr(x,y,z).slice(0,2),col=S.tables[S.tables.length-1]||COLS[0];
  const sh=()=>{const on=Math.abs(b.x)<1&&Math.abs(b.z)<1.8,p=pr(b.x,on?0:-1,b.z);if(on||b.z>1.8)ell(c,p[0],p[1],.08*p[2],.035*p[2],'#0005')};
  const bal=()=>{const p=pr(b.x,b.y,Math.max(b.z,-3.6)),r=Math.max(5.5,.075*p[2]);if(!b.held&&!calm){M.trail.push([p[0],p[1],r]);if(M.trail.length>9)M.trail.shift();M.trail.forEach((t,i)=>{c.globalAlpha=i/26;ell(c,t[0],t[1],t[2]*i/10,t[2]*i/10,'#fff')});c.globalAlpha=1}ell(c,p[0],p[1],r+1.2,r+1.2,'#a34a00');ell(c,p[0],p[1],r,r,'#ff9d2e');ell(c,p[0]-r*.3,p[1]-r*.35,r*.4,r*.32,'#fff')};
@@ -325,10 +337,33 @@ const drawMatch=dt=>{
  sh();if(b.z>=0){if(!behind)bal();net()}else{net();if(b.z>PZ)bal()}
  const p=pr(M.px,M.py,PZ),r=.27*p[2]*(1+M.sw*.12);paddle(c,p[0],p[1]-M.sw*14,r,S.me.shirt,cl(M.pvx*.08,-.5,.5));ell(c,p[0],p[1]-M.sw*14+r*1.55,r*.36,r*.3,S.me.skin);
  if(b.z<=PZ)bal()};
-const finish=()=>{const m=M,w=m.two||m.a>m.b,bonus=1+.1*Math.max(0,S.tables.length-1),base=w?m.h.win:m.h.lose,tips=m.hits*Math.max(1,Math.round(m.h.tip/3)),tot=Math.round(base*bonus)+tips;S.cash+=tot;S.earned+=tot;S.lost=w?0:(S.lost||0)+1;if(w&&!m.two)S.wins[m.foe.n]=(S.wins[m.foe.n]||0)+1;M=null;fx=[];last=[m.foe,m.two];leave();save();
+const finish=()=>{const m=M,w=m.two||m.a>m.b,bonus=1+.1*Math.max(0,S.tables.length-1),base=w?m.h.win:m.h.lose,tips=m.hits*Math.max(1,Math.round(m.h.tip/3)),tot=Math.round(base*bonus)+tips;S.cash+=tot;S.earned+=tot;S.lost=w?0:(S.lost||0)+1;if(w&&!m.two&&!m.net)S.wins[m.foe.n]=(S.wins[m.foe.n]||0)+1;M=null;fx=[];if(m.net){leave();save();won=tot;MP.finish(TO-m.a,m.a+(m.a===1?' point':' points'));w?tune([523,659,784,1047]):tune([523,440,523]);return}last=[m.foe,m.two];leave();save();
  $('rt').textContent=m.two?(m.a>m.b?'Player 1 wins!':'Player 2 wins!'):w?'You beat '+m.foe.n+'!':m.foe.n+' won, but you still get paid!';$('pay').textContent='+'+money(tot);$('rwhy').textContent=`${m.a} to ${m.b}. ${money(Math.round(base*bonus))} for the match${bonus>1?' with your table bonus':''}, plus ${money(tips)} for hitting the ball ${m.hits} times.`;
  $('res').showModal();const at=S.at;pic($('rpic'),(x,a,h)=>{land(x,a,h,h*.5,at);guy(x,S.me,a*.32,h*.95,h*.74,m.a>m.b?1:.1,1,m.a<m.b);guy(x,m.foe,a*.7,h*.92,h*.66,m.a>m.b?0:1,1,m.a>m.b)});w?tune([523,659,784,1047]):tune([523,440,523]);};
-let last=null;
+let last=null,won=0;
+
+/* ---------- a friend on their own device ----------
+   Nobody runs the match alone. Each device plays its own ball, and sends a message only when its player serves (v),
+   hits (h) or misses (m). The friend's device turns that around (left is right, near is far) and plays the same flight.
+   You decide if YOU hit the ball, so slow internet never steals a point. The ball flying away from you goes a tiny bit
+   slower, to leave time for the friend's answer. r = start this point over. */
+const r3=v=>Math.round(v*1000)/1000,looks=()=>OPT.map(([t,k,v])=>Math.max(0,v.indexOf(S.me[k])));
+const netState=()=>{const n=M.net;MP.state({r:n.r,q:n.q,e:n.e,p:r3(M.px),k:[M.a,M.b],c:n.c})};
+const netSend=e=>{const n=M.net;n.q++;n.e=e.map(v=>typeof v==='number'?r3(v):v);netState()};
+const netHit=(b,to)=>{const n=M.net,now=performance.now();netSend(['h',b.x,b.y,b.z,...to,now-n.got]);n.hit=now;const t=(OZ-b.z)/((to[1]-b.z)/to[2]);n.rate=cl(t/(t+n.lag),.55,1);n.hold=0};
+const netGet=d=>{if(!M||!M.net||!d||d.r!==M.net.r||!d.e)return;const n=M.net,k=d.k;n.px=-d.p;
+ if(d.c&&!n.look){n.look=1;OPT.forEach(([t,key,v],i)=>M.foe[key]=v[d.c[i]]||v[0])}
+ if(d.q===n.seen||!d.e.length)return;n.seen=d.q;n.got=performance.now();const e=d.e,ahead=k[0]+k[1]>M.a+M.b;
+ const copy=()=>{M.a=k[1];M.b=k[0];$('s1').textContent=M.a;$('s2').textContent=M.b};
+ if(e[0]==='m'){if(M.ph==='rally'&&k[0]+k[1]===M.a+M.b+1){tip('');point(true)}else if(ahead){copy();M.ph='dead';M.wait=.6}}
+ else if(e[0]==='r'){if(M.a<TO&&M.b<TO){if(ahead)copy();serve()}}
+ else if(e[0]==='v'){if(ahead)copy();if(M.ph!=='serve'||M.server==='me')serve();const b=M.ball;b.dir=-1;b.held=false;b.serve=1;b.x=M.ox=-e[1];b.z=OZ-.1;b.tx2=-e[2];M.ph='rally';M.os=1;tip('');aim(b.x*.8,1.15,.26);beep(620,.06)}
+ else if(e[0]==='h'){if(M.ph!=='rally'){if(ahead){copy();serve()}return}
+  if(n.hit)n.lag=n.lag*.6+cl((n.got-n.hit-e[7])/1000,0,.8)*.4;
+  const b=M.ball;b.x=-e[1];b.y=e[2];b.z=-e[3];b.serve=0;M.ox=b.x;aim(-e[4],-e[5],e[6]);M.os=1;M.rally++;tip('');beep(560,.06)}};
+const netStart=room=>{const o=MP.others().find(p=>!p.left)||{n:'Friend'},at=cl(+room.v||0,0,4);document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+ start(Object.assign({},O[0][0],{n:o.n,hair:'short',x:'none'}));const p=PLACES[at];M.g=p.g||5.2;M.slow=p.slow||1;
+ M.net={r:room.round||1,first:room.pl.filter(q=>!q.left)[0].id===MP.id,at,q:Math.floor(R()*1e6),e:[],px:0,seen:-1,got:0,hit:0,lag:.15,rate:.88,hold:0,c:looks(),look:0};serve();netState()};
 const leave=()=>{M=null;$('goal').hidden=$('bar').hidden=false;$('hud').hidden=true;tip('');cv.setAttribute('aria-label','Your house and ping pong tables');ui()};
 
 /* ---------- menus ---------- */
@@ -337,7 +372,7 @@ const ui=()=>{const n=S.tables.length,nx=house(S.owned),p=price();$('cash').text
  $('bprice').textContent=p?money(p):'Free';$('hsub').textContent=S.owned+' owned';$('play').textContent=n?'Play ping pong':'Build a table first';
  const need=Math.max(0,nx.need-n),left=Math.max(0,nx.price-S.cash);$('goalt').textContent=!n?'Welcome to your little house! Build your first ping pong table.':left||need?`Next: ${nx.n}. You need ${[left&&money(left)+' more',need&&need+(need>1?' more tables':' more table')].filter(Boolean).join(' and ')}.`:`You can buy the ${nx.n}! Tap Houses.`;
  $('goalb').style.width=(Math.min(1,S.cash/nx.price)*.6+Math.min(1,n/nx.need)*.4)*100+'%'};
-const showFoes=()=>{const h=house(S.at),L=foes(S.at);$('lopp').innerHTML=L.map((f,i)=>`<div class="row"><canvas></canvas><div><h3>${f.n}</h3><p>${f.s}</p><p><em>Win ${money(h.win)}, lose ${money(h.lose)}</em>${S.wins[f.n]?`<br>Beaten ${S.wins[f.n]}×`:''}</p></div><div class="duo"><button class="red" id="f${i}">Play</button><button id="t${i}" aria-label="Two players, player 2 is ${f.n}">2 players</button></div></div>`).join('');$('dopp').showModal();L.forEach((f,i)=>{$('f'+i).onclick=()=>start(f);$('t'+i).onclick=()=>start(f,true);pic($('lopp').children[i].firstChild,(x,w,a)=>{land(x,w,a,a*.55,S.at);guy(x,f,w*.46,a*.96,a*.8)})})};
+const showFoes=duo=>{duo=duo===true;$('h1').textContent=duo?'Pick player 2':'Who do you want to play?';$('duohelp').hidden=!duo;const h=house(S.at),L=foes(S.at);$('lopp').innerHTML=L.map((f,i)=>`<div class="row"><canvas></canvas><div><h3>${f.n}</h3><p>${f.s}</p><p><em>Win ${money(h.win)}, lose ${money(h.lose)}</em>${S.wins[f.n]?`<br>Beaten ${S.wins[f.n]}×`:''}</p></div><button class="${duo?'go':'red'}" id="f${i}">${duo?'Pick':'Play'}</button></div>`).join('');$('dopp').showModal();L.forEach((f,i)=>{$('f'+i).onclick=()=>start(f,duo);pic($('lopp').children[i].firstChild,(x,w,a)=>{land(x,w,a,a*.55,S.at);guy(x,f,w*.46,a*.96,a*.8)})})};
 const showHouses=()=>{const l=[];for(let i=0;i<=Math.max(S.owned,5);i++)l.push(i);$('lhouse').innerHTML=l.map(i=>{const h=house(i),own=i<S.owned,nx=i===S.owned,ok=nx&&S.cash>=h.price&&S.tables.length>=h.need;return`<div class="row"><canvas></canvas><div><h3>${h.n}</h3><p>${h.a}</p><p>${own?`<em>Win ${money(h.win)} a match</em>`:nx?`${S.cash>=h.price?'<em>✓ '+money(h.price)+'</em>':money(S.cash)+' of '+money(h.price)}<br>${S.tables.length>=h.need?'<em>✓ '+h.need+' tables</em>':S.tables.length+' of '+h.need+' tables'}`:`${money(h.price)} and ${h.need} tables`}</p></div>${own?`<button data-go="${i}">${i===S.at?'Here':'Visit'}</button>`:`<button class="${ok?'sun':'no'}" data-buy="${i}">${nx?'Buy':'Locked'}</button>`}</div>`}).join('');
  $('dhouse').showModal();l.forEach(i=>pic($('lhouse').children[i].firstChild,(x,w,a)=>{land(x,w,a,a*.6,i);home(x,w/2,a*.86,i===2?w*.55:w*.8,i)}));const cur=$('lhouse').children[S.owned];if(S.owned>2)cur.scrollIntoView({block:'center'})};
 const canBuy=i=>i===S.owned&&S.cash>=house(i).price&&S.tables.length>=house(i).need;
@@ -357,7 +392,8 @@ const OPT=[['Skin','skin',SK],['Hair','hair',['spiky','short','long','curly','pi
 const drawMe=()=>{$('mopt').innerHTML=OPT.map(([t,k,v],i)=>`<p>${t}</p><div class="sw" role="group" aria-label="${t}">${v.map((o,j)=>`<button data-o="${i},${j}" aria-pressed="${S.me[k]===o}" ${o[0]==='#'?`style="background:${o}" aria-label="${t} ${j+1}"`:''}>${o[0]==='#'?'':o[0].toUpperCase()+o.slice(1)}</button>`).join('')}</div>`).join('');pic($('mpic'),(x,w,h)=>{land(x,w,h,h*.55,S.at);guy(x,S.me,w/2,h*.95,h*.76,.4)})};
 $('mopt').onclick=e=>{const o=e.target.dataset?.o;if(!o)return;const[i,j]=o.split(',');S.me[OPT[i][1]]=OPT[i][2][j];save();drawMe();$('mopt').querySelector(`[data-o="${o}"]`).focus()};
 $('me').onclick=()=>{$('dme').showModal();drawMe()};
-$('play').onclick=()=>S.tables.length?showFoes():$('build').onclick();$('houses').onclick=$('goal').onclick=()=>S.tables.length?showHouses():$('build').onclick();$('quit').onclick=leave;$('home').onclick=()=>$('res').close();$('again').onclick=()=>start(...last);
+$('friend').onclick=()=>{$('fnet').hidden=!(window.MP&&MP.enabled());$('dfriend').showModal()};$('fsame').onclick=()=>{$('dfriend').close();showFoes(true)};$('fnet').onclick=()=>{$('dfriend').close();MP.play(null)};
+$('play').onclick=()=>S.tables.length?showFoes():$('build').onclick();$('houses').onclick=$('goal').onclick=()=>S.tables.length?showHouses():$('build').onclick();$('quit').onclick=()=>M&&M.net?MP.quit():leave();$('home').onclick=()=>$('res').close();$('again').onclick=()=>start(...last);
 $('snd').onclick=()=>{S.sound=!S.sound;save();ui();beep(700)};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 
@@ -373,6 +409,13 @@ cv.addEventListener('pointermove',e=>{if(M)move(e)});
 for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(e.pointerType!=='mouse')delete fing[e.pointerId]});
 addEventListener('keydown',e=>{if(!M||document.querySelector('dialog[open]'))return;const k=e.key.toLowerCase();if(k==='arrowleft')key=-1;else if(k==='arrowright')key=1;else if(k===' '||k==='arrowup'){tryServe(false);M.up=1.4}else if(M.two&&k==='a')key2=-1;else if(M.two&&k==='d')key2=1;else if(M.two&&(k==='w'||k==='s')){tryServe(true);M.oup=1.4}else return;e.preventDefault()});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'&&key<0||k==='arrowright'&&key>0)key=0;if(k==='a'&&key2<0||k==='d'&&key2>0)key2=0});
+
+/* ---------- the arcade's friends mode ---------- */
+if(window.MP&&MP.enabled()){
+ MP.setup({g:'pong',title:'Ping Pong Houses',vLabel:v=>PLACES[+v||0].a+' · first to 5',onStart:netStart,onState:(id,d)=>netGet(d),
+  onQuit:()=>{if(M&&M.net)leave();if(won){pop(W/2,H*.3,'+'+money(won),'#ffc53a',40);won=0}}});
+ setInterval(()=>{if(M&&M.net)netState()},110);
+ if(MP.autoJoin())MP.play(null)}
 
 /* ---------- go ---------- */
 let pv=0;const loop=t=>{const dt=Math.min(.05,(t-pv)/1000||0);pv=t;T+=dt;if(W&&H){M?drawMatch(dt):drawHome(dt);drawFx(dt)}requestAnimationFrame(loop)};

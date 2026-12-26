@@ -29,6 +29,7 @@ export const GAMES = {
   snow: { max: 4, levels: ['90'] }, // Snowball Fort Fight: 90 seconds, most kids splatted wins
   squirt: { max: 4, levels: ['90'] }, // Squirt Gun Showdown: 90 seconds, most kids soaked wins
   elf: { max: 4, levels: ['90'] }, // North Pole Helper: 90 seconds, same orders, most presents wins
+  pong: { max: 2, levels: ['0', '1', '2', '3', '4'] }, // Ping Pong Houses: 1 vs 1, first to 5, a new place each match
   santa: { max: 4, levels: ['0', '1', '2'] }, // Sneaky Santa: same house, best score wins
 };
 export const REACTION_COUNT = 6;

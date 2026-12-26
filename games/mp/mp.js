@@ -45,6 +45,7 @@
     pizza: { t: 'Pizza Rocket', dir: 'pizza-rocket', e: '🍕', v: function (v) { return (['Moon Base', 'Mars Diner', 'Ringo Rings'])[+v] || 'Moon Base'; } },
     castle: { t: 'Castle Defense', dir: 'castle-defense', e: '🏰', v: function (v) { return (['Green Meadow', 'Snowy Pass', 'Lava Valley'])[+v] || 'Green Meadow'; } },
     bull: { t: 'Bullseye Quest', dir: 'bullseye-quest', e: '🎯', v: function () { return '10 shots each'; } },
+    pong: { t: 'Ping Pong Houses', dir: 'ping-pong-houses', e: '🏓', v: function (v) { return (['Maple Street', 'Sunny Beach', 'Big City', 'Snowy Mountain', 'The Moon'])[+v] || '1 vs 1'; } },
     snow: { t: 'Snowball Fort Fight', dir: 'snowball-fight', e: '❄️', v: function () { return '90-second battle'; } },
     squirt: { t: 'Squirt Gun Showdown', dir: 'squirt-gun-showdown', e: '💦', v: function () { return '90-second battle'; } },
     elf: { t: 'North Pole Helper', dir: 'north-pole-helper', e: '🎁', v: function () { return 'Present Race'; } },
@@ -56,7 +57,7 @@
     'turbo-kart': 'playing Turbo Kart Worlds', 'galaxy-strike': 'playing Galaxy Strike', 'paper-plane': 'playing Paper Plane', bull: 'in Bullseye Quest', 'bullseye-quest': 'playing Bullseye Quest',
     'pixel-kickball': 'playing Pixel Kickball', 'pixel-wrestling': 'playing Pixel Wrestling',
     'sky-hero': 'playing Sky Hero', 'sky-hero-classic': 'playing Sky Hero Classic', 'sky-strike': 'playing Sky Strike',
-    'sneaky-santa': 'playing Sneaky Santa', santa: 'in Sneaky Santa', snow: 'in Snowball Fort Fight', squirt: 'in Squirt Gun Showdown', elf: 'in North Pole Helper', 'pixel-football': 'playing Pixel Football', 'pixel-soccer': 'playing Pixel Soccer'
+    'sneaky-santa': 'playing Sneaky Santa', santa: 'in Sneaky Santa', pong: 'in Ping Pong Houses', snow: 'in Snowball Fort Fight', squirt: 'in Squirt Gun Showdown', elf: 'in North Pole Helper', 'pixel-football': 'playing Pixel Football', 'pixel-soccer': 'playing Pixel Soccer'
   };
   function qp(k) { var m = location.search.match(new RegExp('[?&]' + k + '=([^&]*)')); return m ? decodeURIComponent(m[1]).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20) : ''; }
   var qRoom = qp('room'), qCh = qp('ch'), qV = qp('v');
@@ -224,7 +225,7 @@
       card('<div class="mp-big">😴</div><h2>' + (m.t === 'closed' ? 'Friends mode is taking a break' : 'Please pick a different name') + '</h2><p>' +
         (m.t === 'closed' ? 'Playing with friends is turned off right now. Try again later!' : 'That name isn’t allowed here.') + '</p>' +
         '<button class="mp-btn" id="mpOk">OK</button>');
-      bind('mpOk', function () { hide(); if (m.t === 'kicked') { ls('mw.name', null); } if (was && game && game.onQuit) game.onQuit(); });
+      bind('mpOk', function () { solo(); if (m.t === 'kicked') { ls('mw.name', null); } if (was && game && game.onQuit) game.onQuit(); });
     } else if (m.t === 'full') {
       card('<h2>The arcade is full!</h2><p>Lots of players right now. Try again in a little while.</p><button class="mp-btn" id="mpOk">OK</button>');
       bind('mpOk', hide);
@@ -444,19 +445,29 @@
 
   function vLabel(v) { return game && game.vLabel ? game.vLabel(v) : ''; }
 
+  // Playing alone must always be one tap away: every friends window has this button, and using it also takes
+  // "?mp=1" out of the address, so the friends window doesn't pop up again when the game reloads.
+  function soloBtn() { return '<button class="mp-btn ghost" id="mpX">' + (game ? '🎮 Play by myself' : 'Cancel') + '</button>'; }
+  function cleanUrl() {
+    if (!/[?&](mp|room|ch)=/.test(location.search)) return;
+    var q = location.search.slice(1).split('&').filter(function (p) { return p && !/^(mp|room|ch|v)=/.test(p); }).join('&');
+    try { history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash); } catch (e) { /* old browser */ }
+  }
+  function solo() { hide(); cleanUrl(); }
+
   MP.play = function (v) {
     lastV = v === undefined ? null : v;
     if (lastV == null && qV) lastV = qV;
     if (!MP.enabled()) return;
     if (!MP.ready) {
-      card('<h2>👥 Play with friends</h2><p>Connecting to the arcade<span class="mp-dots"></span></p><button class="mp-btn ghost" id="mpX">Cancel</button>');
-      bind('mpX', function () { pending = []; hide(); });
+      card('<h2>👥 Play with friends</h2><p>Connecting to the arcade<span class="mp-dots"></span></p>' + soloBtn());
+      bind('mpX', function () { pending = []; solo(); });
       if (!ws) { retry = 0; connect(); }
       on('ready', function once() { if (MP.resumed) return; if (root && root.className === 'on' && !MP.room && $('mpX') && !$('mpN')) askName(); });
       setTimeout(function () {
         if (!MP.ready && root && root.className === 'on' && !$('mpN')) {
-          card('<div class="mp-big">📡</div><h2>Can’t reach the arcade</h2><p>Playing with friends isn’t working right now. Try again in a little while!</p><button class="mp-btn" id="mpOk">OK</button>');
-          bind('mpOk', hide);
+          card('<div class="mp-big">📡</div><h2>Can’t reach the arcade</h2><p>Playing with friends isn’t working right now. Try again in a little while!</p><button class="mp-btn" id="mpOk">🎮 Play by myself</button>');
+          bind('mpOk', solo);
         }
       }, 8000);
       return;
@@ -475,14 +486,14 @@
       '<input id="mpN" maxlength="13" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Like: Liam B." value="' + esc(myName()) + '">' +
       '<div class="mp-err" id="mpE">' + esc(why || '') + '</div>' +
       '<p style="font-size:14px;color:#4a5280">Your first name, and a last initial if you want.</p>' +
-      '<button class="mp-btn" id="mpGo">Let’s play!</button><button class="mp-btn ghost" id="mpX">Cancel</button>');
+      '<button class="mp-btn" id="mpGo">Let’s play!</button>' + soloBtn());
     var inp = $('mpN');
     function go() {
       var v = (inp.value || '').replace(/\s+/g, ' ').replace(/^\s|\s$/g, '');
       if (!/^[A-Za-z]{2,10}( [A-Za-z]\.?)?$/.test(v)) { $('mpE').textContent = 'Letters only: your first name, and a last initial if you want. Like: Liam B.'; return; }
       ls('mw.name', v); (then || join)();
     }
-    bind('mpGo', go); bind('mpX', hide);
+    bind('mpGo', go); bind('mpX', solo);
     inp.onkeydown = function (e) { if (e.keyCode === 13) go(); };
     setTimeout(function () { try { inp.focus(); } catch (e) { /* iOS */ } }, 60);
   }
@@ -548,7 +559,7 @@
     card('<h2>👥 ' + esc(game.title) + '</h2>' + (v ? '<p><b>' + esc(v) + '</b></p>' : '') +
       '<p>Waiting for a friend to join<span class="mp-dots"></span></p>' + playerList(r, false) +
       '<div class="mp-fr" id="mpF">' + friendsHtml(r, false) + '</div>' +
-      reactRow() + '<button class="mp-btn ghost" id="mpX">Cancel</button>');
+      reactRow() + soloBtn());
     bindReacts(); bindFriends();
     bind('mpX', MP.quit);
   }
@@ -775,7 +786,7 @@
     card('<div class="mp-big">' + (won && tie < 2 ? '🏆' : tie > 1 ? '🤝' : '👏') + '</div><h2>' + title + '</h2>' + playerList(r, true) + reactRow() +
       (canAgain ? '<button class="mp-btn blue" id="mpR"' + (waitingAgain ? ' disabled' : '') + '>' + (waitingAgain ? 'Waiting for a rematch<span class="mp-dots"></span>' : '🔁 Rematch') + '</button>'
         : '<p>Everyone else left.</p><button class="mp-btn blue" id="mpN2">👥 Find a new game</button>') +
-      '<button class="mp-btn ghost" id="mpX">Leave</button>');
+      soloBtn());
     bindReacts();
     bind('mpR', function () {
       if (!send({ t: 'again' }) && !resumeInfo) { bubble('📡 Reconnecting… tap Rematch again in a moment', 3500); wake(); return; }
@@ -790,7 +801,7 @@
     stopTimers();
     var had = MP.room || MP.inGame;
     send({ t: 'leave' }); pending = [];
-    MP.room = null; clearResume(); awayWatch(null); endGame(); hide();
+    MP.room = null; clearResume(); awayWatch(null); endGame(); solo();
     if (had && game && game.onQuit) game.onQuit();
   };
   // Waiting on a friend (they're reconnecting, or I'm done and on the results or "waiting" screen): nudge the
@@ -808,7 +819,7 @@
     stopTimers(); clearResume(); awayWatch(null);
     var was = MP.inGame; endGame();
     card('<div class="mp-big">📡</div><h2>Connection lost</h2><p>The friends game stopped. Check the internet and try again!</p><button class="mp-btn" id="mpOk">OK</button>');
-    bind('mpOk', function () { hide(); if (game && game.onQuit) game.onQuit(); });
+    bind('mpOk', function () { solo(); if (game && game.onQuit) game.onQuit(); });
     if (!was && !game) hide();
   }
 

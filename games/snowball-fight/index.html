@@ -27,7 +27,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:none}
 .ctrl{max-width:min(100%,calc(74vh * 1.778));margin:12px auto 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .ctrl .info{flex:1 1 200px;color:var(--ink)}
-.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,48,90,.45);padding:12px}
+.ov{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;background:rgba(20,48,90,.45);padding:12px}
 .ov[hidden]{display:none}
 .card{background:#fff;border-radius:22px;padding:18px;max-width:640px;width:100%;max-height:100%;overflow:auto;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.25)}
 .card h2{font:clamp(30px,5vw,44px)/1 var(--h);margin:0 0 8px}
@@ -47,6 +47,7 @@ canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:none}
 .st i{height:7px;border-radius:4px;background:#e2ecf7;overflow:hidden;display:block}
 .st i u{display:block;height:100%;background:var(--blue)}
 /* small screens: the shop and messages use the whole screen instead of squeezing into the picture */
+@media(max-height:500px){#bar{padding-top:calc(env(safe-area-inset-top) + 5px);padding-bottom:4px}#bar h1{font-size:22px}.stage{max-width:min(100%,calc(60vh * 1.778))}.ctrl{max-width:640px;margin-top:9px;flex-wrap:nowrap;padding:0 8px}.ctrl .info{font-size:13px;line-height:1.2;flex:1 1 0}.ctrl button{padding:0 11px;font-size:14px;flex:none}}
 @media (max-width:640px),(max-height:500px){.ov{position:fixed;z-index:30}.tabs{gap:6px}.tabs button{padding:0 4px;font-size:14px}}
 </style>
 </head>
@@ -116,14 +117,16 @@ function snd(f,d,t,v){if(S.mute)return;try{if(!ac)ac=new (window.AudioContext||w
 $('bMute').onclick=()=>{S.mute=!S.mute;$('bMute').textContent=S.mute?'🔇':'🔊';save()};$('bMute').textContent=S.mute?'🔇':'🔊';
 
 /* ---------- waves ---------- */
+/* lost twice in a row? get an extra heart (2 at most) until you win */
+const helpHearts=()=>Math.min(2,Math.floor((S.lost||0)/2));
 const blockHp=()=>has('icewall')?4:2;
-function startBuild(first){phase='build';crack=null;blocksLeft=(first&&!S.cols?12:6)+(has('blocks')?3:0);maxHp=5+(has('cocoa')?2:0);hp=maxHp;balls=[];eballs=[];
+function startBuild(first){phase='build';crack=null;blocksLeft=(first&&!S.cols?12:6)+(has('blocks')?3:0);maxHp=5+(has('cocoa')?2:0)+helpHearts();hp=maxHp;balls=[];eballs=[];
   syncMates();for(const m of mates)resetMate(m);
   const n=Math.min(7,2+Math.floor((S.wave-1)*.6)),xs=n>4?Array.from({length:n},(_,i)=>915-i*62):[880,770,660,560];
   enemies=xs.slice(0,n).map((x,i)=>({x,wall:2+Math.floor(S.wave/2),wallMax:2+Math.floor(S.wave/2),hp:1+Math.max(0,Math.floor((S.wave-(i%2?0:5))/7)),up:false,t:1+Math.random()*2,out:0,col:['#e5383b','#2a9d5c','#8e44ad','#f08c00'][i%4],hat:['#ffc93c','#fff','#ff7eb6','#3a86ff'][(i+(i>3))%4],thrown:false}));
   ui();}
 function startFight(){if(phase!=='build')return;phase='fight';crack=null;plan=cols.map(a=>a.length);S.cols=snap();save();ui();snd(500,.2,'triangle');}
-function ui(){$('bFight').hidden=phase!=='build'||!!NET;$('bShop').hidden=!!NET;
+function ui(){$('bFight').hidden=phase!=='build'||!!NET;$('bShop').hidden=!!NET;$('bFriend').style.display=phase==='fight'&&!NET?'none':'';
   if(NET){$('info').innerHTML=`Splat as many kids as you can! Everyone has the <b>${gun().n}</b> and the same fort. <b>${NET.n}</b> splatted.`;return}
   $('info').innerHTML=phase==='build'?`<b>Build your fort!</b> Tap a spot on your side to stack snow blocks. Tap a block twice to break it. <b>${blocksLeft}</b> left. ${teamLine()}`:`Wave <b>${S.wave}</b> · Using the <b>${gun().n}</b> · <b>${Math.floor(S.coins)}</b> coins · ${teamLine()}`;}
 const teamLine=()=>`Your team: <b>you + ${S.team.length}</b>.`;
@@ -225,15 +228,15 @@ function update(dt){
 /* ---------- battles with friends ---------- */
 const fort=()=>[[2],[2],[2,2],[2,2],[]];
 function netWave(){cols=fort();startBuild(false);startFight()}
-function netStart(){const mine=NET?NET.mine:S;NET={n:0,out:0,done:false,mine};
+function netStart(){if(NET){const n=NET.n;S=NET.mine;NET=null;S.coins+=n*3;save()}const mine=S;NET={n:0,out:0,done:false,mine};
   S=Object.assign(JSON.parse(DEF),{team:[],news:true,guns:['blaster'],gun:'blaster',mute:mine.mute});aim=null;reload=0;afterShop=null;parts=[];floats=[];closeCard();netWave()}
 function netStop(){const n=NET.n;S=NET.mine;NET=null;S.coins+=n*3;S.news=true;save();cols=S.cols?S.cols.map(a=>a.slice()):[[],[],[],[],[]];aim=null;floats=[];closeCard();startBuild(true);if(n)floats.push({x:W/2,y:200,s:'+'+n*3+' coins from the battle!',t:0,col:'#ffe082',big:1})}
 function winWave(){if(NET){if(!NET.done){S.wave++;floats.push({x:W/2,y:190,s:'More kids are coming!',t:0,col:'#fff',big:1});netWave()}return}
-  phase='over';const bonus=15+S.wave*5;S.coins+=bonus;S.wave++;const joined=S.team.length<MAXT;if(joined)S.team.push('friend');S.best=Math.max(S.best,S.wave);S.cols=snap();save();ui();
+  phase='over';S.lost=0;const bonus=15+S.wave*5;S.coins+=bonus;S.wave++;const joined=S.team.length<MAXT;if(joined)S.team.push('friend');S.best=Math.max(S.best,S.wave);S.cols=snap();save();ui();
   card(`<h2>You won wave ${S.wave-1}!</h2><p>Everyone got splatted! Bonus: <b>${bonus} coins</b>.</p><p>${joined?`<b>A new friend joined your team!</b> Now it's you + ${S.team.length}.`:'Your team is full. Trade friends for special teammates in the shop!'}</p><p>The next wave has more kids, too. Fix up your fort first!</p><div class="row"><button class="blue" data-a="next">Build for wave ${S.wave}</button><button data-a="shop" data-v="team">Get teammates</button><button data-a="shop">Shop</button></div>`);}
 function loseWave(){if(NET){if(NET.out>0)return;phase='over';NET.out=4;aim=null;eballs=[];snd(120,.5,'sawtooth',.1);return}
-  phase='over';S.cols=snap();save();ui();snd(120,.5,'sawtooth',.1);
-  card(`<h2>You got snowed!</h2><p>Try wave ${S.wave} again. Build a bigger fort, or buy a better launcher in the shop.</p><div class="row"><button class="blue" data-a="next">Try again</button><button data-a="shop">Shop</button></div>`);}
+  phase='over';S.lost=(S.lost||0)+1;S.cols=snap();save();ui();snd(120,.5,'sawtooth',.1);
+  card(`<h2>You got snowed!</h2><p>Try wave ${S.wave} again. Build a bigger fort, or buy a better launcher in the shop.</p>${helpHearts()?`<p>❤️ You get <b>${helpHearts()} extra heart${helpHearts()>1?'s':''}</b> to help!</p>`:''}<div class="row"><button class="blue" data-a="next">Try again</button><button data-a="shop">Shop</button></div>`);}
 
 /* ---------- drawing ---------- */
 function rr(x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
@@ -312,7 +315,7 @@ function draw(){
   if(NET&&(NET.out>0||NET.done)){c.textAlign='center';c.font='40px "Lilita One",sans-serif';c.lineWidth=8;c.strokeStyle='#14305a';const m=NET.done?'Time is up!':'You got snowed! Back in '+Math.ceil(NET.out)+'…';c.strokeText(m,W/2,200);c.fillStyle='#fff';c.fillText(m,W/2,200)}
   else if(phase==='build'){c.textAlign='center';c.font='26px "Lilita One",sans-serif';c.lineWidth=6;c.strokeStyle='#14305a';const m=blocksLeft>0?`Tap the dashed boxes to build your fort! ${blocksLeft} block${blocksLeft===1?'':'s'} left`:'All built! Tap a block twice to break it and move it.';c.strokeText(m,W/2,H-24);c.fillStyle='#fff';c.fillText(m,W/2,H-24)}
   else if(phase==='fight'&&S.wave===1&&balls.length+parts.length===0&&!aim){c.textAlign='center';c.font='24px "Lilita One",sans-serif';c.lineWidth=6;c.strokeStyle='#14305a';const m='Drag backward and let go to throw!';c.strokeText(m,W/2,H-24);c.fillStyle='#fff';c.fillText(m,W/2,H-24)}}
-function loop(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;if(!paused)update(dt);draw();requestAnimationFrame(loop)}
+function loop(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;if(!paused&&!(window.MP&&MP.open()))update(dt);draw();requestAnimationFrame(loop)}
 
 /* ---------- screen size ---------- */
 function size(){const w=cv.clientWidth||960,d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(w*d);cv.height=Math.round(w*H/W*d);c.setTransform(cv.width/W,0,0,cv.height/H,0,0);c.lineJoin='round'}
@@ -347,7 +350,7 @@ size();startBuild(true);requestAnimationFrame(loop);
 if(!S.cols)card(`<h2>Snowball Fort Fight!</h2><p>1. <b>Build</b> your snow fort. Blocks under you make you taller, and blocks in front of you block snowballs. Put one in the wrong spot? <b>Tap it twice</b> to break it and get it back.</p><p>2. <b>Drag backward and let go</b> to throw. Kids pop up from behind their walls, so splat them when they peek out!</p><p>3. A new <b>friend joins your team</b> every round! Earn coins to buy special teammates and bigger snow launchers.</p><div class="row"><button class="blue" data-a="close">Let's build!</button></div>`);
 else if(!S.news)card(`<h2>New: your snowball team!</h2><p>Friends fight next to you now. <b>A new friend joins every time you win a round!</b> You can have ${MAXT}.</p><p>You can also buy special teammates, like a <b>penguin</b> who slides into walls and a <b>baby yeti</b> who throws boulders. Watch out, more kids are coming to get you, too!</p><div class="row"><button class="blue" data-a="close">Let's go!</button><button data-a="shop" data-v="team">See teammates</button></div>`);
 S.news=true;if(S.cols)save();
-if(window.Timed)Timed.hook({g:'snow',title:'Snowball Fort Fight',secs:90,word:'splats',label:'90 seconds · most kids splatted wins',btn:$('bFriend'),top:'calc(100% - 44px)',start:netStart,stop:netStop,score:()=>NET?NET.n:0,freeze:()=>{NET.done=true;phase='over';aim=null}});
+if(window.Timed)Timed.hook({g:'snow',title:'Snowball Fort Fight',secs:90,word:'splats',label:'90 seconds · most kids splatted wins',btn:$('bFriend'),top:'calc(100% - 44px)',start:netStart,stop:netStop,score:()=>NET?NET.n:0,restore:n=>{NET.n=n;ui()},freeze:()=>{NET.done=true;phase='over';aim=null}});
 }
 </script>
 </body>

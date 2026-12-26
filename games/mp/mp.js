@@ -454,6 +454,12 @@
     try { history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash); } catch (e) { /* old browser */ }
   }
   function solo() { hide(); cleanUrl(); }
+  function noArcade() {
+    card('<div class="mp-big">📡</div><h2>Can’t reach the arcade</h2><p>Playing with friends isn’t working right now. Try again in a little while!</p><button class="mp-btn" id="mpOk">🎮 Play by myself</button>');
+    bind('mpOk', function () { pending = []; solo(); });
+  }
+  // is one of the friends windows open? (games pause themselves while it is)
+  MP.open = function () { return !!root && root.className === 'on'; };
 
   MP.play = function (v) {
     lastV = v === undefined ? null : v;
@@ -466,8 +472,7 @@
       on('ready', function once() { if (MP.resumed) return; if (root && root.className === 'on' && !MP.room && $('mpX') && !$('mpN')) askName(); });
       setTimeout(function () {
         if (!MP.ready && root && root.className === 'on' && !$('mpN')) {
-          card('<div class="mp-big">📡</div><h2>Can’t reach the arcade</h2><p>Playing with friends isn’t working right now. Try again in a little while!</p><button class="mp-btn" id="mpOk">🎮 Play by myself</button>');
-          bind('mpOk', solo);
+          noArcade();
         }
       }, 8000);
       return;
@@ -501,7 +506,9 @@
     others = {}; finished = false;
     var o = { t: 'join', g: game.g, v: lastV, n: myName() };
     if (qRoom) { o.room = qRoom; qRoom = ''; } else if (qCh) { o.ch = qCh; qCh = ''; }
-    card('<h2>👥 ' + esc(game ? game.title : '') + '</h2><p>' + (o.room ? 'Joining your friend' : o.ch ? 'Sending your challenge' : 'Finding a game') + '<span class="mp-dots"></span></p>');
+    card('<h2>👥 ' + esc(game ? game.title : '') + '</h2><p>' + (o.room ? 'Joining your friend' : o.ch ? 'Sending your challenge' : 'Finding a game') + '<span class="mp-dots" id="mpJ"></span></p>' + soloBtn());
+    bind('mpX', MP.quit);
+    setTimeout(function () { if (!MP.room && $('mpJ')) noArcade(); }, 9000);
     send(o);
     try { if (o.room || o.ch) history.replaceState(null, '', location.pathname + '?mp=1'); } catch (e) { /* old browser */ }
   }
@@ -632,6 +639,11 @@
   function pickGame(id, n) {
     var nm = esc(n || 'them');
     card('<div class="mp-big">⚔️</div><h2>Challenge ' + nm + '</h2><p>Pick a game:</p><div class="mp-pick">' +
+      '<button class="mp-btn orange" data-pg="pong" data-v="">🏓 Ping pong match</button>' +
+      '<button class="mp-btn blue" data-pg="snow" data-v="">❄️ Snowball battle</button>' +
+      '<button class="mp-btn" data-pg="squirt" data-v="">💦 Squirt gun battle</button>' +
+      '<button class="mp-btn grape" data-pg="elf" data-v="">🎁 North Pole present race</button>' +
+      '<button class="mp-btn coral" data-pg="santa" data-v="">🎅 Sneaky Santa race</button>' +
       '<button class="mp-btn" data-pg="golf" data-v="c1">⛳ Golf · Course 1</button>' +
       '<button class="mp-btn coral" data-pg="golf" data-v="pro">⛳ Golf · Pro Course 🔥</button>' +
       '<button class="mp-btn blue" data-pg="sjb" data-v="">🏃 Super Jacob race</button>' +

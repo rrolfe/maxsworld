@@ -27,19 +27,19 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:none}
 .pad{position:absolute;left:10px;bottom:10px;display:flex;gap:10px}
 .pad button{width:70px;height:70px;border-radius:50%;font-size:30px;background:rgba(255,255,255,.85);box-shadow:0 4px 0 rgba(15,53,80,.35);touch-action:none;padding:0}
-.bomb{position:absolute;right:10px;bottom:10px;width:76px;height:76px;border-radius:50%;padding:0;font-size:12px;line-height:1.05;background:var(--gold);touch-action:none;overflow:hidden}
+.bomb{position:absolute;right:10px;top:13%;width:76px;height:76px;border-radius:50%;padding:0;font-size:12px;line-height:1.05;background:var(--gold);touch-action:none;overflow:hidden}
 .bomb b{display:block;font-size:28px;line-height:1}
-@media (max-width:700px),(max-height:500px){.pad{left:6px;bottom:6px;gap:6px}.pad button{width:50px;height:50px;font-size:22px}.bomb{right:6px;bottom:6px;width:58px;height:58px;font-size:10px}.bomb b{font-size:20px}}
-.tb{position:absolute;right:10px;bottom:98px;display:flex;gap:8px}.tb[hidden],.tb button[hidden]{display:none}
+@media (max-width:700px),(max-height:500px){.pad{left:6px;bottom:6px;gap:6px}.pad button{width:50px;height:50px;font-size:22px}.bomb{right:6px;top:15%;width:58px;height:58px;font-size:10px}.bomb b{font-size:20px}}
+.tb{position:absolute;right:96px;top:13%;display:flex;gap:8px}.tb[hidden],.tb button[hidden]{display:none}
 .tb button{width:76px;height:76px;border-radius:50%;padding:0;font-size:14px;line-height:1.05;background:#ff7eb6;box-shadow:0 4px 0 #b8487e;touch-action:none}
 .tb button.big{background:#b45cff;color:#fff;box-shadow:0 4px 0 #7430ad}.tb b{display:block;font-size:26px;line-height:1}
-@media (max-width:700px),(max-height:500px){.tb{right:6px;bottom:72px;gap:6px}.tb button{width:54px;height:54px;font-size:11px}.tb b{font-size:19px}}
+@media (max-width:700px),(max-height:500px){.tb{right:70px;top:15%;gap:6px}.tb button{width:54px;height:54px;font-size:11px}.tb b{font-size:19px}}
 .gifts{display:flex;gap:12px;justify-content:center;margin:14px 0}.gifts button{flex:0 1 120px;height:96px;font-size:52px;padding:0}
 .won{font:clamp(24px,5vw,34px)/1.15 var(--h);color:#c25a00;margin:10px 0!important}
 .bomb[disabled]{opacity:.85;background:#dff1f8;box-shadow:0 4px 0 #9cc4d6}
 .ctrl{max-width:min(100%,calc(72vh * 1.778));margin:12px auto 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .ctrl .info{flex:1 1 200px}
-.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(15,53,80,.45);padding:12px;z-index:3}
+.ov{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;background:rgba(15,53,80,.45);padding:12px;z-index:3}
 .ov[hidden]{display:none}
 .card{background:#fff;border-radius:22px;padding:18px;max-width:660px;width:100%;max-height:100%;overflow:auto;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.25)}
 .card h2{font:clamp(30px,5vw,44px)/1 var(--h);margin:0 0 8px}
@@ -47,6 +47,7 @@ canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:none}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
 .tabs{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
 .tabs button{flex:1 1 auto;padding:0 12px}
+@media(max-height:500px){#bar{padding-top:calc(env(safe-area-inset-top) + 5px);padding-bottom:4px}#bar h1{font-size:22px}.stage{max-width:min(100%,calc(60vh * 1.778))}.ctrl{max-width:640px;margin-top:9px;flex-wrap:nowrap;padding:0 8px}.ctrl .info{font-size:13px;line-height:1.2;flex:1 1 0}.ctrl button{padding:0 11px;font-size:14px;flex:none}}
 @media (max-width:700px),(max-height:500px){.ov{position:fixed;z-index:20}}
 .tabs button.on{background:var(--orange);color:#fff;box-shadow:0 4px 0 #a8550c}
 .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px;text-align:left}
@@ -72,8 +73,8 @@ canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:none}
   <div class="ctrl">
     <div class="info" id="info"></div>
     <button class="aqua" id="bTank" hidden>🚜 Drive the Squirt Tank</button>
-    <button class="ghost" id="bFriend" hidden>👥 Play with friends</button>
     <button id="bShop">Shop</button>
+    <button class="ghost" id="bFriend" hidden>👥 Play with friends</button>
     <button class="ghost" id="bMute" aria-label="Sound on or off">🔊</button>
   </div>
 </div>
@@ -144,7 +145,9 @@ function snd(f,d,t,v){if(S.mute)return;try{if(!ac)ac=new (window.AudioContext||w
 $('bMute').onclick=()=>{S.mute=!S.mute;$('bMute').textContent=S.mute?'🔇':'🔊';save()};$('bMute').textContent=S.mute?'🔇':'🔊';
 
 /* ---------- waves ---------- */
-function startWave(){phase='play';water=cap();soak=0;enemies=[];drops=[];balloons=[];px=200;balCool=0;fly=null;bombs=[];charge=RECHARGE;pals=TEAM.slice(0,S.team).map(mkPal);
+/* lost twice in a row? you can get a little wetter until you win */
+const helpSoak=()=>Math.min(2,Math.floor((S.lost||0)/2));
+function startWave(){phase='play';water=cap();soak=0;maxSoak=10+helpSoak()*3;enemies=[];drops=[];balloons=[];px=200;balCool=0;fly=null;bombs=[];charge=RECHARGE;pals=TEAM.slice(0,S.team).map(mkPal);
   toSpawn=4+Math.floor(S.wave*1.25);spawnT=.5;if(S.wave%5===0)enemies.push(mkEnemy('boss'));ui();}
 function mkPal(t){return{...t,home:t.x,wet:0,out:0,burst:0,rest:.5+Math.random()*1.5,emit:0,a:-.3,ph:Math.random()*6}}
 function mkEnemy(type){const w=S.wave,big=type==='big',boss=type==='boss';
@@ -253,13 +256,13 @@ function soakEnemy(e){e.soaked=.01;if(NET){const k=e.type==='boss'?5:1;NET.n+=k;
   floats.push({x:e.x,y:G-110,s:(e.type==='boss'?'BOSS SOAKED! +':'SOAKED! +')+coins,t:0,col:'#ffe082',big:1});splash(e.x,G-50,26);snd(880,.2,'square',.07);save();ui()}
 /* ---------- battles with friends ---------- */
 function netWave(){toSpawn=4+Math.floor(S.wave*1.25);spawnT=.4;if(S.wave%5===0)enemies.push(mkEnemy('boss'));ui()}
-function netStart(){const mine=NET?NET.mine:S;NET={n:0,out:0,done:false,mine};
+function netStart(){if(NET){const n=NET.n;S=NET.mine;NET=null;S.coins+=n*3;save()}const mine=S;NET={n:0,out:0,done:false,mine};
   S=Object.assign(JSON.parse(DEF),{wave:3,team:0,guns:['double'],gun:'double',tanks:['backpack'],tank:'backpack',seen:true,news:true,tanknews:true,mute:mine.mute});
   aim=null;moveL=moveR=false;floats=[];parts=[];afterShop=false;$('ov').hidden=true;paused=false;startWave()}
 function netStop(){const n=NET.n;S=NET.mine;NET=null;S.coins+=n*3;save();aim=null;floats=[];$('ov').hidden=true;paused=false;startWave();
   if(n)floats.push({x:W/2,y:200,s:'+'+n*3+' coins from the battle!',t:0,col:'#ffe082',big:1});if(S.prize){phase='over';prizeCard()}}
 function win(){if(NET){S.wave++;netWave();return}
-  phase='over';const boss=S.wave%5===0,bonus=15+S.wave*5;S.coins+=bonus;S.wave++;S.best=Math.max(S.best,S.wave);S.prize={boss,bonus};
+  phase='over';S.lost=0;const boss=S.wave%5===0,bonus=15+S.wave*5;S.coins+=bonus;S.wave++;S.best=Math.max(S.best,S.wave);S.prize={boss,bonus};
   if(boss){S.trophies++;if(!S.paints.includes('gold')){S.paints.push('gold');S.prize.gold=true}}save();ui();aim=null;snd(780,.4,'triangle',.09);prizeCard()}
 /* you won! pick one of three presents */
 function prizeCard(){const p=S.prize;
@@ -270,8 +273,8 @@ function openGift(){const p=S.prize;if(!p)return;S.prize=null;const m=p.boss?4:1
   const what=k==='coins'?`🪙 ${n} coins!`:k==='balloons'?`🎈 ${n} water balloons!`:`🎈 ${n} GIANT balloon${n>1?'s':''}!`;
   card(`<h2>You won</h2><p class="won">${what}</p><p>${S.wave%5===0?'⚠️ Next wave has a <b>boss tank</b>!':'Next wave has more kids with water balloons.'}</p><div class="row"><button class="aqua" data-a="next">Start wave ${S.wave}</button><button data-a="shop">Shop</button></div>`)}
 function lose(){if(NET){if(NET.out>0)return;phase='over';NET.out=4;aim=null;balloons=[];floats=[];snd(120,.5,'sawtooth',.1);return}
-  phase='over';save();ui();aim=null;snd(120,.5,'sawtooth',.1);
-  card(`<h2>You got SOAKED!</h2><p>Try wave ${S.wave} again. Pop water balloons with your stream, refill at the pool, and get bigger squirt guns in the shop!</p><div class="row"><button class="aqua" data-a="next">Try again</button><button data-a="shop">Shop</button></div>`)}
+  phase='over';S.lost=(S.lost||0)+1;save();ui();aim=null;snd(120,.5,'sawtooth',.1);
+  card(`<h2>You got SOAKED!</h2><p>Try wave ${S.wave} again. Pop water balloons with your stream, refill at the pool, and get bigger squirt guns in the shop!</p>${helpSoak()?'<p>☂️ You got a <b>raincoat boost</b> to help. It takes more water to soak you!</p>':''}<div class="row"><button class="aqua" data-a="next">Try again</button><button data-a="shop">Shop</button></div>`)}
 
 /* ---------- drawing ---------- */
 function rr(x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
@@ -337,7 +340,7 @@ function draw(){
   c.fillStyle='#ffc93c';c.beginPath();c.arc(W-146,37,11,0,7);c.fill();c.fillStyle='#fff';c.font='22px "Lilita One",sans-serif';c.fillText(Math.floor(S.coins),W-128,45);
   if(!S.seen){c.textAlign='center';c.font='24px "Lilita One",sans-serif';c.lineWidth=6;c.strokeStyle='#0f3550';const m='Hold your finger on the screen to spray. Use ◀ ▶ to move.';c.strokeText(m,W/2+60,H-26);c.fillStyle='#fff';c.fillText(m,W/2+60,H-26)}}
 function netText(){if(!NET||!(NET.out>0||NET.done))return;c.textAlign='center';c.font='40px "Lilita One",sans-serif';c.lineWidth=8;c.strokeStyle='#0f3550';const m=NET.done?'Time is up!':'You got SOAKED! Back in '+Math.ceil(NET.out)+'…';c.strokeText(m,W/2,200);c.fillStyle='#fff';c.fillText(m,W/2,200)}
-function loop(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;if(!paused)update(dt);bombBtn();balBtns();draw();netText();requestAnimationFrame(loop)}
+function loop(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;if(!paused&&!(window.MP&&MP.open()))update(dt);bombBtn();balBtns();draw();netText();requestAnimationFrame(loop)}
 function size(){const w=cv.clientWidth||960,d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(w*d);cv.height=Math.round(w*H/W*d);c.setTransform(cv.width/W,0,0,cv.height/H,0,0)}
 const ro=new ResizeObserver(size);ro.observe(cv);
 
@@ -383,7 +386,7 @@ else if(!S.news)card(`<h2>New: Water Bomber!</h2><p>Tap <b>✈️ Water Bomber</
 else if(!S.tanknews)card(`<h2>New tank stuff!</h2><p>The <b>Squirt Tank</b> is giant now, just as big as the boss tank! Load it up with <b>🎈 water balloons</b> in the shop${has('squirttank')?'. Here are 5 for free':''}!</p><p>And every time you win a wave, you get to open a <b>🎁 present</b>.</p><div class="row"><button class="aqua" data-a="close">Let's go!</button></div>`);
 S.news=S.tanknews=true;save();
 if(S.prize){phase='over';prizeCard()}
-if(window.Timed)Timed.hook({g:'squirt',title:'Squirt Gun Showdown',secs:90,word:'soaks',label:'90 seconds · most kids soaked wins',btn:$('bFriend'),top:'calc(100% - 44px)',start:netStart,stop:netStop,score:()=>NET?NET.n:0,freeze:()=>{NET.done=true;phase='over';aim=null}});
+if(window.Timed)Timed.hook({g:'squirt',title:'Squirt Gun Showdown',secs:90,word:'soaks',label:'90 seconds · most kids soaked wins',btn:$('bFriend'),top:'calc(100% - 44px)',start:netStart,stop:netStop,score:()=>NET?NET.n:0,restore:n=>{NET.n=n;ui()},freeze:()=>{NET.done=true;phase='over';aim=null}});
 }
 </script>
 </body>

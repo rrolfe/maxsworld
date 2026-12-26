@@ -17,13 +17,13 @@
   var Timed = window.Timed = { on: false, left: 0, hook: function () { } };
   if (!window.MP || !MP.enabled()) return;
   Timed.hook = function (o) {
-    var end = 0, done = false, sent = -1, idle = o.btn.innerHTML;
+    var end = 0, done = false, sent = -1, key = '', idle = o.btn.innerHTML;
     function word(n) { return n + ' ' + (n === 1 ? o.word.replace(/s$/, '') : o.word); }
     function tick() {
       if (!Timed.on) return;
       var n = o.score(), list, f, i, d;
       Timed.left = Math.max(0, Math.ceil((end - MP.time()) / 1000));
-      if (n !== sent) { sent = n; MP.state({ s: n }); }
+      if (n !== sent) { sent = n; MP.state({ s: n }); try { sessionStorage.setItem('mw.timed', JSON.stringify({ k: key, n: n })); } catch (e) { /* private mode */ } }
       if (!done && Timed.left <= 0) {
         done = true; o.freeze();
         setTimeout(function () { if (Timed.on && done && MP.room) MP.finish(1e6 - o.score(), word(o.score())); }, 900);
@@ -41,7 +41,11 @@
       onStart: function (room) {
         Timed.on = true; done = false; sent = -1; end = room.at + o.secs * 1000;
         o.btn.innerHTML = 'Leave battle';
-        o.start(room.v, room); tick();
+        o.start(room.v, room);
+        // the page reloaded in the middle of this battle: keep the score
+        key = room.id + ':' + (room.round || 1);
+        try { var was = JSON.parse(sessionStorage.getItem('mw.timed') || 'null'); if (was && was.k === key && was.n > 0 && o.restore) o.restore(was.n); } catch (e) { /* private mode */ }
+        tick();
       },
       onQuit: function () {
         var was = Timed.on;

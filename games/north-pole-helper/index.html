@@ -12,7 +12,7 @@
 :root{--ink:#1b2140;--night:#14284d;--red:#d7263d;--green:#1b9e5a;--gold:#ffc93c;--snow:#f7fbff;--cream:#fff8ec;--h:'Lilita One','Arial Rounded MT Bold',system-ui,sans-serif;--f:'Nunito',system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
 html,body{margin:0;min-height:100%;background:linear-gradient(#0d1b3a,#1f3d75 60%,#2c5597);background-attachment:fixed;color:var(--ink);font:800 16px/1.35 var(--f);-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
-#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#snow{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
 h1,h2,h3{font-family:var(--h);font-weight:400;margin:0;line-height:1.05}
 button{font:900 16px var(--f);border:0;border-radius:14px;min-height:44px;padding:0 16px;cursor:pointer;color:var(--ink);background:var(--gold);box-shadow:0 4px 0 #b98400}
 button:active{transform:translateY(2px);box-shadow:0 2px 0 #b98400}
@@ -145,7 +145,7 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:16px 14p
 .spot.full{border-color:transparent;background:transparent}
 .spot.wallspot{width:11%;font-size:clamp(24px,5vw,44px)}
 .spot.sel{border:4px solid var(--gold);background:rgba(255,201,60,.25)}
-.spot .fp{position:absolute;inset:8% 4% 0;background:repeating-linear-gradient(0deg,#9b3d2b 0 10px,#7d2f21 10px 12px);border-radius:10px 10px 0 0;z-index:-1}
+.spot .fp{position:absolute;top:8%;right:4%;bottom:0;left:4%;background:repeating-linear-gradient(0deg,#9b3d2b 0 10px,#7d2f21 10px 12px);border-radius:10px 10px 0 0;z-index:-1}
 .picker{margin-top:14px;background:#fff;border-radius:18px;padding:12px;border:3px solid #e3e8f3}
 .picker h3{font-size:22px;margin-bottom:8px}
 .cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,120px),1fr));gap:8px}
@@ -164,13 +164,18 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:16px 14p
 .stat div{background:#fff;border-radius:14px;padding:8px 14px;border:3px solid #e3e8f3}
 .stat b{font-family:var(--h);font-weight:400;font-size:24px;display:block}
 /* launch */
-#launch{position:fixed;inset:0;z-index:60;background:linear-gradient(#050d22,#14284d);display:none;overflow:hidden}
+#launch{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;background:linear-gradient(#050d22,#14284d);display:none;overflow:hidden}
 #launch.on{display:block}
-#launch .stars{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 20% 30%,#fff,transparent),radial-gradient(2px 2px at 70% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 70%,#fff,transparent),radial-gradient(2px 2px at 85% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 10% 80%,#fff,transparent),radial-gradient(2px 2px at 55% 45%,#fff,transparent)}
+#launch .stars{position:absolute;top:0;right:0;bottom:0;left:0;background-image:radial-gradient(2px 2px at 20% 30%,#fff,transparent),radial-gradient(2px 2px at 70% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 70%,#fff,transparent),radial-gradient(2px 2px at 85% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 10% 80%,#fff,transparent),radial-gradient(2px 2px at 55% 45%,#fff,transparent)}
 #launch .moon{position:absolute;right:10%;top:10%;width:120px;height:120px;border-radius:50%;background:#fff6d5;box-shadow:0 0 60px #fff6d5}
 #launch .fly{position:absolute;left:-40%;top:65%;width:40%;animation:fly 4.2s ease-in forwards}
 @keyframes fly{to{left:110%;top:5%;transform:rotate(-12deg)}}
 #launch h2{position:absolute;left:0;right:0;bottom:12%;text-align:center;color:#fff;font-size:clamp(36px,8vw,70px);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--red)}
+/* phones: everything for one present fits on the screen */
+@media(max-width:640px),(max-height:500px){.ws{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.ticket{padding:8px 10px;gap:4px;font-size:15px}.ticket b{font-size:17px}.ticket .ln{gap:6px}.ticket .ln>span:first-child{font-size:24px!important}.ticket .ln .sw{width:20px;height:20px}.bench{min-height:120px}.bench .big{font-size:64px}.bench svg{width:92px;height:92px}.choices button{min-height:78px;font-size:13px;padding:4px 2px}.choices button .e{font-size:34px}.choices button .sw{width:34px;height:34px}}
+@media(max-height:500px){.top h1{font-size:24px!important}.top{margin:0 0 4px!important;padding-top:4px!important}.box{padding:8px!important}.steps{display:none!important}.choices{margin-top:8px}}
+.race .top{padding-top:26px}
+@supports not (aspect-ratio:1){.room{height:0;padding-bottom:62.5%}.spot{height:24%}.slot{min-height:44px}}
 </style>
 
 <div id="launch"><div class="stars"></div><div class="moon"></div><div class="fly" id="flyer"></div><h2>Merry Christmas!</h2></div>
@@ -305,7 +310,7 @@ function workshopView(){if(!W)newOrder();
   const lab=['Build the toy','Pick the paper','Pick the bow'];
   const btns=W.ch.map((x,i)=>`<button data-pick="${i}">${x.e?`<span class="e">${x.e}</span>`:`<span class="sw" style="background:${x.c}"></span>`}${x.n}</button>`).join('');
   const minis=S.pile.slice(-14).map(p=>presentSVG(p.p,p.b)).join('');
-  return`${NET?`<div class="top"><div><h1 style="font-size:clamp(30px,6vw,46px)">Present Race!</h1><div style="color:#dfe8ff">Make as many presents as you can. A wrong pick makes you wait 1 second.</div></div></div>`:head('Toy Workshop','Make the present on Santa\'s order. Faster and no mistakes = more coins.')}
+  return`${NET?`<div class="race"><div class="top"><div><h1 style="font-size:clamp(30px,6vw,46px)">Present Race!</h1><div style="color:#dfe8ff">Make as many presents as you can. A wrong pick makes you wait 1 second.</div></div></div></div>`:head('Toy Workshop','Make the present on Santa\'s order. Faster and no mistakes = more coins.')}
   <div class="box"><div class="ws"><div class="ticket"><b>Santa's order</b>
     <div class="ln ${W.step>0?'done':''}"><span style="font-size:34px">${W.toy.e}</span> ${W.toy.n}</div>
     <div class="ln ${W.step>1?'done':''}"><span class="sw" style="background:${W.paper.c}"></span> ${W.paper.n} paper</div>
@@ -318,7 +323,7 @@ function pick(i){if(!W||W.step>=3||NET&&(NET.done||Date.now()<NET.wait))return;c
   if(W.ch[i]===right){W.step++;good();if(W.step<3)W.ch=choicesFor();render();if(W.step===3)finishPresent();}
   else{W.miss++;if(NET)NET.wait=Date.now()+1000;bad();$('choices').classList.add('shake');setTimeout(()=>$('choices')&&$('choices').classList.remove('shake'),400);}}
 /* ---------- racing friends ---------- */
-function netStart(v,room){NET={n:0,made:[],wait:0,done:false,r:sameRandom(room.id+':'+(room.round||1))};W=null;$('toast').classList.remove('on');$('launch').classList.remove('on');go('workshop')}
+function netStart(v,room){if(NET){S.coins+=NET.n*3;save()}NET={n:0,made:[],wait:0,done:false,r:sameRandom(room.id+':'+(room.round||1))};W=null;$('toast').classList.remove('on');$('launch').classList.remove('on');go('workshop')}
 function netStop(){const n=NET.n;NET=null;W=null;S.coins+=n*3;save();go('map');if(n)toast(`🎁 You made ${n} present${n===1?'':'s'} in the race. Santa paid you <b>${n*3} coins</b>!`,true)}
 function finishPresent(){if(NET){const me=NET;NET.n++;NET.made.push([W.paper.id,W.bow.id]);cha();render();setTimeout(()=>{if(NET!==me||me.done)return;newOrder();render()},350);return}
   const secs=(Date.now()-W.t0)/1000,stars=1+(W.miss===0?1:0)+(secs<9?1:0);
@@ -341,9 +346,14 @@ function dockView(){const L=S.sleigh.L,R=S.sleigh.R,diff=wsum(L)-wsum(R),done=pa
   <div class="box"><div class="dock"><div class="sleighwrap"><div class="sleigh" id="sleigh" style="transform:rotate(${Math.max(-14,Math.min(14,-diff*3.5))}deg)">${sleighSVG()}<div class="slots">${slots}</div></div>
    <div class="meter" aria-label="Balance"><i style="left:${50-Math.max(-45,Math.min(45,diff*11))}%"></i></div>
    <p style="color:#fff;text-align:center;margin:8px 0 0">${diff===0?'Perfectly even!':diff>0?'Left side is heavier':'Right side is heavier'}</p></div>${side}</div></div>`;}
+/* can this side take the next present without tipping? */
+const fits=(side,p)=>S.sleigh[side].length<4&&Math.abs(wsum(S.sleigh.L)-wsum(S.sleigh.R)+(side==='L'?p.w:-p.w))<4;
 function place(side){const p=S.pile[0];if(!p||packed())return;const arr=S.sleigh[side];if(arr.length>=4)return;
   arr.push(p);const diff=wsum(S.sleigh.L)-wsum(S.sleigh.R);
-  if(Math.abs(diff)>=4){arr.pop();bad();toast('Whoa! The sleigh tipped and it slid off. Try the other side!');render();$('sleigh')&&$('sleigh').classList.add('shake');return;}
+  // if neither side could take it, the elves hold it on, so the sleigh can never get stuck
+  arr.pop();const stuck=!fits('L',p)&&!fits('R',p);arr.push(p);
+  if(Math.abs(diff)>=4&&stuck)toast('Phew! That one is heavy, so the elves tied it on for you.');
+  else if(Math.abs(diff)>=4){arr.pop();bad();toast('Whoa! The sleigh tipped and it slid off. Try the other side!');render();$('sleigh')&&$('sleigh').classList.add('shake');return;}
   S.pile.shift();snd(500,.1,'triangle');save();
   if(packed()){const d=Math.abs(diff),stars=d===0?3:d<=1?2:1;S.loads++;santaPays(15+stars*6,stars,'The sleigh is packed! Ho ho ho!');}
   render();}
@@ -487,7 +497,7 @@ app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.d
    requestAnimationFrame(f)};requestAnimationFrame(f);}
 
 render();
-if(window.Timed)Timed.hook({g:'elf',title:'North Pole Helper',secs:90,word:'presents',label:'Present Race · 90 seconds · most presents wins',btn:$('bFriend'),top:'calc(100% - 44px)',start:netStart,stop:netStop,score:()=>NET?NET.n:0,freeze:()=>{NET.done=true}});
+if(window.Timed)Timed.hook({g:'elf',title:'North Pole Helper',secs:90,word:'presents',label:'Present Race · 90 seconds · most presents wins',btn:$('bFriend'),top:'calc(env(safe-area-inset-top) + 64px)',start:netStart,stop:netStop,score:()=>NET?NET.n:0,restore:n=>{NET.n=n;render()},freeze:()=>{NET.done=true}});
 }
 </script>
 </body>

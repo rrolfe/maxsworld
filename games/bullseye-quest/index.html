@@ -10,7 +10,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#8fd3ff,#0f1d2b);--ink:light-dark(#10223a,#eaf4ff);--card:light-dark(#ffffff,#18293b);--line:light-dark(#d5e6f3,#2a3f55);--gold:#ffc21a;--red:#e53935;--muted:light-dark(#4a6178,#9fb4c8)}
+:root{color-scheme:light;--bg:#8fd3ff;--ink:#10223a;--card:#ffffff;--line:#d5e6f3;--gold:#ffc21a;--red:#e53935;--muted:#4a6178}
+/* night colors, only where the browser knows light-dark() (older iPads don't) */
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#8fd3ff,#0f1d2b);--ink:light-dark(#10223a,#eaf4ff);--card:light-dark(#ffffff,#18293b);--line:light-dark(#d5e6f3,#2a3f55);--gold:#ffc21a;--red:#e53935;--muted:light-dark(#4a6178,#9fb4c8)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -29,14 +31,16 @@ button[disabled]{opacity:.5;cursor:default}
 header{max-width:1240px;margin:0 auto;padding:14px 16px 8px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 header .bk{font:800 15px Nunito,sans-serif;color:#fff;background:rgba(16,34,58,.6);border:2px solid rgba(255,255,255,.6);border-radius:99px;padding:8px 14px;text-decoration:none}
 header h1{font-size:clamp(32px,6vw,48px);color:var(--ink)}
+header h1{flex:1 0 auto}
 header p{margin:0;color:var(--muted)}
+@media(max-height:500px){header{padding:5px 12px}header h1{font-size:24px}header p{display:none}.stage{max-width:calc(62vh * 1.607)!important}.bar{max-width:640px!important;margin-top:12px!important;flex-wrap:nowrap!important}.bar button{padding:0 12px;flex:none}}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px 24px}
 .stage{position:relative;margin:0 auto;max-width:min(100%,calc(76vh * 1.607));border-radius:20px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.18)}
 canvas{display:block;width:100%;aspect-ratio:900/560;touch-action:none;cursor:crosshair}
 .bar{max-width:min(100%,calc(76vh * 1.607));margin:16px auto 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .gear{flex:1 1 220px;color:var(--muted);font-size:15px}
 .gear b{color:var(--ink)}
-.ov{position:fixed;inset:0;background:rgba(6,16,28,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.ov{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(6,16,28,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
 .ov[hidden]{display:none}
 .panel{background:var(--card);color:var(--ink);border-radius:22px;max-width:720px;width:100%;max-height:90vh;overflow:auto;padding:20px;box-shadow:0 12px 0 rgba(0,0,0,.25)}
 .panel h2{font-size:36px;margin-bottom:6px}
@@ -67,7 +71,7 @@ canvas{display:block;width:100%;aspect-ratio:900/560;touch-action:none;cursor:cr
 </style>
 <header>
   <a class="bk" href="../">◀ Arcade</a>
-  <h1 style="flex:1">Bullseye Quest</h1>
+  <h1>Bullseye Quest</h1>
   <p>Drag back, aim, let go. Shoot as long as you want, then press Stop.</p>
 </header>
 <div class="wrap">
@@ -89,7 +93,7 @@ canvas{display:block;width:100%;aspect-ratio:900/560;touch-action:none;cursor:cr
 const W=900,H=560,G=H-78,AX=112,AY=G-80,BX=AX+18,BY=AY,MAXP=170,KEY='bullseye-quest-v1';
 /* Shooters. Each one has its own ammo below. */
 const SHOOTERS=[
- {id:'bow',name:'Bow',cost:0,power:840,guide:10,steady:.1,col:'#a0703c',d:'The classic. Pull the string and let it fly.'},
+ {id:'bow',name:'Bow',cost:0,power:840,guide:16,steady:.1,col:'#a0703c',d:'The classic. Pull the string and let it fly.'},
  {id:'sling',name:'Slingshot',cost:120,power:880,guide:14,steady:.25,col:'#8d6e63',d:'Stretch the band and fling stones and balloons.'},
  {id:'cross',name:'Crossbow',cost:220,power:1150,guide:18,steady:.2,col:'#5d4037',d:'Super fast bolts that fly almost flat.'},
  {id:'blow',name:'Blowgun',cost:300,power:980,guide:26,steady:.5,col:'#689f38',d:'Long aim line and big slow-mo for sneaky shots.'},
@@ -131,8 +135,9 @@ let S={coins:0,shooters:['bow'],ammo:['bow-wood'],sh:'bow',eq:{bow:'bow-wood'},p
 const cv=document.getElementById('cv'),c=cv.getContext('2d'),ov=document.getElementById('ov'),panel=document.getElementById('panel');
 let R={},tt=0,last=0,aim=null,flies=[],stuck=[],ground=[],parts=[],floats=[],wait=0,paused=false,ac=null,shopTab='sh';
 const clouds=[{x:120,y:70,s:1},{x:420,y:50,s:1.3},{x:700,y:95,s:.9},{x:880,y:40,s:1.1}];
-const sh=()=>SHOOTERS.find(x=>x.id===S.sh)||SHOOTERS[0];
-const am=()=>AMMO.find(x=>x.id===S.eq[S.sh])||AMMO.find(x=>x.sh===S.sh);
+/* in a contest everyone uses the Crossbow and Steel bolts, so it's fair */
+const sh=()=>NET?SHOOTERS[2]:SHOOTERS.find(x=>x.id===S.sh)||SHOOTERS[0];
+const am=()=>NET?AMMO.find(x=>x.id==='cross-bolt'):AMMO.find(x=>x.id===S.eq[S.sh])||AMMO.find(x=>x.sh===S.sh);
 const tr=()=>46,ROUND={stone:6,ball:9};
 
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -154,12 +159,12 @@ cv.addEventListener('pointerdown',e=>{if(!ac){try{ac=new (window.AudioContext||w
 cv.addEventListener('pointermove',e=>{if(!aim)return;const p=loc(e);aim.x=p.x;aim.y=p.y;});
 cv.addEventListener('pointerup',e=>{if(!aim)return;const s=shot();aim=null;if(!s)return;const A=am(),n=A.multi||1;
   for(let i=0;i<n;i++){const a=s.a+(i-(n-1)/2)*.07;flies.push({x:BX+Math.cos(a)*22,y:BY+Math.sin(a)*22,vx:Math.cos(a)*s.v,vy:Math.sin(a)*s.v,tr:[],am:A,bounce:A.bounce||0});}
-  R.shots++;const q=SHOOT_SND[S.sh];snd(q[0],q[1],q[2],.13);});
+  R.shots++;const q=SHOOT_SND[sh().id];snd(q[0],q[1],q[2],.13);});
 cv.addEventListener('pointercancel',()=>aim=null);
 function shot(){if(!aim)return null;const dx=aim.sx-aim.x,dy=aim.sy-aim.y,l=Math.min(Math.hypot(dx,dy),MAXP);if(l<14)return null;return{a:Math.atan2(dy,dx),v:sh().power*l/MAXP,f:l/MAXP};}
 
 function burst(x,y,col,n,sp){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=40+Math.random()*sp;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,life:.5+Math.random()*.7,col:Array.isArray(col)?col[i%col.length]:col})}}
-function hit(T,d,f){const A=f.am,Rr=tr(),e=Math.max(0,d-(A.pad||0))/Rr,pts=e<.2?10:e<.4?8:e<.6?6:e<.8?4:2;
+function hit(T,d,f){const A=f.am,Rr=tr(),e=Math.max(0,d-(A.pad||0))/Rr,pts=e<.28?10:e<.4?8:e<.6?6:e<.8?4:2;
   if(ROUND[A.shape]){burst(f.x,f.y,A.col,A.shape==='ball'?26:10,220);if(A.id==='sling-water')burst(f.x,f.y,'#b3e5fc',20,160);}
   else{stuck.push(A.shape==='laser'?{ox:f.x-T.x,oy:f.y-T.y,scorch:1}:{ox:f.x-T.x,oy:f.y-T.y,a:Math.atan2(f.vy,f.vx),am:A});if(stuck.length>16)stuck.shift();if(A.shape==='laser')burst(f.x,f.y,[A.col,'#fff'],12,180);}
   R.score+=pts;let coins=Math.round(pts*A.coin);
@@ -255,7 +260,7 @@ function draw(){
   balloon(T.x-24,T.y-Rr-64,'#e53935',T.y-Rr-4,T.x-8);balloon(T.x+24,T.y-Rr-74,'#ffc21a',T.y-Rr-4,T.x+8);
   c.fillStyle='rgba(0,0,0,.15)';c.beginPath();c.ellipse(T.x,G+6,Rr*.8,7,0,0,7);c.fill();
   c.fillStyle='#6d4c2f';c.beginPath();c.arc(T.x,T.y,Rr+6,0,7);c.fill();
-  [['#ffffff',1],['#263238',.8],['#1e88e5',.6],['#e53935',.4],['#ffc21a',.2]].forEach(([col,f])=>{c.fillStyle=col;c.beginPath();c.arc(T.x,T.y,Rr*f,0,7);c.fill();c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=1;c.stroke();});
+  [['#ffffff',1],['#263238',.8],['#1e88e5',.6],['#e53935',.4],['#ffc21a',.28]].forEach(([col,f])=>{c.fillStyle=col;c.beginPath();c.arc(T.x,T.y,Rr*f,0,7);c.fill();c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=1;c.stroke();});
   for(const s of stuck){if(s.scorch){c.fillStyle='rgba(30,20,20,.55)';c.beginPath();c.arc(T.x+s.ox,T.y+s.oy,5,0,7);c.fill();}else proj(T.x+s.ox,T.y+s.oy,s.a,s.am);}
   // archer
   const s=shot(),f0=flies[0],ang=s?s.a:(f0?Math.atan2(f0.vy,f0.vx)*.3-.3:-.3),pull=s?s.f*34:0;
@@ -270,7 +275,7 @@ function draw(){
   // harpoon rope
   for(const f of flies)if(f.am.shape==='harp'){c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=1.5;c.beginPath();c.moveTo(BX+Math.cos(ang)*40,BY+Math.sin(ang)*40);c.quadraticCurveTo((BX+f.x)/2,Math.max(BY,f.y)+40,f.x-Math.cos(Math.atan2(f.vy,f.vx))*56,f.y-Math.sin(Math.atan2(f.vy,f.vx))*56);c.stroke();}
   drawShooter(ang,pull,!flies.length&&wait<=0);
-  if(s&&(S.sh==='bow'||S.sh==='cross')){c.strokeStyle='#ffcc99';c.lineWidth=6;c.beginPath();c.moveTo(AX-4,AY+4);c.lineTo(BX-Math.cos(ang)*pull,BY-Math.sin(ang)*pull);c.stroke();}
+  if(s&&(sh().id==='bow'||sh().id==='cross')){c.strokeStyle='#ffcc99';c.lineWidth=6;c.beginPath();c.moveTo(AX-4,AY+4);c.lineTo(BX-Math.cos(ang)*pull,BY-Math.sin(ang)*pull);c.stroke();}
   // aim guide
   if(s){const A=am();let x=BX+Math.cos(s.a)*22,y=BY+Math.sin(s.a)*22,vx=Math.cos(s.a)*s.v,vy=Math.sin(s.a)*s.v;const n=sh().guide;
     for(let i=0;i<n;i++){for(let k=0;k<3;k++){const h=.012;vy+=900*A.grav*h;x+=vx*h;y+=vy*h;}
@@ -331,9 +336,9 @@ document.getElementById('bStop').onclick=()=>{if(NET){if(window.MP)MP.quit();ret
 function netSetup(){if(!window.MP||!MP.enabled())return;const bF=document.getElementById('bFriend');bF.hidden=false;
   bF.onclick=()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(_){}}R.over=false;ov.hidden=true;paused=false;MP.play(null);};
   MP.stripAt('8px');
-  MP.setup({g:'bull',title:'Bullseye Quest',vLabel:()=>'10 shots each · most points wins',
-    onStart:()=>{ov.hidden=true;R.over=false;newRound();NET={done:false};paused=false;S.seen=true;document.getElementById('bStop').textContent='Leave contest';bF.hidden=true;MP.state({s:0,l:SHOTS,b:0});netChips();},
-    onQuit:()=>{NET=null;MP.chips(null);document.getElementById('bStop').textContent='Stop';newRound();bF.hidden=false;}});
+  MP.setup({g:'bull',title:'Bullseye Quest',vLabel:()=>'10 shots each · same crossbow · most points wins',
+    onStart:()=>{ov.hidden=true;R.over=false;newRound();NET={done:false};bar();document.getElementById('bShop').hidden=true;paused=false;S.seen=true;document.getElementById('bStop').textContent='Leave contest';bF.hidden=true;MP.state({s:0,l:SHOTS,b:0});netChips();},
+    onQuit:()=>{const was=NET;NET=null;MP.chips(null);document.getElementById('bStop').textContent='Stop';if(was)newRound();bar();document.getElementById('bShop').hidden=false;bF.hidden=false;}});
   setInterval(netChips,400);
   if(MP.autoJoin())MP.play(null);}
 document.getElementById('bShop').onclick=()=>{shopTab='sh';open(shopHTML());};

@@ -130,6 +130,7 @@
 .pocket.fake .ph img{filter:saturate(.75)}
 .pocket.fake .ph::after{content:'FAKE';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-24deg);font:400 44px 'Lilita One',var(--f);color:#fff;background:rgba(239,68,68,.88);border:4px solid #fff;border-radius:12px;padding:2px 16px;letter-spacing:2px;box-shadow:0 4px 0 rgba(22,33,62,.5);pointer-events:none}
 .fakebox{background:#fee2e2;border-color:#ef4444}
+.dlg .box.worth{background:#fff6cc}
 footer .mm{display:inline-flex;align-items:center;gap:8px;font-weight:900;color:inherit;text-decoration:none;margin-bottom:6px}footer .mm img{display:block}
 html,body{overflow-x:clip}
 nav.jump a:nth-child(4){background:#a855f7}
@@ -369,6 +370,35 @@ function spark(h){const pts=(h||[]).filter(p=>p.v!=null);if(pts.length<2)return'
  const vs=pts.map(p=>p.v),mn=Math.min(...vs),mx=Math.max(...vs),w=300,hh=60;const xy=pts.map((p,i)=>[i/(pts.length-1)*w,hh-6-((p.v-mn)/((mx-mn)||1))*(hh-12)]);
  return `<svg class="spark" viewBox="0 0 ${w} ${hh}" preserveAspectRatio="none" aria-label="Price over the last ${pts.length} weeks"><polyline fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round" points="${xy.map(p=>p.join(',')).join(' ')}"/>${xy.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#ffcb05" stroke="#16213e" stroke-width="2"/>`).join('')}</svg>
  <div style="display:flex;justify-content:space-between;font:700 13px var(--f);color:var(--soft)"><span>${fmtDate(pts[0].d)}</span><span>${fmtDate(pts[pts.length-1].d)}</span></div>`;}
+// "Why it's worth $X": c.worth is written for valuable cards; every other card gets a reason from its rarity, age and Pokémon.
+const FAVES=/^(?:mega |alolan |galarian |hisuian |paldean |team rocket's )*(pikachu|raichu|charizard|charmander|squirtle|blastoise|bulbasaur|venusaur|mewtwo|mew|eevee|vaporeon|jolteon|flareon|espeon|umbreon|leafeon|glaceon|sylveon|gengar|snorlax|lucario|gardevoir|greninja|rayquaza|dragonite|gyarados|lugia|ho-oh|arceus|meowth|jigglypuff|psyduck|ditto|magikarp)(?![a-z])/i;
+const fan=n=>n.toLowerCase().replace(/(^|-)[a-z]/g,m=>m.toUpperCase());
+const cents=v=>v<1?Math.max(1,Math.round(v*100))+(Math.round(v*100)<=1?' cent':' cents'):money(v);
+function worthWhy(c){if(c.fake||c.value==null)return'';
+ if(c.worth&&c.value>=3)return c.worth;
+ const out=[],cheap=c.value<1,num=String(c.number||'').match(/^(\d+)\/(\d+)$/),secret=num&&+num[1]>+num[2],fave=(c.name.match(FAVES)||[])[1],old=c.year&&c.year<=2016,k=c.rarityKey;
+ if(/McDonald/.test(c.set||''))out.push("It's a special McDonald's card. You can't find it in regular packs.");
+ else if(k==='promo')out.push("It's a promo card from a special box or event, not a regular pack.");
+ else if(!cheap&&(k==='common'||k==='uncommon')){const kind=k==='common'?'a common':'an uncommon';
+  return old?`It's only ${kind} card, but it's from ${c.year}, and packs that old are hard to find now. That makes it worth more than a new one.`:c.lang==='Japanese'?`It's only ${kind} card, but it's from Japan, so there aren't as many here.`+(fave?` Lots of fans collect ${fan(fave)}, too.`:''):fave?`It's only ${kind} card, but lots of fans collect ${fan(fave)}.`:`It's ${kind} card, so it's not too hard to find. That's why it isn't worth a lot.`;}
+ else if(k==='common')out.push("It's a common card. Packs are full of commons, so lots of people already have one.");
+ else if(k==='uncommon')out.push("It's an uncommon card. A few come in every pack, so it's not too hard to find.");
+ else if(c.rarity==='Pikachu Rare')out.push("It's one of 30 special Pikachu cards. Every pack of this set has one, so there are lots of them.");
+ else if(k==='rare'||k==='holo')out.push(cheap?"It's a rare card, but most packs have a rare or a shiny one, so plenty of people have it.":"It's a rare card, so it's harder to find than commons and uncommons.");
+ else if(k==='double')out.push(cheap?"It's a Double Rare, but lots of people pulled one, so the price stays low.":"It's a Double Rare with two stars. You won't get one in every pack.");
+ else if(k==='ultra')out.push("It's an Ultra Rare, and the picture covers the whole card.");
+ else if(k==='ir')out.push("It's an Illustration Rare, with art that fills the whole card like a painting.");
+ else if(k==='sir'||k==='hyper'||k==='megahyper')out.push("It's one of the hardest kinds of card to pull from a pack.");
+ else if(k==='shiny')out.push("It's a shiny Pokémon in special colors, and those are hard to pull.");
+ else if(k==='ace')out.push("It's an ACE SPEC. You won't get one in every pack.");
+ if(secret)out.push(`Its number, ${+num[1]}, is bigger than the set's ${+num[2]}, so it's a secret card.`);
+ if(old&&!cheap)out.push(`It's from ${c.year}, and packs that old are hard to find now.`);
+ if(fave&&!cheap)out.push(`Lots of fans collect ${fan(fave)}, too.`);
+ if(c.lang==='Japanese'&&!cheap)out.push("It's from Japan, so there aren't as many here.");
+ if(cheap)out.push("It's still a great card for your collection!");
+ else if(c.value<5&&(secret||k==='ultra'||k==='ir'||k==='double'||k==='sir'))out.push("The price isn't super high because plenty of people have pulled one.");
+ return out.join(' ');}
+function worthBox(c){const w=worthWhy(c);return w?`<div class="box worth">💰 <b>Why it's ${c.value<1?'only':'worth'} ${cents(c.value)}:</b> ${esc(w)}</div>`:'';}
 function open(id){const c=DATA.cards.find(x=>x.id===id);if(!c)return;const r=rar(c),d=change(c),rank=kept().sort((x,y)=>(y.value||0)-(x.value||0)).indexOf(c)+1;
  $('dlg').className='dlg';$('dlg').style.setProperty('--tc',tinfo(c.type)[1]);
  $('dlg').innerHTML=`<button class="x" id="dx" aria-label="Close">✕</button><div class="big">${c.photo?pic(c,'large'):'<div class="back-art">★<small>Photo coming</small></div>'}</div>
@@ -376,7 +406,7 @@ function open(id){const c=DATA.cards.find(x=>x.id===id);if(!c)return;const r=rar
  <div class="meta">${flag(c)}${esc(c.set||'')}${c.number?' · Card '+esc(c.number):''}${c.year?' · '+esc(c.year):''}${c.localName?'<br>The card says: <b>'+esc(c.localName)+'</b>':''}</div>
  ${c.fake?`<div class="price">$0</div><div class="box fakebox">🚩 <b>Why it looks fake:</b> ${esc(c.fakeWhy||'')}</div>`:c.value==null?`<div class="price" style="font-size:30px">${c.noPrice?'Just a few cents':'No price yet'}</div>`:`<div class="price">${money(c.value)}</div><div>${chgHtml(d)||'<span class="chg" style="color:var(--soft)">No change yet</span>'} <span style="color:var(--soft);font:700 14px var(--f)">since last check</span></div>
  ${spark(c.history)}`}
- ${c.fake?`<div class="box">📁 <b>What to do:</b> Move it to your fakes folder. It's fun to keep, but it's worth $0 and can't be used in real tournaments.</div>`:`<div class="box">${badge(c)}<br>${esc(r.d)}</div>
+ ${c.fake?`<div class="box">📁 <b>What to do:</b> Move it to your fakes folder. It's fun to keep, but it's worth $0 and can't be used in real tournaments.</div>`:`${worthBox(c)}<div class="box">${badge(c)}<br>${esc(r.d)}</div>
  ${c.fun?`<div class="box">✨ <b>Why it's special:</b> ${esc(c.fun)}</div>`:''}`}
  <div class="box">🔍 <b>Condition:</b> ${esc(c.condition||'Not checked yet')}<br>💵 <b>Price from:</b> ${esc(c.source||'Not checked yet')}${c.checked?' on '+fmtDate(c.checked):''}${c.note?'<br>📝 '+esc(c.note):''}</div>
  ${c.sourceUrl?`<p style="margin:14px 0 0"><a class="btn blue" href="${esc(c.sourceUrl)}" target="_blank" rel="noopener">🔎 ${c.fake?'See the REAL card online':'See this card online'}</a></p>`:''}

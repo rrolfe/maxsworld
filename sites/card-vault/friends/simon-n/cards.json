@@ -53,6 +53,7 @@
         }
       ],
       "fun": "Ogerpon is a little ogre who wears a leafy teal mask and loves to dance! This art card is locked in a PSA 9 case.",
+      "worth": "It's a Special Illustration Rare, one of the hardest kinds of card to pull. Ogerpon is the star of this set, so lots of fans want this one.",
       "added": "2026-12-14",
       "note": "Graded slab (PSA 9). Price is for an ungraded copy, so the graded one may be worth more."
     },
@@ -79,6 +80,7 @@
         }
       ],
       "fun": "Ogerpon wears a stony cornerstone mask here and is ready to smash with Demolish. The art is super sparkly!",
+      "worth": "It's a Special Illustration Rare, one of the hardest kinds of card to pull. The sparkly art looks like stained glass, and it covers the whole card.",
       "added": "2026-12-14",
       "note": ""
     },
@@ -104,6 +106,7 @@
         }
       ],
       "fun": "Archaludon is a big steel dragon that looks like a bridge! This card is a full-art one from Japan.",
+      "worth": "It's a Special Art Rare from Japan. The picture fills the whole card, and its number, 88, is bigger than the set's 64, so it's a secret card.",
       "added": "2026-12-14",
       "note": "",
       "lang": "Japanese",
@@ -116,8 +119,8 @@
       "number": "204/162",
       "year": 2024,
       "type": "Fire",
-      "rarity": "Illustration Rare",
-      "rarityKey": "ir",
+      "rarity": "Special Illustration Rare",
+      "rarityKey": "sir",
       "condition": "Near Mint (from photo)",
       "photo": "photos/temporal-forces-204.jpg",
       "art": "https://images.scrydex.com/pokemon/sv5-204",
@@ -132,6 +135,7 @@
         }
       ],
       "fun": "Gouging Fire is an ancient fire beast with a fluffy golden mane. This one is worth a lot!",
+      "worth": "It's a Special Illustration Rare from a set where those are extra hard to find. Only about 1 in 86 packs has one, and you'd need hundreds of packs to get this exact card!",
       "added": "2026-12-14",
       "note": ""
     },
@@ -158,6 +162,7 @@
         }
       ],
       "fun": "Ting-Lu is a giant, rocky beast that stomps through the mountains and makes the ground shake.",
+      "worth": "It's a Special Illustration Rare, one of the hardest kinds of card to pull. Its number, 263, is way bigger than the set's 193, so it's a secret card.",
       "added": "2026-12-14",
       "note": ""
     },
@@ -184,6 +189,7 @@
         }
       ],
       "fun": "Mega Floette is a flower fairy that has grown into a Mega! It is a brand new card.",
+      "worth": "It's a Special Illustration Rare, and only about 1 in 83 packs has one of those. Its number, 117, is bigger than the set's 86, so it's a secret card too.",
       "added": "2026-12-14",
       "note": ""
     },
@@ -210,6 +216,7 @@
         }
       ],
       "fun": "Blaziken is a fiery fighter with strong kicks, shown here with its trainer, May. This is a Trainer Gallery card!",
+      "worth": "May is on this card with her Blaziken. Cards that show a famous trainer with their Pokémon are favorites with collectors, and this one is from a special Trainer Gallery.",
       "added": "2026-12-14",
       "note": ""
     },
@@ -236,6 +243,7 @@
         }
       ],
       "fun": "Arceus is the legendary Pokemon that made the whole world! This alternate art card is worth a lot.",
+      "worth": "It's an alternate art card, with a special picture you can't get on the normal Arceus V. Those are hard to pull from packs, and Arceus is a legendary Pokémon with lots of fans.",
       "added": "2026-12-14",
       "note": ""
     },
@@ -262,6 +270,7 @@
         }
       ],
       "fun": "Starmie spins like a star in a pool, and its trainer Misty is relaxing nearby. This card is worth a lot!",
+      "worth": "Misty is on this card! She's one of the most famous trainers ever, and her fans really want it. It's one of the top cards in the whole Astral Radiance set.",
       "added": "2026-12-14",
       "note": ""
     },
@@ -287,6 +296,7 @@
         }
       ],
       "fun": "This Charizard is taking a cozy nap in a sunny forest. This Japanese alt art card is very popular!",
+      "worth": "It's Charizard! Charizard is one of the most wanted Pokémon of all, and this sleepy special art picture is only on this card. It's also from Japan.",
       "added": "2026-12-14",
       "note": "",
       "lang": "Japanese",

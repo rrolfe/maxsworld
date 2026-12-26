@@ -97,13 +97,13 @@ const pal=id=>PALS.find(p=>p.id===id);
 /* where each teammate stands: on top of a fort column, or at a spot on the snow */
 const SLOTS=[{col:1},{x:60},{col:3},{col:2},{x:24},{col:4},{x:338},{x:378}],HATS=['#ffc93c','#7ee2a8','#ff7eb6','#f08c00','#fff','#b197fc','#e5383b','#8fe3ff'];
 
-let S={team:null,news:false,coins:0,wave:1,best:1,guns:['hand'],gun:'hand',gear:[],mute:false,cols:null};
+let S={bench:[],team:null,news:false,coins:0,wave:1,best:1,guns:['hand'],gun:'hand',gear:[],mute:false,cols:null};
 const DEF=JSON.stringify(S);
 /* a battle with friends: NET.n = kids splatted, NET.out = seconds until you are back, NET.mine = your own saved game */
 let NET=null;
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)S=Object.assign(S,o)}catch(e){}
 if(!Array.isArray(S.team))S.team=Array.from({length:Math.min(MAXT,S.wave)},()=>'friend');
-S.team=S.team.filter(pal).slice(0,MAXT);
+S.team=S.team.filter(pal).slice(0,MAXT);if(!Array.isArray(S.bench))S.bench=[];S.bench=S.bench.filter(pal);
 const save=()=>{if(NET)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const has=g=>S.gear.includes(g),gun=()=>GUNS.find(g=>g.id===S.gun)||GUNS[0];
 const cv=$('cv');let c=cv.getContext('2d');
@@ -325,13 +325,23 @@ const ro=new ResizeObserver(size);ro.observe(cv);
 function card(html){paused=true;$('card').innerHTML=html;$('ov').hidden=false;$('card').querySelector('button')?.focus()}
 function closeCard(){$('ov').hidden=true;paused=false}
 function bars(g){const r=[['Power',(g.pow-700)/450],['Speed',1-(g.rl-.15)/1],['Splat',(g.dmg+g.splash/40)/6]];return`<div class="st">${r.map(([k,v])=>`<span>${k}</span><i><u style="width:${Math.round(Math.max(.05,Math.min(1,v))*100)}%"></u></i>`).join('')}</div>`}
-const cost=id=>pal(id).c,cheapest=()=>S.team.reduce((b,id,i)=>cost(id)<cost(S.team[b])?i:b,0);
-const canHire=p=>S.coins>=p.c&&(S.team.length<MAXT||cost(S.team[cheapest()])<p.c);
-function teamHTML(){return PALS.map(p=>{const n=S.team.filter(id=>id===p.id).length;return`<div class="it ${n?'eq':''}"><img class="pal" src="${thumb(p.id)}" alt="" width="110" height="90"><h3>${p.n}</h3><p>${p.d}</p>${n?`<p><b>${n} on your team</b></p>`:''}${p.c?`<button data-a="hire" data-v="${p.id}" ${canHire(p)?'':'disabled'}>Buy · ${p.c} coins</button>`:'<button disabled>Free every round</button>'}</div>`}).join('')}
+const cost=id=>pal(id).c;
+/* The bench: teammates you bought who are taking a break. They come back for free, so nobody you paid for is ever lost. */
+const benched=id=>S.bench.includes(id),allSame=id=>S.team.length>=MAXT&&S.team.every(t=>t===id);
+const canHire=p=>(benched(p.id)||S.coins>=p.c)&&!allSame(p.id);
+const hireLabel=p=>allSame(p.id)?'Your whole team is these!':benched(p.id)?'Bring back · free':S.coins>=p.c?`Buy · ${p.c} coins`:`You need ${Math.ceil(p.c-S.coins)} more coins`;
+/* put a teammate on the team; out = whose spot they take when the team is full */
+function hire(id,out){const g=pal(id);if(!canHire(g))return;let i=-1;if(S.team.length>=MAXT){i=S.team.indexOf(out||'friend');if(i<0){swapCard(id);return}}
+  const b=S.bench.indexOf(id);if(b>=0)S.bench.splice(b,1);else S.coins-=g.c;
+  if(i<0)S.team.push(id);else{if(cost(S.team[i])>0)S.bench.push(S.team[i]);S.team[i]=id}
+  syncMates();save();snd(660,.2,'triangle');shopTab='team';card(shopHTML())}
+function swapCard(id){const kinds=[...new Set(S.team)].filter(t=>t!==id);
+  card(`<h2>Your team is full!</h2><p>Who should take a break so the <b>${pal(id).n}</b> can play? They wait on the bench, and you can bring them back for free.</p><div class="items">${kinds.map(t=>`<div class="it"><img class="pal" src="${thumb(t)}" alt="" width="110" height="90"><h3>${pal(t).n}</h3><p>${S.team.filter(x=>x===t).length} on your team</p><button data-a="swap" data-v="${id}" data-out="${t}">Take a break</button></div>`).join('')}</div><div class="row"><button class="ghost" data-a="tab" data-v="team">Never mind</button></div>`)}
+function teamHTML(){return PALS.map(p=>{const n=S.team.filter(id=>id===p.id).length;return`<div class="it ${n?'eq':''}"><img class="pal" src="${thumb(p.id)}" alt="" width="110" height="90"><h3>${p.n}</h3><p>${p.d}</p>${n?`<p><b>${n} on your team</b></p>`:''}${benched(p.id)?`<p>🪑 <b>${S.bench.filter(t=>t===p.id).length} on the bench</b></p>`:''}${p.c?`<button data-a="hire" data-v="${p.id}" ${canHire(p)?'':'disabled'}>${hireLabel(p)}</button>`:'<button disabled>Free every round</button>'}</div>`}).join('')}
 function shopHTML(){const G2=shopTab==='guns',T2=shopTab==='team';
   const list=T2?teamHTML():G2?GUNS.map(g=>{const own=S.guns.includes(g.id),eq=S.gun===g.id;return`<div class="it ${eq?'eq':''}"><h3>${g.n}</h3><p>${g.d}</p>${bars(g)}${eq?'<button disabled>Using it</button>':own?`<button class="ghost" data-a="use" data-v="${g.id}">Use it</button>`:`<button data-a="buy" data-v="${g.id}" ${S.coins<g.c?'disabled':''}>Buy · ${g.c} coins</button>`}</div>`}).join('')
    :GEAR.map(g=>{const own=has(g.id);return`<div class="it ${own?'eq':''}"><h3>${g.n}</h3><p>${g.d}</p>${own?'<button disabled>You have it</button>':`<button data-a="gear" data-v="${g.id}" ${S.coins<g.c?'disabled':''}>Buy · ${g.c} coins</button>`}</div>`}).join('');
-  return`<h2>Snow Shop</h2><p>You have <b>${Math.floor(S.coins)} coins</b>. Splat kids to earn more!</p><div class="tabs"><button class="${G2?'on':'ghost'}" data-a="tab" data-v="guns">❄️ Launchers</button><button class="${T2?'on':'ghost'}" data-a="tab" data-v="team">🐧 Teammates</button><button class="${!G2&&!T2?'on':'ghost'}" data-a="tab" data-v="gear">🧤 Fort gear</button></div>${T2?`<p>Your team is <b>you + ${S.team.length}</b>${S.team.length<MAXT?` (you can have up to ${MAXT}).`:'. It is full, so a new teammate takes a friend\'s spot.'}</p>`:''}<div class="items">${list}</div><div class="row"><button class="blue" data-a="close">Back to the fight</button></div>`}
+  return`<h2>Snow Shop</h2><p>You have <b>${Math.floor(S.coins)} coins</b>. Splat kids to earn more!</p><div class="tabs"><button class="${G2?'on':'ghost'}" data-a="tab" data-v="guns">❄️ Launchers</button><button class="${T2?'on':'ghost'}" data-a="tab" data-v="team">🐧 Teammates</button><button class="${!G2&&!T2?'on':'ghost'}" data-a="tab" data-v="gear">🧤 Fort gear</button></div>${T2?`<p>Your team is <b>you + ${S.team.length}</b>${S.team.length<MAXT?` (you can have up to ${MAXT}).`:'. It is full, so a new teammate takes a spot. Anyone you bought waits on the bench, and you can bring them back for free.'}</p>`:''}<div class="items">${list}</div><div class="row"><button class="blue" data-a="close">Back to the fight</button></div>`}
 let afterShop=null;
 $('card').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;
   if(a==='next'){closeCard();startBuild(false)}
@@ -340,7 +350,8 @@ $('card').addEventListener('click',e=>{const b=e.target.closest('button[data-a]'
   else if(a==='buy'){const g=GUNS.find(x=>x.id===v);if(g&&S.coins>=g.c){S.coins-=g.c;S.guns.push(v);S.gun=v;save();snd(660,.2,'triangle');card(shopHTML())}}
   else if(a==='use'){S.gun=v;save();card(shopHTML())}
   else if(a==='gear'){const g=GEAR.find(x=>x.id===v);if(g&&S.coins>=g.c){S.coins-=g.c;S.gear.push(v);save();snd(660,.2,'triangle');card(shopHTML())}}
-  else if(a==='hire'){const g=pal(v);if(g&&canHire(g)){S.coins-=g.c;if(S.team.length<MAXT)S.team.push(v);else S.team[cheapest()]=v;syncMates();save();snd(660,.2,'triangle');const y=$('card').scrollTop;card(shopHTML());$('card').scrollTop=y}}
+  else if(a==='hire'){const y=$('card').scrollTop;hire(v);if($('card').querySelector('[data-a=hire]'))$('card').scrollTop=y}
+  else if(a==='swap')hire(v,b.dataset.out);
   else if(a==='close'){closeCard();if(afterShop==='next'){afterShop=null;startBuild(false)}}
   ui();});
 $('bShop').onclick=()=>{afterShop=phase==='over'?'next':null;aim=null;card(shopHTML())};

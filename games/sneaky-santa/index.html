@@ -160,7 +160,7 @@
   <div class="kick">🎄 Christmas Eve 🎄</div>
   <h1 class="t">Sneaky<br>Santa</h1>
   <p class="sub">Sneak into houses, put every present in the <b>right spot</b>, and don't wake anyone up!</p>
-  <div class="btns"><button class="btn g xl" id="b-play">▶ PLAY</button></div>
+  <div class="btns"><button class="btn g xl" id="b-play">▶ PLAY</button><button class="btn o" id="b-friend" hidden>👥 Play with friends</button></div>
   <div class="btns"><button class="btn o" id="b-shop1">🛒 Santa's Shop</button><button class="btn w" id="b-how1">❓ How to play</button></div>
   <a class="back" href="../">◀ Max's Arcade</a>
 </div></div>
@@ -240,7 +240,8 @@ let G={mode:'menu',t:0,L:null},SC=null,hudB=60,shake=0;
 const SKEY='sneakysanta_save';
 let save={coins:0,up:{},items:{dust:0,treat:0},suits:{red:1},suit:'red',stars:[]};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&typeof s==='object'){save=Object.assign(save,s);save.up=save.up||{};save.items=Object.assign({dust:0,treat:0},save.items||{});save.suits=Object.assign({red:1},save.suits||{});if(!Array.isArray(save.stars))save.stars=[];}}catch(e){}
-function store(){try{localStorage.setItem(SKEY,JSON.stringify(save));}catch(e){}}
+let NET=null; // a race with friends: NET.mine = your own saved game
+function store(){if(NET)return;try{localStorage.setItem(SKEY,JSON.stringify(save));}catch(e){}}
 const upl=id=>save.up[id]|0;
 const UPS=[
  {id:'quiet',ic:'🥾',name:'Quiet Boots',d:'Your steps make less noise',cost:[60,150,300]},
@@ -655,6 +656,7 @@ function camUpdate(dt,snap){const L=G.L,top=hudB,vw=W/TS,vh=Math.max(1,(H-top)/T
  if(snap){G.cam.x=tx;G.cam.y=ty;}else{const k=1-Math.exp(-dt*6);G.cam.x=lerp(G.cam.x,tx,k);G.cam.y=lerp(G.cam.y,ty,k);}}
 
 function finishWin(){const g=G;g.mode='over';g.over=true;musOn=false;
+ if(NET)return netDone(true);
  const sneaky=g.spots===0?50:0,tb=Math.floor(g.time/2),gm=coinMult(),total=Math.round((g.earn+sneaky+tb)*gm);
  const stars=g.spots===0?3:g.spots===1?2:1;save.coins+=total;save.stars[g.hi]=Math.max(save.stars[g.hi]|0,stars);store();
  const last=g.hi===HOUSES.length-1;
@@ -669,6 +671,7 @@ function finishWin(){const g=G;g.mode='over';g.over=true;musOn=false;
  $('b-w-next').textContent=last?'🏘️ Houses':'Next house ▶';
  setTimeout(()=>{if(G===g)show('scr-win');},250);updCoins();}
 function fail(why){const g=G;if(g.over)return;g.over=true;g.mode='over';musOn=false;sfx('sad');
+ if(NET)return netDone(false);
  const keep=Math.round(g.earn*coinMult());save.coins+=keep;store();
  $('fI').textContent=why==='sun'?'☀️':'😱';
  $('fT').textContent=why==='sun'?'The sun came up!':'Out of hearts!';
@@ -700,7 +703,7 @@ $('sack').addEventListener('pointerdown',e=>{const b=e.target.closest('.pc');if(
 const btn=(id,f)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();f();});
 btn('b-act',doAction);btn('b-sneak',()=>{G.sneakLock=!G.sneakLock;audio();sfx('tip');toast(G.sneakLock?'🤫 Sneak mode ON: tiptoeing everywhere':'🏃 Sneak mode OFF',1.4);});
 btn('b-dust',useDust);btn('b-treat',useTreat);
-btn('b-pause',()=>pauseGame());
+btn('b-pause',()=>pauseGame(true));
 
 /* ========== DRAWING HELPERS ========== */
 function rrect(g,x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
@@ -947,7 +950,10 @@ function openIntro(i){loadHouse(i,false);const H=HOUSES[i];$('inNum').textConten
 function startPlay(){G.mode='play';audio();musOn=true;musStep=0;if(AC)musNext=AC.currentTime+.1;show(null);G.sackDirty=true;G.actK='';updHUD();measureHud();camUpdate(0,true);
  if(G.tut===0)hint(`🎁 This present says <b>🧦 MAX</b>. You're standing at Max's stocking. ${isTouch?'Tap the green <b>DROP</b> button!':'Press <b>SPACE</b> to drop it!'}`);
  else{G.hint='';toast(`${HOUSES[G.hi].icon} ${HOUSES[G.hi].name}: ${G.sack.length} presents. Be sneaky!`,2.4);}}
-function pauseGame(){if(G.mode!=='play'||G.winT>0)return;G.mode='paused';musOn=false;joy.on=false;show('scr-pause');}
+function pauseGame(tap){if(G.mode!=='play'||G.winT>0)return;
+ // no pausing in a race with friends: tapping pause twice leaves it
+ if(NET){if(tap){if(performance.now()-NET.tap<3000)MP.quit();else{NET.tap=performance.now();toast('Friends are racing, so you can\'t pause. Tap ⏸️ again to leave.',2.8);}}return;}
+ G.mode='paused';musOn=false;joy.on=false;show('scr-pause');}
 function quitAward(){if(G.earn>0&&!G.over){save.coins+=Math.round(G.earn*coinMult());store();G.earn=0;}G.over=true;}
 function toTitle(){loadHouse(0,true);G.mode='menu';show('scr-title');}
 function renderShop(){$('shopCoins').textContent=save.coins;let h='<h3>⚡ Upgrades (forever)</h3>';
@@ -1002,6 +1008,28 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;try{update(dt
 fit();loadHouse(0,true);updCoins();requestAnimationFrame(loop);
 window.SS={get G(){return G;},doAction,loadHouse,startPlay,openIntro,save,useDust,useTreat};
 </script>
-<script src="../mp/config.js"></script><script src="../mp/mp.js"></script><script>window.MP&&MP.enabled()&&MP.here('sneaky-santa')</script>
+<script src="../mp/config.js"></script><script src="../mp/mp.js"></script><script>
+/* ========== RACE WITH FRIENDS ========== */
+/* Everyone sneaks into the same house at the same time with the same boots, hearts and items. Best score wins:
+   100 for each present, and if you get out: 1 for every second left and 50 if nobody saw you. */
+const netScore=won=>G.presN*100+(won?Math.floor(G.time)+(G.spots===0?50:0):0);
+function netDone(won){const n=NET,g=G,sc=netScore(won);n.sc=sc;n.pres=g.presN;n.done=true;MP.state({p:g.presN,h:Math.max(0,g.hearts),s:sc});
+ toast(won?'🎉 You did it!':'You are done! '+g.presN+' presents delivered.',2.5);
+ setTimeout(()=>{if(NET===n&&n.done&&MP.room)MP.finish(1e6-sc,'🎁 '+g.presN+'/'+g.sack.length+' · '+sc+' pts');},1200);}
+if(window.MP&&MP.enabled()){
+ $('b-friend').hidden=false;clk('b-friend',()=>MP.play(null));
+ MP.setup({g:'santa',title:'Sneaky Santa',vLabel:v=>{const h=HOUSES[+v||0];return h.icon+' '+h.name+' · best score wins';},
+  onStart:room=>{const mine=NET?NET.mine:save;NET={mine,tap:-1e9,done:false,sent:'',sc:0,pres:0};
+   save={coins:0,up:{},items:{dust:1,treat:1},suits:{red:1},suit:'red',stars:[]};
+   joy.on=false;loadHouse(+room.v||0,false);G.tut=-1;G.sneakLock=false;startPlay();},
+  onQuit:()=>{MP.chips(null);if(!NET)return;const n=NET;save=n.mine;NET=null;save.coins+=n.pres*5;store();musOn=false;toTitle();}});
+ setInterval(()=>{if(!NET)return;MP.stripAt((hudB+46)+'px');const k=G.presN+'|'+G.hearts;
+  if(!NET.done&&k!==NET.sent){NET.sent=k;MP.state({p:G.presN,h:Math.max(0,G.hearts)});}
+  const N=G.sack.length,line=(p,h)=>'🎁 '+p+'/'+N+' ❤️'+h,list=[{n:'You',txt:(NET.done?'🏁 ':'')+line(G.presN,Math.max(0,G.hearts)),me:true}];
+  for(const o of MP.others()){if(o.left)continue;const d=o.d||{};list.push({n:o.n,txt:o.fin?'🏁 '+o.lbl:line(d.p|0,d.h==null?3:d.h)});}
+  MP.chips(list);},400);
+ if(MP.autoJoin())MP.play(null);
+}
+</script>
 </body>
 </html>

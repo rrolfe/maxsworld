@@ -1,6 +1,6 @@
 # Max's Arcade: playing together
 
-Agreed with Rob on Dec 7, 2026. **Dec 10:** every game in the arcade except Sneaky Santa and Turbo Kart (same-screen 2 players) can now be played with friends online. **Step 1 is built** (Dec 7): the online counter, Hole-in-One Golf (friends mode) and Super Jacob Brothers (race a friend). Server: `tools/arcade-server` (see its README for setup). Shared screens: `games/mp/mp.js`. Rob's controls: `games/mp/admin.html`. Max wants friends to play against him from their own homes while he plays on his iPad. Build this in small steps and test each one with Max and a friend before adding more.
+Agreed with Rob on Dec 7, 2026. **Dec 10:** every game in the arcade except Turbo Kart and Ping Pong Houses (both same-screen 2 players) can now be played with friends online. (Sneaky Santa and the three December games joined on Dec 26.) **Step 1 is built** (Dec 7): the online counter, Hole-in-One Golf (friends mode) and Super Jacob Brothers (race a friend). Server: `tools/arcade-server` (see its README for setup). Shared screens: `games/mp/mp.js`. Rob's controls: `games/mp/admin.html`. Max wants friends to play against him from their own homes while he plays on his iPad. Build this in small steps and test each one with Max and a friend before adding more.
 
 ## What players see
 
@@ -37,6 +37,8 @@ Agreed with Rob on Dec 7, 2026. **Dec 10:** every game in the arcade except Snea
 - **Flying games: score battles** (added Dec 10): Galaxy Strike, Sky Strike, Sky Hero and Sky Hero Classic. 2–4 friends fly the same mission (one of the first three) at the same time; the strip at the bottom shows everyone's score live; when everyone has finished or been shot down, the best score wins. Shared helper: `games/mp/battle.js` (wraps each game's `levelDone()` and `gameOver()`).
 - **Paper Plane contest** (added Dec 10): everyone gets 3 throws at the same time; the longest throw wins. Code: `games/paper-plane/net.js`.
 - **Bullseye Quest contest** (added Dec 21): 2–4 friends each get 10 shots at the same still target at the same time, using their own shooter and ammo. The strip at the top shows everyone's points and shots left; most points wins. Coins and prizes go to each player. Code: inside `games/bullseye-quest/index.html` (`netSetup`).
+- **Timed battles** (added Dec 26): Snowball Fort Fight (most kids splatted), Squirt Gun Showdown (most kids soaked, a boss tank counts as 5) and North Pole Helper (most presents made, same orders for everyone). 2–4 friends, 90 seconds, and the clock ends at the same moment for everyone. Everyone gets the same gear, so it's fair. If you get snowed or soaked you're back in 4 seconds. Players' own saved games are put away during a battle and come back after it, plus 3 coins for each point. Shared helper: `games/mp/timed.js`.
+- **Sneaky Santa race** (added Dec 26): 2–4 friends sneak into the same house (one of the first three) at the same time with the same hearts and items. 100 points for each present; if you get out, 1 point for every second left and 50 if nobody saw you. Best score wins. No pausing: tapping pause twice leaves the race. Code: at the end of `games/sneaky-santa/index.html`.
 - After every game: results, reactions and Rematch (a new random level for Super Jacob, a new arena for Spin Blades, a new course for the Capybara race).
 - **Friend cam** (added Dec 7): a small window in the corner shows a friend's game live: in Golf their hole, ball and aim line; in Super Jacob the level around them as they run (enemies left out, because each player has their own). ⇄ switches between friends, – shrinks the window. **😀 Send a reaction** under it sends emojis during play.
 - **Challenges** (added Dec 7): friends don't have to press Play at the same moment. The arcade shows who's here ("Here now: Liam B. and 1 more") with **⚔️ Challenge a friend**, and the waiting room lists everyone online with a ⚔️ Challenge button. The friend gets a popup wherever they are on Max's World (any game or the home page): "Max challenged you! Golf · Pro Course" with **▶ Play!** / **No thanks** and 30 seconds to answer. Play takes them straight into the game with the challenger. Players with no name show as "Someone" and can add a name from the list.
@@ -50,7 +52,7 @@ Check each game's code before committing to it.
 2. **Ghost races** (you see the other player, no bumping): Super Jacob Brothers (first to the flag) **first**, then Turbo Kart (first across the line) and Paper Plane (farthest flight).
 3. **Same waves, highest score wins** (both players get identical enemies): Galaxy Strike, Sky Strike.
 4. **Real head-to-head, later**, once the rest is solid (lag on home internet and the old iPad could feel unfair): Pixel Wrestling first, then Soccer, Football, Kickball.
-5. **Single-player for now:** Sneaky Santa, Sky Hero.
+5. **Single-player for now:** none.
 
 **Step 1 to build:** the online counter and tile counts, Hole-in-One Golf and Super Jacob Brothers racing.
 

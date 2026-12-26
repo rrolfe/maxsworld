@@ -58,6 +58,8 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:16px 14p
 .muted{color:#5a6280;font-size:14px}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translate(-50%,160%);z-index:50;background:#fff;border:4px solid var(--ink);border-radius:20px;padding:8px 16px 8px 8px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 0 rgba(0,0,0,.3);transition:transform .3s;max-width:calc(100% - 24px)}
 #toast.on{transform:translate(-50%,0)}
+#bar a,#bar .pill{white-space:nowrap}
+@media(max-width:480px){#bar{gap:6px}#bar a,#bar .pill{font-size:13px;padding-left:10px;padding-right:10px}}
 #toast svg{width:52px;height:52px;flex:none}
 #toast .st{color:#f4a300;font-size:18px}
 .shake{animation:shake .35s}
@@ -65,7 +67,7 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:16px 14p
 .pop{animation:pop .35s}
 @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
 </style>
-<div id="bar"><a href="../">◀ Arcade</a><span class="sp"></span><span class="pill" id="coins">🪙 0</span><button class="pill" id="mute" aria-label="Sound on or off">🔊</button></div>
+<div id="bar"><a href="../">◀ Arcade</a><span class="sp"></span><button class="pill" id="bFriend" hidden>👥 Friends</button><span class="pill" id="coins">🪙 0</span><button class="pill" id="mute" aria-label="Sound on or off">🔊</button></div>
 <main id="app"></main>
 <div id="toast"></div>
 
@@ -174,6 +176,7 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:16px 14p
 <div id="launch"><div class="stars"></div><div class="moon"></div><div class="fly" id="flyer"></div><h2>Merry Christmas!</h2></div>
 
 <script src="../zoomfix.js"></script>
+<script src="../mp/config.js"></script><script src="../mp/mp.js"></script><script src="../mp/timed.js"></script>
 <script>
 {
 const KEY='north-pole-helper-v1';
@@ -292,14 +295,17 @@ function mapView(){
 
 /* ---------- toy workshop ---------- */
 let W=null;
-function newOrder(){W={toy:rnd(TOYS),paper:rnd(PAPERS),bow:rnd(BOWS),step:0,miss:0,t0:Date.now()};W.ch=choicesFor();}
+/* a present race with friends: NET.n = presents made. Everybody gets the same orders (NET.r makes the same list for everyone). */
+let NET=null;
+function sameRandom(str){let h=2166136261;for(const ch of str)h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;return()=>{h=(Math.imul(h,1664525)+1013904223)>>>0;return h/4294967296}}
+function newOrder(){const rnd=a=>a[Math.floor((NET?NET.r():Math.random())*a.length)];W={toy:rnd(TOYS),paper:rnd(PAPERS),bow:rnd(BOWS),step:0,miss:0,t0:Date.now()};W.ch=choicesFor();}
 function choicesFor(){const L=[TOYS,PAPERS,BOWS][W.step],right=[W.toy,W.paper,W.bow][W.step];return shuffle([right,...shuffle(L.filter(x=>x!==right)).slice(0,3)]);}
 function workshopView(){if(!W)newOrder();
   const bench=W.step===0?`<div class="big" style="opacity:.25">?</div>`:W.step===1?`<div class="big pop">${W.toy.e}</div>`:`<div class="pop">${presentSVG(W.paper.id,W.bow.id,W.step>=3)}</div>`;
   const lab=['Build the toy','Pick the paper','Pick the bow'];
   const btns=W.ch.map((x,i)=>`<button data-pick="${i}">${x.e?`<span class="e">${x.e}</span>`:`<span class="sw" style="background:${x.c}"></span>`}${x.n}</button>`).join('');
   const minis=S.pile.slice(-14).map(p=>presentSVG(p.p,p.b)).join('');
-  return`${head('Toy Workshop','Make the present on Santa\'s order. Faster and no mistakes = more coins.')}
+  return`${NET?`<div class="top"><div><h1 style="font-size:clamp(30px,6vw,46px)">Present Race!</h1><div style="color:#dfe8ff">Make as many presents as you can. A wrong pick makes you wait 1 second.</div></div></div>`:head('Toy Workshop','Make the present on Santa\'s order. Faster and no mistakes = more coins.')}
   <div class="box"><div class="ws"><div class="ticket"><b>Santa's order</b>
     <div class="ln ${W.step>0?'done':''}"><span style="font-size:34px">${W.toy.e}</span> ${W.toy.n}</div>
     <div class="ln ${W.step>1?'done':''}"><span class="sw" style="background:${W.paper.c}"></span> ${W.paper.n} paper</div>
@@ -307,11 +313,15 @@ function workshopView(){if(!W)newOrder();
    <div class="bench" id="bench">${bench}</div></div>
    <div class="steps">${lab.map((l,i)=>`<span class="${i<W.step?'ok':i===W.step?'on':''}">${i+1}. ${l}</span>`).join('')}</div>
    <div class="choices" id="choices">${W.step<3?btns:''}</div>
-   <div class="pile"><b>Ready for the sleigh: ${S.pile.length}</b>${minis}</div></div>`;}
-function pick(i){if(!W||W.step>=3)return;const right=[W.toy,W.paper,W.bow][W.step];
+   <div class="pile">${NET?`<b>Presents made: ${NET.n}</b>${NET.made.slice(-14).map(p=>presentSVG(p[0],p[1])).join('')}`:`<b>Ready for the sleigh: ${S.pile.length}</b>${minis}`}</div></div>`;}
+function pick(i){if(!W||W.step>=3||NET&&(NET.done||Date.now()<NET.wait))return;const right=[W.toy,W.paper,W.bow][W.step];
   if(W.ch[i]===right){W.step++;good();if(W.step<3)W.ch=choicesFor();render();if(W.step===3)finishPresent();}
-  else{W.miss++;bad();$('choices').classList.add('shake');setTimeout(()=>$('choices')&&$('choices').classList.remove('shake'),400);}}
-function finishPresent(){const secs=(Date.now()-W.t0)/1000,stars=1+(W.miss===0?1:0)+(secs<9?1:0);
+  else{W.miss++;if(NET)NET.wait=Date.now()+1000;bad();$('choices').classList.add('shake');setTimeout(()=>$('choices')&&$('choices').classList.remove('shake'),400);}}
+/* ---------- racing friends ---------- */
+function netStart(v,room){NET={n:0,made:[],wait:0,done:false,r:sameRandom(room.id+':'+(room.round||1))};W=null;$('toast').classList.remove('on');$('launch').classList.remove('on');go('workshop')}
+function netStop(){const n=NET.n;NET=null;W=null;S.coins+=n*3;save();go('map');if(n)toast(`🎁 You made ${n} present${n===1?'':'s'} in the race. Santa paid you <b>${n*3} coins</b>!`,true)}
+function finishPresent(){if(NET){const me=NET;NET.n++;NET.made.push([W.paper.id,W.bow.id]);cha();render();setTimeout(()=>{if(NET!==me||me.done)return;newOrder();render()},350);return}
+  const secs=(Date.now()-W.t0)/1000,stars=1+(W.miss===0?1:0)+(secs<9?1:0);
   S.pile.push({t:W.toy.id,p:W.paper.id,b:W.bow.id,w:W.toy.w});S.made++;
   santaPays(4+stars*2,stars,['Ho ho ho! Lovely present!','Wonderful wrapping!','That bow is perfect!'][stars-1]);
   setTimeout(()=>{newOrder();if(screen==='workshop')render();},900);}
@@ -431,7 +441,7 @@ function collect(){const n=Math.floor(S.till);if(!n){toast('The till is empty. W
 
 /* the shop keeps running on every screen */
 let santaVisit=90;
-setInterval(()=>{if(!S.own.includes('shop'))return;const dt=.5;
+setInterval(()=>{if(NET||!S.own.includes('shop'))return;const dt=.5;
   S.till+=shopRate()/60*dt;
   if(S.elves.length){if(S.due>0){S.due-=dt;if(S.due<=0){S.due=0;S.payIn=60;S.elves.forEach(e=>e.happy=false);bad();toast('😠 Your elves didn\'t get paid, so they stopped working. Pay them in your shop!');if(screen==='shop')render();}}
     else{S.payIn-=dt;if(S.payIn<=0){S.due=30;toast('⏰ Payday! Go to My Toy Shop and pay your elves.');}}}
@@ -477,6 +487,7 @@ app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.d
    requestAnimationFrame(f)};requestAnimationFrame(f);}
 
 render();
+if(window.Timed)Timed.hook({g:'elf',title:'North Pole Helper',secs:90,word:'presents',label:'Present Race · 90 seconds · most presents wins',btn:$('bFriend'),top:'calc(100% - 44px)',start:netStart,stop:netStop,score:()=>NET?NET.n:0,freeze:()=>{NET.done=true}});
 }
 </script>
 </body>

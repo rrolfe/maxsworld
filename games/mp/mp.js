@@ -45,6 +45,10 @@
     pizza: { t: 'Pizza Rocket', dir: 'pizza-rocket', e: '🍕', v: function (v) { return (['Moon Base', 'Mars Diner', 'Ringo Rings'])[+v] || 'Moon Base'; } },
     castle: { t: 'Castle Defense', dir: 'castle-defense', e: '🏰', v: function (v) { return (['Green Meadow', 'Snowy Pass', 'Lava Valley'])[+v] || 'Green Meadow'; } },
     bull: { t: 'Bullseye Quest', dir: 'bullseye-quest', e: '🎯', v: function () { return '10 shots each'; } },
+    snow: { t: 'Snowball Fort Fight', dir: 'snowball-fight', e: '❄️', v: function () { return '90-second battle'; } },
+    squirt: { t: 'Squirt Gun Showdown', dir: 'squirt-gun-showdown', e: '💦', v: function () { return '90-second battle'; } },
+    elf: { t: 'North Pole Helper', dir: 'north-pole-helper', e: '🎁', v: function () { return 'Present Race'; } },
+    santa: { t: 'Sneaky Santa', dir: 'sneaky-santa', e: '🎅', v: function (v) { return (['Max’s House', 'Mia & Leo’s House', 'The Puppy House'])[+v] || 'House race'; } },
     hatch: { t: 'Dragon Egg Hatchery', dir: 'dragon-hatchery', e: '🐉', v: function (v) { return (['Fire egg', 'Water egg', 'Leaf egg', 'Cloud egg', 'Crystal egg', 'Star egg'])[+v] || 'Fire egg'; } }
   };
   var PAGES = {
@@ -52,7 +56,7 @@
     'turbo-kart': 'playing Turbo Kart Worlds', 'galaxy-strike': 'playing Galaxy Strike', 'paper-plane': 'playing Paper Plane', bull: 'in Bullseye Quest', 'bullseye-quest': 'playing Bullseye Quest',
     'pixel-kickball': 'playing Pixel Kickball', 'pixel-wrestling': 'playing Pixel Wrestling',
     'sky-hero': 'playing Sky Hero', 'sky-hero-classic': 'playing Sky Hero Classic', 'sky-strike': 'playing Sky Strike',
-    'sneaky-santa': 'playing Sneaky Santa', 'pixel-football': 'playing Pixel Football', 'pixel-soccer': 'playing Pixel Soccer'
+    'sneaky-santa': 'playing Sneaky Santa', santa: 'in Sneaky Santa', snow: 'in Snowball Fort Fight', squirt: 'in Squirt Gun Showdown', elf: 'in North Pole Helper', 'pixel-football': 'playing Pixel Football', 'pixel-soccer': 'playing Pixel Soccer'
   };
   function qp(k) { var m = location.search.match(new RegExp('[?&]' + k + '=([^&]*)')); return m ? decodeURIComponent(m[1]).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20) : ''; }
   var qRoom = qp('room'), qCh = qp('ch'), qV = qp('v');

@@ -26,6 +26,10 @@ export const GAMES = {
   castle: { max: 4, levels: ['0', '1', '2'] }, // Castle Defense: same land and waves for everyone, most waves stopped wins
   hatch: { max: 4, levels: ['0', '1', '2', '3', '4', '5'] }, // Dragon Egg Hatchery: same egg for everyone, fastest hatch wins
   bull: { max: 4, levels: ['range'] }, // Bullseye Quest: 10 shots each, most points wins
+  snow: { max: 4, levels: ['90'] }, // Snowball Fort Fight: 90 seconds, most kids splatted wins
+  squirt: { max: 4, levels: ['90'] }, // Squirt Gun Showdown: 90 seconds, most kids soaked wins
+  elf: { max: 4, levels: ['90'] }, // North Pole Helper: 90 seconds, same orders, most presents wins
+  santa: { max: 4, levels: ['0', '1', '2'] }, // Sneaky Santa: same house, best score wins
 };
 export const REACTION_COUNT = 6;
 const COUNTDOWN_MS = 5000;

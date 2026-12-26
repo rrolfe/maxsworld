@@ -45,7 +45,7 @@ button:disabled{background:#c5cfdd;color:#4a5876;box-shadow:0 4px 0 #9eabc0;curs
 @media(max-width:400px){#top{gap:7px;padding:8px 10px}#cash{font-size:23px}}
 #stage{position:relative;flex:1;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#goal{position:absolute;left:12px;right:12px;top:10px;margin:auto;max-width:460px;background:#fff;border-radius:14px;padding:8px 12px;font-size:14px;pointer-events:none}
+#goal{position:absolute;left:12px;right:12px;top:10px;margin:auto;width:calc(100% - 24px);max-width:460px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #1d2b4f40;border-radius:14px;padding:8px 12px;font-size:14px;font-weight:700;text-align:left}
 #goal i{display:block;height:10px;border-radius:5px;background:var(--soft);margin-top:5px;overflow:hidden}
 #goal b{display:block;height:100%;background:var(--sun);border-radius:5px;transition:width .4s}
 #hud{position:absolute;left:10px;right:10px;top:8px;margin:auto;max-width:560px;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;pointer-events:none}
@@ -61,7 +61,7 @@ button:disabled{background:#c5cfdd;color:#4a5876;box-shadow:0 4px 0 #9eabc0;curs
 </style>
 <header id="top"><a href="../">◀ Arcade</a><span class="big" id="cash">$0</span><span id="tcount"></span><button id="snd">Sound on</button></header>
 <main id="stage"><canvas id="cv" role="img" aria-label="Your house and ping pong tables"></canvas>
-<div id="goal"><span id="goalt"></span><i><b id="goalb"></b></i></div>
+<button id="goal"><span id="goalt"></span><i><b id="goalb"></b></i></button>
 <div id="hud" hidden><div><span id="mname">You</span><span class="big" id="s1">0</span></div><button id="quit">Leave</button><div><span id="oname"></span><span class="big" id="s2">0</span></div></div>
 <div id="tip" hidden><span id="tipt"></span></div>
 </main>
@@ -79,6 +79,8 @@ dialog header{display:flex;justify-content:space-between;align-items:center;gap:
 .row h3{margin:0;font:400 18px/1.1 "Titan One","Arial Black",sans-serif}
 .row p{font-size:14px;line-height:1.3;margin-top:3px}
 .duo{display:grid;gap:9px}.duo button{min-height:44px;padding:4px 10px;font-size:15px}
+.why{grid-column:1/-1;display:grid;gap:8px;background:#fff;border-radius:12px;padding:10px 12px}.why p{margin:0;font-size:16px}
+.no{background:#c5cfdd;color:#33456f;box-shadow:0 4px 0 #9eabc0}
 .row em{font-style:normal;color:var(--go)}
 .sw{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
 .sw button{min-width:44px;min-height:44px;padding:4px 12px;background:var(--soft);color:var(--ink);box-shadow:none;font-size:15px}
@@ -265,7 +267,7 @@ const drawHome=dt=>{const i=S.at,h=H*.46;back('h'+i+W+H,b=>{land(b,W,H,h,i);cons
   const f=a<1?a:2-a,bx=p.x+(f-.5)*p.w*.8,by=p.y-p.w*.52-Math.abs(Math.sin(f*Math.PI*1.5))*p.w*.16;ell(c,bx,by,Math.max(2.2,p.w*.022),Math.max(2.2,p.w*.022),'#fff');
   if(coins[j]<=0){const y=p.y-p.w*.95+(calm?0:Math.sin(T*4+j)*4),r=Math.max(15,p.w*.13);ell(c,p.x,y+3,r,r,'#a86f00');ell(c,p.x,y,r,r,'#ffc53a');ell(c,p.x,y,r*.76,r*.76,'#ffd96e');c.fillStyle='#8a5a00';c.font=`900 ${r*1.15}px Nunito,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('$',p.x,y+1)}});
 };
-const tapHome=(x,y)=>{let best=-1,bd=60;spots().forEach((p,j)=>{if(coins[j]<=0){const d=Math.hypot(x-p.x,y-(p.y-p.w*.8));if(d<bd){bd=d;best=j}}});if(best<0)return;const t=house(S.at).tip;coins[best]=9+R()*6;S.cash+=t;S.earned+=t;pop(x,y,'+'+money(t),'#fff');beep(880,.09,'square',.07);setTimeout(()=>beep(1320,.14,'square',.07),70);save();ui()};
+const tapHome=(x,y)=>{let best=-1,bd=60;spots().forEach((p,j)=>{if(coins[j]<=0){const d=Math.hypot(x-p.x,y-(p.y-p.w*.8));if(d<bd){bd=d;best=j}}});if(best<0){if(y>H*.18&&y<H*.54&&Math.abs(x-W/2)<W*.36)$('houses').onclick();return}const t=house(S.at).tip;coins[best]=9+R()*6;S.cash+=t;S.earned+=t;pop(x,y,'+'+money(t),'#fff');beep(880,.09,'square',.07);setTimeout(()=>beep(1320,.14,'square',.07),70);save();ui()};
 const pop=(x,y,t,col,s=26)=>fx.push({x,y,t,col,s,l:1,vy:-50});
 const sparks=(x,y,n,cols)=>{if(calm)return;for(let i=0;i<n;i++){const a=R()*6.3,v=60+R()*200;fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,l:.5+R()*.7,col:cols[i%cols.length],r:2+R()*4,g:380})}};
 const drawFx=dt=>{fx=fx.filter(f=>(f.l-=dt)>0);for(const f of fx){f.x+=(f.vx||0)*dt;f.y+=f.vy*dt;f.vy+=(f.g||0)*dt;c.globalAlpha=Math.min(1,f.l*2.5);if(f.t){c.font=`400 ${f.s}px "Titan One","Arial Black",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.strokeStyle='#1d2b4f';c.lineWidth=6;c.lineJoin='round';c.strokeText(f.t,f.x,f.y);c.fillStyle=f.col;c.fillText(f.t,f.x,f.y)}else box(c,f.x,f.y,f.r,f.r*1.4,f.col,1);c.globalAlpha=1}};
@@ -332,25 +334,30 @@ const leave=()=>{M=null;$('goal').hidden=$('bar').hidden=false;$('hud').hidden=t
 /* ---------- menus ---------- */
 const price=()=>S.tables.length?Math.round(40*1.28**(S.tables.length-1)/5)*5:0;
 const ui=()=>{const n=S.tables.length,nx=house(S.owned),p=price();$('cash').textContent=money(S.cash);$('tcount').textContent=n+(n===1?' table':' tables');$('snd').textContent=S.sound?'Sound on':'Sound off';
- $('bprice').textContent=p?money(p):'Free';$('hsub').textContent=S.owned+' owned';$('play').disabled=!n;$('play').textContent=n?'Play ping pong':'Build a table first';
+ $('bprice').textContent=p?money(p):'Free';$('hsub').textContent=S.owned+' owned';$('play').textContent=n?'Play ping pong':'Build a table first';
  const need=Math.max(0,nx.need-n),left=Math.max(0,nx.price-S.cash);$('goalt').textContent=!n?'Welcome to your little house! Build your first ping pong table.':left||need?`Next: ${nx.n}. You need ${[left&&money(left)+' more',need&&need+(need>1?' more tables':' more table')].filter(Boolean).join(' and ')}.`:`You can buy the ${nx.n}! Tap Houses.`;
  $('goalb').style.width=(Math.min(1,S.cash/nx.price)*.6+Math.min(1,n/nx.need)*.4)*100+'%'};
 const showFoes=()=>{const h=house(S.at),L=foes(S.at);$('lopp').innerHTML=L.map((f,i)=>`<div class="row"><canvas></canvas><div><h3>${f.n}</h3><p>${f.s}</p><p><em>Win ${money(h.win)}, lose ${money(h.lose)}</em>${S.wins[f.n]?`<br>Beaten ${S.wins[f.n]}×`:''}</p></div><div class="duo"><button class="red" id="f${i}">Play</button><button id="t${i}" aria-label="Two players, player 2 is ${f.n}">2 players</button></div></div>`).join('');$('dopp').showModal();L.forEach((f,i)=>{$('f'+i).onclick=()=>start(f);$('t'+i).onclick=()=>start(f,true);pic($('lopp').children[i].firstChild,(x,w,a)=>{land(x,w,a,a*.55,S.at);guy(x,f,w*.46,a*.96,a*.8)})})};
-const showHouses=()=>{const l=[];for(let i=0;i<=Math.max(S.owned,5);i++)l.push(i);$('lhouse').innerHTML=l.map(i=>{const h=house(i),own=i<S.owned,nx=i===S.owned,ok=nx&&S.cash>=h.price&&S.tables.length>=h.need;return`<div class="row"><canvas></canvas><div><h3>${h.n}</h3><p>${h.a}</p><p>${own?`<em>Win ${money(h.win)} a match</em>`:`${money(h.price)} and ${h.need} tables`}</p></div>${own?`<button data-go="${i}" ${i===S.at?'disabled':''}>${i===S.at?'Here':'Visit'}</button>`:`<button class="sun" data-buy="${i}" ${ok?'':'disabled'}>${nx?'Buy':'Locked'}</button>`}</div>`}).join('');
+const showHouses=()=>{const l=[];for(let i=0;i<=Math.max(S.owned,5);i++)l.push(i);$('lhouse').innerHTML=l.map(i=>{const h=house(i),own=i<S.owned,nx=i===S.owned,ok=nx&&S.cash>=h.price&&S.tables.length>=h.need;return`<div class="row"><canvas></canvas><div><h3>${h.n}</h3><p>${h.a}</p><p>${own?`<em>Win ${money(h.win)} a match</em>`:nx?`${S.cash>=h.price?'<em>✓ '+money(h.price)+'</em>':money(S.cash)+' of '+money(h.price)}<br>${S.tables.length>=h.need?'<em>✓ '+h.need+' tables</em>':S.tables.length+' of '+h.need+' tables'}`:`${money(h.price)} and ${h.need} tables`}</p></div>${own?`<button data-go="${i}">${i===S.at?'Here':'Visit'}</button>`:`<button class="${ok?'sun':'no'}" data-buy="${i}">${nx?'Buy':'Locked'}</button>`}</div>`}).join('');
  $('dhouse').showModal();l.forEach(i=>pic($('lhouse').children[i].firstChild,(x,w,a)=>{land(x,w,a,a*.6,i);home(x,w/2,a*.86,i===2?w*.55:w*.8,i)}));const cur=$('lhouse').children[S.owned];if(S.owned>2)cur.scrollIntoView({block:'center'})};
-$('lhouse').onclick=e=>{const g=e.target.closest('button');if(!g||g.disabled)return;if(g.dataset.go)S.at=+g.dataset.go;else{const i=S.owned,h=house(i);if(S.cash<h.price||S.tables.length<h.need)return;S.cash-=h.price;S.owned++;S.at=i;tune([523,659,784,1047,1319]);setTimeout(()=>{pop(W/2,H*.3,h.n+'!','#ffc53a',Math.min(34,W/13));for(const a of[.25,.5,.75])sparks(W*a,H*.4,26,['#ffc53a','#de3b2f','#fff','#37bdb6','#7a3fc0'])},100)}coins=[];$('dhouse').close();save();ui()};
+const canBuy=i=>i===S.owned&&S.cash>=house(i).price&&S.tables.length>=house(i).need;
+/* tapped a house you can't buy yet: say what is missing and how to get it */
+const whyNot=g=>{const i=+g.dataset.buy,h=house(i),n=S.tables.length,left=h.price-S.cash,need=h.need-n;beep(240,.15,'triangle',.12,170);document.querySelectorAll('.why').forEach(e=>e.remove());const d=document.createElement('div');d.className='why';d.setAttribute('role','status');
+ d.innerHTML=i>S.owned?`<p>Buy the ${house(S.owned).n} first, then you can get this one.</p>`:`<p>Not yet! You need ${[left>0&&money(left)+' more',need>0&&need+(need>1?' more tables':' more table')].filter(Boolean).join(' and ')}.</p>`+(need>0&&(S.cash>=price())?`<button class="sun" data-do="build">Build a table (${price()?money(price()):'free'})</button>`:`<button class="red" data-do="play">${n?'Play to earn money':'Build a table first'}</button>`);
+ g.closest('.row').append(d);d.scrollIntoView({block:'nearest'})};
+$('lhouse').onclick=e=>{const g=e.target.closest('button');if(!g)return;if(g.dataset.do){$('dhouse').close();return g.dataset.do==='build'?$('build').onclick():$('play').onclick()}if(g.dataset.buy&&!canBuy(+g.dataset.buy))return whyNot(g);if(g.dataset.go)S.at=+g.dataset.go;else{const i=S.owned,h=house(i);if(S.cash<h.price||S.tables.length<h.need)return;S.cash-=h.price;S.owned++;S.at=i;tune([523,659,784,1047,1319]);setTimeout(()=>{pop(W/2,H*.3,h.n+'!','#ffc53a',Math.min(34,W/13));for(const a of[.25,.5,.75])sparks(W*a,H*.4,26,['#ffc53a','#de3b2f','#fff','#37bdb6','#7a3fc0'])},100)}coins=[];$('dhouse').close();save();ui()};
 let bc=0,taps=0;const NEED=10;
 const drawBuild=()=>{pic($('bpic'),(x,w,h)=>{box(x,0,0,w,h,'#e9b877');for(let i=0;i<w;i+=46)box(x,i,0,2,h*.62,'#d39c58');box(x,0,h*.62,w,h,'#a9743f');const tw=Math.min(w*.62,270),p=taps/NEED;if(p<1){x.globalAlpha=.3;table(x,w*.46,h*.9,tw,'#fff');x.globalAlpha=1}table(x,w*.46,h*.9,tw,COLS[bc],p);const a=taps%2&&!calm?-.9:0;x.save();x.translate(w*.9,h*.66);x.rotate(a);box(x,-5,-60,10,70,'#7b4d2a',4);box(x,-26,-78,52,24,'#5e7186',5);box(x,-26,-78,18,24,'#8fa3b8',5);x.restore()});
- const p=price(),b=$('hammer');b.disabled=taps===0&&S.cash<p;b.textContent=taps?taps>=NEED?'Table finished!':`Hammer! ${NEED-taps} to go`:S.cash<p?`Costs ${money(p)}. Play to earn more`:p?`Start hammering for ${money(p)}`:'Start hammering. It’s free!';[...$('bcol').children].forEach((e,i)=>e.setAttribute('aria-pressed',i===bc))};
+ const p=price(),b=$('hammer');b.disabled=false;b.textContent=taps?taps>=NEED?'Table finished!':`Hammer! ${NEED-taps} to go`:S.cash<p?`You need ${money(p-S.cash)} more. Play to earn it!`:p?`Start hammering for ${money(p)}`:'Start hammering. It’s free!';[...$('bcol').children].forEach((e,i)=>e.setAttribute('aria-pressed',i===bc))};
 $('bcol').innerHTML=COLS.map((k,i)=>`<button style="background:${k}" aria-label="${['Blue','Red','Green','Purple','Orange','Pink','Black','Teal'][i]}"></button>`).join('');
 $('bcol').onclick=e=>{const i=[...$('bcol').children].indexOf(e.target);if(i>=0){bc=i;drawBuild()}};
 $('build').onclick=()=>{taps=0;bc=S.tables.length%COLS.length;$('dbuild').showModal();drawBuild()};
-$('hammer').onclick=()=>{if(taps>=NEED||S.cash<price())return;taps++;beep(taps%2?210:260,.08,'square',.12,90);if(taps===NEED){S.cash-=price();S.tables.push(COLS[bc]);coins=[];save();ui();tune([523,784,1047]);drawBuild();$('hammer').textContent='Table finished!';setTimeout(()=>{$('dbuild').close();const p=spots().pop();if(p)sparks(p.x,p.y-p.w*.4,30,['#ffc53a','#fff',COLS[bc]])},900)}else drawBuild()};
+$('hammer').onclick=()=>{if(taps>=NEED)return;if(!taps&&S.cash<price()){$('dbuild').close();return showFoes()}taps++;beep(taps%2?210:260,.08,'square',.12,90);if(taps===NEED){S.cash-=price();S.tables.push(COLS[bc]);coins=[];save();ui();tune([523,784,1047]);drawBuild();$('hammer').textContent='Table finished!';setTimeout(()=>{$('dbuild').close();const p=spots().pop();if(p)sparks(p.x,p.y-p.w*.4,30,['#ffc53a','#fff',COLS[bc]])},900)}else drawBuild()};
 const OPT=[['Skin','skin',SK],['Hair','hair',['spiky','short','long','curly','pigtails','mohawk','bald']],['Hair color','hc',['#2a1a14','#5a3218','#c9562a','#f0cf6a','#e9e9ee','#23c4c0','#e0508f']],['Shirt and paddle','shirt',['#de3b2f','#1668b3','#1d8a4a','#7a3fc0','#f07f1a','#e0508f','#ffc53a']],['Extra','x',['none','glasses','headband','cap','headphones','crown']]];
 const drawMe=()=>{$('mopt').innerHTML=OPT.map(([t,k,v],i)=>`<p>${t}</p><div class="sw" role="group" aria-label="${t}">${v.map((o,j)=>`<button data-o="${i},${j}" aria-pressed="${S.me[k]===o}" ${o[0]==='#'?`style="background:${o}" aria-label="${t} ${j+1}"`:''}>${o[0]==='#'?'':o[0].toUpperCase()+o.slice(1)}</button>`).join('')}</div>`).join('');pic($('mpic'),(x,w,h)=>{land(x,w,h,h*.55,S.at);guy(x,S.me,w/2,h*.95,h*.76,.4)})};
 $('mopt').onclick=e=>{const o=e.target.dataset?.o;if(!o)return;const[i,j]=o.split(',');S.me[OPT[i][1]]=OPT[i][2][j];save();drawMe();$('mopt').querySelector(`[data-o="${o}"]`).focus()};
 $('me').onclick=()=>{$('dme').showModal();drawMe()};
-$('play').onclick=showFoes;$('houses').onclick=showHouses;$('quit').onclick=leave;$('home').onclick=()=>$('res').close();$('again').onclick=()=>start(...last);
+$('play').onclick=()=>S.tables.length?showFoes():$('build').onclick();$('houses').onclick=$('goal').onclick=()=>S.tables.length?showHouses():$('build').onclick();$('quit').onclick=leave;$('home').onclick=()=>$('res').close();$('again').onclick=()=>start(...last);
 $('snd').onclick=()=>{S.sound=!S.sound;save();ui();beep(700)};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 

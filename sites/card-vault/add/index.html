@@ -38,6 +38,10 @@
   .ok{display:block;margin:14px 0 0;font:700 16px/1.4 var(--f);padding:12px 14px 12px 50px;position:relative;background:#f1f8ff;border:2px dashed #9cc7ee;border-radius:14px;cursor:pointer}
   .ok input{position:absolute;left:14px;top:12px;width:24px;height:24px;margin:0}
   .small{font:700 14px/1.45 var(--f);color:var(--soft);margin:10px 0 0}
+  .nine{border:3px solid var(--ink);border-radius:16px;background:#fff7d6;padding:12px 14px 10px;margin:0 0 12px}
+  .nine h3{font:24px/1.2 var(--h);margin:0 0 4px}.nine p{font:700 16px/1.4 var(--f);margin:0 0 10px}
+  .nine .pg{display:inline-block;vertical-align:top;width:47%;text-align:center;font:800 15px/1.3 var(--f)}.nine .pg+.pg{margin-left:5%}
+  .nine svg{display:block;width:96px;height:auto;margin:0 auto 6px}
   .tips{margin:8px 0 14px;padding:0 0 0 22px;font:700 16px/1.5 var(--f)}
   .btn{display:inline-block;font:22px var(--h);letter-spacing:.5px;color:#fff;background:#22c55e;border:3px solid var(--ink);border-radius:16px;padding:12px 22px;text-decoration:none;box-shadow:0 5px 0 var(--ink);cursor:pointer;-webkit-text-stroke:1px var(--ink);paint-order:stroke fill;-webkit-appearance:none;appearance:none}
   .btn.blue{background:#3b82f6}.btn.red{background:var(--red)}
@@ -101,9 +105,14 @@
 
     <div class="panel">
       <h2><span class="n">3</span>Take binder photos</h2>
+      <div class="nine">
+        <h3>9 cards or fewer in each photo!</h3>
+        <p>Too many cards in one photo makes them all blurry.</p>
+        <span class="pg"><svg viewBox="0 0 76 100" aria-hidden="true"><rect x="2" y="2" width="72" height="96" rx="8" fill="#2563eb" stroke="#16213e" stroke-width="4"/><g fill="#ffe680" stroke="#16213e" stroke-width="1.5"><rect x="9" y="9" width="18" height="25" rx="2"/><rect x="29" y="9" width="18" height="25" rx="2"/><rect x="49" y="9" width="18" height="25" rx="2"/><rect x="9" y="37" width="18" height="25" rx="2"/><rect x="29" y="37" width="18" height="25" rx="2"/><rect x="49" y="37" width="18" height="25" rx="2"/><rect x="9" y="65" width="18" height="25" rx="2"/><rect x="29" y="65" width="18" height="25" rx="2"/><rect x="49" y="65" width="18" height="25" rx="2"/></g></svg>👍 9 cards: clear</span><span class="pg"><svg viewBox="0 0 76 100" aria-hidden="true"><rect x="2" y="2" width="72" height="96" rx="8" fill="#94a3b8" stroke="#16213e" stroke-width="4"/><g fill="#cbd5e1" stroke="#7c8aa0" stroke-width="1"><rect x="8.5" y="9" width="10.5" height="18" rx="1"/><rect x="20.5" y="9" width="10.5" height="18" rx="1"/><rect x="32.5" y="9" width="10.5" height="18" rx="1"/><rect x="44.5" y="9" width="10.5" height="18" rx="1"/><rect x="56.5" y="9" width="10.5" height="18" rx="1"/><rect x="8.5" y="30" width="10.5" height="18" rx="1"/><rect x="20.5" y="30" width="10.5" height="18" rx="1"/><rect x="32.5" y="30" width="10.5" height="18" rx="1"/><rect x="44.5" y="30" width="10.5" height="18" rx="1"/><rect x="56.5" y="30" width="10.5" height="18" rx="1"/><rect x="8.5" y="51" width="10.5" height="18" rx="1"/><rect x="20.5" y="51" width="10.5" height="18" rx="1"/><rect x="32.5" y="51" width="10.5" height="18" rx="1"/><rect x="44.5" y="51" width="10.5" height="18" rx="1"/><rect x="56.5" y="51" width="10.5" height="18" rx="1"/><rect x="8.5" y="72" width="10.5" height="18" rx="1"/><rect x="20.5" y="72" width="10.5" height="18" rx="1"/><rect x="32.5" y="72" width="10.5" height="18" rx="1"/><rect x="44.5" y="72" width="10.5" height="18" rx="1"/><rect x="56.5" y="72" width="10.5" height="18" rx="1"/></g></svg>👎 20 cards: blurry</span>
+      </div>
       <ul class="tips">
         <li>One binder page per photo. Get the whole page in.</li>
-        <li>Loose cards? Put up to 9 in each photo and get close, so the tiny numbers show.</li>
+        <li>Loose cards? Get close, so the tiny numbers show.</li>
         <li>No flash. Tilt the binder a little so there's no glare.</li>
         <li>Send your whole binder! Up to <span id="maxN">300</span> photos at a time, and you can always send more later.</li>
       </ul>

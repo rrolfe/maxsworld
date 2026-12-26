@@ -47,6 +47,7 @@ If you can't identify a card confidently, still add it with your best guess, and
   "rarityKey": "sir",
   "condition": "Near Mint (from photo)",
   "photo": "photos/surging-sparks-238.jpg",
+  "art": "https://images.scrydex.com/pokemon/sv8-238",
   "value": 12.34,
   "source": "PriceCharting (ungraded)",
   "sourceUrl": "https://www.pricecharting.com/game/...",
@@ -60,7 +61,7 @@ If you can't identify a card confidently, still add it with your best guess, and
 
 `rarityKey` must be one of: `common`, `uncommon`, `rare`, `holo`, `promo`, `double`, `ace`, `ultra`, `ir`, `shiny`, `secret`, `sir`, `hyper`, `megahyper`, `fake`.
 
-Optional fields: `lang`, `localName`, `fake`, `fakeWhy`, `noPrice`. `type` can also be `Trainer` or `Energy`.
+Optional fields: `art`, `lang`, `localName`, `fake`, `fakeWhy`, `noPrice`. `type` can also be `Trainer` or `Energy`.
 - Older cards with a gold or rainbow "secret" number (number above the set total) use `secret`.
 - Holo rares (black star, shiny picture) use `holo`.
 - Pre-Scarlet & Violet V, VMAX, GX and EX cards use `ultra` unless they are full-art alternate art (`sir`) or gold (`hyper`).
@@ -68,7 +69,9 @@ Optional fields: `lang`, `localName`, `fake`, `fakeWhy`, `noPrice`. `type` can a
 ## Rules
 
 - Only edit files inside `sites/card-vault/`. Keep `cards.json` valid JSON with 2-space indentation.
-- Don't add pictures of cards from the internet. Only use Max's own photos.
+- **Clean pictures (`art`, added Dec 26, 2026, at Rob's request):** the site shows a clean card picture instead of the kid's photo when a card has `art`. It is the address of the card's picture without the size (the page adds `/medium` or `/large`). Only the Card Robot's `pictures.py` (in `rrolfe/maxsworld-inbox`, `.github/robot/`) adds it, and only when the set, number and name all match. Never write an `art` address yourself, and never remove one unless the card turns out to be a different card. If you fix a card's set, number or name, delete its `art`; the robot adds the right one the next time it adds cards to that binder.
+- Never give a fake card an `art`. Fakes always show the real photo.
+- Always keep `photo`: it shows if the clean picture can't load. Never download card pictures into this repo.
 - Commit with a message like `Card Vault: add 3 cards, update prices (2026-12-06)`, then push to `main`.
 
 

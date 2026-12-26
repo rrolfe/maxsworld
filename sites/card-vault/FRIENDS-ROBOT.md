@@ -57,7 +57,7 @@ The sender's binder page shows live progress and the photos you couldn't use, re
    - The friend's file is `sites/card-vault/friends/<slug>/cards.json`: `{"owner": "<name from info.json>", "slug": "<slug>", "updated": "YYYY-MM-DD", "cards": [ ... ]}`.
    - Photos go in `sites/card-vault/friends/<slug>/photos/<id>.jpg`, and `photo` is relative to the friend's folder (`"photos/<id>.jpg"`).
    - Crop every card out of the friend's own photo with a perspective fix. Find the 3×3 pocket grid, warp each card to **500×700**, and save it as JPEG at quality about 82 (aim for about 100 KB or less). Look at a contact sheet of your crops and fix any that are badly cut.
-   - **Never** use card images from the internet. Each card's `sourceUrl` points to its PriceCharting page.
+   - **Pictures:** the script's `pictures.py` links a clean card picture (`art`, see `AGENT.md`) when the set, number and name all match. Cards with no match (other languages, some energy and promo cards, "Needs a check") show the kid's own crop, brightened and sharpened. Fakes always show the real crop. Never download card images from the internet. Each card's `sourceUrl` points to its PriceCharting page.
    - If the friend already has a `cards.json` (they sent more pages), **add** to it. A card that appears twice gets `-2`, `-3` ids, like Max's three Raticates.
    - Mark unsure cards with `"note": "Needs a check: …"` and keep going.
    - Every 40–60 cards, push the cards finished so far (`cards.json` and their photos) and update `done` in `index.json`. That way the friend's cards show up as you go and the progress bar moves.

@@ -283,7 +283,7 @@ nav.jump a.fr:after{content:'NEW';position:absolute;top:-12px;right:-10px;backgr
   <h2 id="add">📸 Add Cards</h2>
   <div class="lesson">
     <ol class="steps">
-      <li><b>Take a photo</b> of one card or a whole binder page. Good light, no flash, and tilt a little so there's no glare.</li>
+      <li><b>Take a photo</b> of one binder page, with <b>9 cards or fewer</b> in each photo. Get close! Good light, no flash, and tilt a little so there's no glare.</li>
       <li><b>Send it</b> with the button below. Type your name and tap your secret animal. You can send lots of photos at once.</li>
       <li><b>Watch the Card Robot!</b> It starts right away, figures out each card, adds it to the binder and finds its price. A few photos take about 5 minutes.</li>
     </ol>
@@ -293,7 +293,7 @@ nav.jump a.fr:after{content:'NEW';position:absolute;top:-12px;right:-10px;backgr
 
 </main>
 <div class="ground"></div>
-<footer><a class="mm" href="../../"><img src="../brand/max-logo.svg" alt="" width="22" height="22">Made by Max · Max's World</a><br>Card prices are estimates from PriceCharting, checked on the 1st of every month. Pokémon and card names belong to their owners. This is a kid's fan site, not an official website.</footer>
+<footer><a class="mm" href="../../"><img src="../brand/max-logo.svg" alt="" width="22" height="22">Made by Max · Max's World</a><br>Card prices are estimates from PriceCharting, checked on the 1st of every month. Clean card pictures come from the Pokémon TCG API. Pokémon and card names belong to their owners. This is a kid's fan site, not an official website.</footer>
 
 <div class="ov hidden" id="ov" role="dialog" aria-modal="true" aria-labelledby="dName"><div class="dlg" id="dlg"></div></div>
 <div class="editbar hidden" id="editBar"><span id="editTxt"></span><br><button class="btn" id="editSave" type="button">💾 Save</button><button class="btn blue" id="editCancel" type="button">Cancel</button></div>
@@ -349,7 +349,10 @@ function sorted(){let a=(EDIT?DATA.cards:kept()).slice();const q=query.trim().to
  else a.sort((x,y)=>x.name.localeCompare(y.name));
  a.sort((x,y)=>(x.fake?1:0)-(y.fake?1:0));return a;}
 const flag=c=>c.lang==='Japanese'?'🇯🇵 ':c.lang==='Spanish'?'🇪🇸 ':'';
-function photo(c,cls){return c.photo?`<img src="${esc(BASE+c.photo)}" alt="${esc(OWNER)}'s ${esc(c.name)} card" loading="lazy">`:`<div class="back-art">★<small>Photo coming</small></div>`;}
+// A clean card picture (c.art) when there is one; if it can't load, the kid's own photo takes its place. Fakes always show the real photo.
+function ownPhoto(i){i.onerror=null;i.src=i.getAttribute('data-own');}
+function pic(c,size,more){const own=esc(BASE+c.photo),alt=`alt="${esc(OWNER)}'s ${esc(c.name)} card"`;return c.art&&!c.fake?`<img src="${esc(c.art+'/'+size)}" data-own="${own}" onerror="ownPhoto(this)" ${alt}${more||''}>`:`<img src="${own}" ${alt}${more||''}>`;}
+function photo(c,cls){return c.photo?pic(c,'medium',' loading="lazy"'):`<div class="back-art">★<small>Photo coming</small></div>`;}
 function render(){const all=kept(),byVal=all.slice().sort((x,y)=>(y.value||0)-(x.value||0)),rank=new Map(byVal.map((c,i)=>[c,i+1]));
  const total=all.reduce((s,c)=>s+(c.value||0),0);$('sTotal').textContent=money(total);
  const tchg=all.reduce((s,c)=>s+(change(c)||0),0);$('sTotalChg').innerHTML=all.length?(Math.abs(tchg)>=.01?`${tchg>0?'▲ Up':'▼ Down'} ${money(Math.abs(tchg))} since last check`:'Same as last check'):'';
@@ -368,7 +371,7 @@ function spark(h){const pts=(h||[]).filter(p=>p.v!=null);if(pts.length<2)return'
  <div style="display:flex;justify-content:space-between;font:700 13px var(--f);color:var(--soft)"><span>${fmtDate(pts[0].d)}</span><span>${fmtDate(pts[pts.length-1].d)}</span></div>`;}
 function open(id){const c=DATA.cards.find(x=>x.id===id);if(!c)return;const r=rar(c),d=change(c),rank=kept().sort((x,y)=>(y.value||0)-(x.value||0)).indexOf(c)+1;
  $('dlg').className='dlg';$('dlg').style.setProperty('--tc',tinfo(c.type)[1]);
- $('dlg').innerHTML=`<button class="x" id="dx" aria-label="Close">✕</button><div class="big">${c.photo?`<img src="${esc(BASE+c.photo)}" alt="${esc(OWNER)}'s ${esc(c.name)} card">`:'<div class="back-art">★<small>Photo coming</small></div>'}</div>
+ $('dlg').innerHTML=`<button class="x" id="dx" aria-label="Close">✕</button><div class="big">${c.photo?pic(c,'large'):'<div class="back-art">★<small>Photo coming</small></div>'}</div>
  <div class="info">${c.fake?'<span class="rb" style="color:#b91c1c">🚩 Probably a fake card</span>':`<span class="rb">🏆 #${rank} most valuable</span>`} ${tbadge(c)}<h3 id="dName">${esc(c.name)}</h3>
  <div class="meta">${flag(c)}${esc(c.set||'')}${c.number?' · Card '+esc(c.number):''}${c.year?' · '+esc(c.year):''}${c.localName?'<br>The card says: <b>'+esc(c.localName)+'</b>':''}</div>
  ${c.fake?`<div class="price">$0</div><div class="box fakebox">🚩 <b>Why it looks fake:</b> ${esc(c.fakeWhy||'')}</div>`:c.value==null?`<div class="price" style="font-size:30px">${c.noPrice?'Just a few cents':'No price yet'}</div>`:`<div class="price">${money(c.value)}</div><div>${chgHtml(d)||'<span class="chg" style="color:var(--soft)">No change yet</span>'} <span style="color:var(--soft);font:700 14px var(--f)">since last check</span></div>

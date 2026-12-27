@@ -1078,7 +1078,8 @@
       "fun": "This Lightning Energy has a special Pokémon 30th birthday logo on it!",
       "added": "2026-12-05",
       "note": "Basic Energy cards are worth just a few cents, so the vault doesn't track their price.",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-12"
     },
     {
       "id": "mega-energy-8",
@@ -1098,7 +1099,8 @@
       "fun": "A common card. Lots were printed, so it's easy to find, but every Pokémon counts in a collection!",
       "added": "2026-12-05",
       "note": "Basic Energy cards are worth just a few cents, so the vault doesn't track their price.",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-8"
     },
     {
       "id": "mega-energy-8-2",
@@ -1118,7 +1120,8 @@
       "fun": "A common card. Lots were printed, so it's easy to find, but every Pokémon counts in a collection!",
       "added": "2026-12-05",
       "note": "Basic Energy cards are worth just a few cents, so the vault doesn't track their price.",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-8"
     },
     {
       "id": "sword-shield-160",
@@ -3913,7 +3916,8 @@
       "fun": "A common card. Lots were printed, so it's easy to find, but every Pokémon counts in a collection! This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv2a_ja-90"
     },
     {
       "id": "jp-paradise-dragona-13",
@@ -3939,14 +3943,15 @@
       "fun": "A common card. Lots were printed, so it's easy to find, but every Pokémon counts in a collection! This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv7a_ja-13"
     },
     {
       "id": "jp-card-rapid-strike-inteleon",
       "name": "Rapid Strike Inteleon",
-      "set": "Japanese card (set to check)",
+      "set": "VMAX Climax (Japan)",
       "number": "",
-      "year": null,
+      "year": 2021,
       "type": "Water",
       "rarity": "Rare",
       "rarityKey": "rare",
@@ -3958,7 +3963,7 @@
       "history": [],
       "fun": "A rare card! Look for the star ★ at the bottom. This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
-      "note": "Needs a check: which Japanese set this Inteleon is from.",
+      "note": "Needs a check: the card number.",
       "lang": "Japanese"
     },
     {
@@ -3985,7 +3990,8 @@
       "fun": "An uncommon card. Look for the little diamond ◆ at the bottom. This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv8_ja-104"
     },
     {
       "id": "jp-super-electric-breaker-75",
@@ -4011,7 +4017,8 @@
       "fun": "An uncommon card. Look for the little diamond ◆ at the bottom. This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv8_ja-75"
     },
     {
       "id": "jp-super-electric-breaker-76",
@@ -4037,7 +4044,8 @@
       "fun": "A common card. Lots were printed, so it's easy to find, but every Pokémon counts in a collection! This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv8_ja-76"
     },
     {
       "id": "jp-super-electric-breaker-83",
@@ -4063,7 +4071,8 @@
       "fun": "A common card. Lots were printed, so it's easy to find, but every Pokémon counts in a collection! This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv8_ja-83"
     },
     {
       "id": "jp-shiny-treasure-149",
@@ -4089,7 +4098,8 @@
       "fun": "A common card. Lots were printed, so it's easy to find, but every Pokémon counts in a collection! This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv4a_ja-149"
     },
     {
       "id": "jp-super-electric-breaker-76-2",
@@ -4115,7 +4125,8 @@
       "fun": "A common card. Lots were printed, so it's easy to find, but every Pokémon counts in a collection! This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv8_ja-76"
     },
     {
       "id": "jp-super-electric-breaker-60",
@@ -4141,7 +4152,8 @@
       "fun": "A common card. Lots were printed, so it's easy to find, but every Pokémon counts in a collection! This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv8_ja-60"
     },
     {
       "id": "jp-paradise-dragona-20",
@@ -4167,7 +4179,8 @@
       "fun": "A rare card! Look for the star ★ at the bottom. This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv7a_ja-20"
     },
     {
       "id": "jp-super-electric-breaker-40",
@@ -4193,7 +4206,8 @@
       "fun": "A common card. Lots were printed, so it's easy to find, but every Pokémon counts in a collection! This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv8_ja-40"
     },
     {
       "id": "jp-151-126",
@@ -4219,7 +4233,8 @@
       "fun": "A common card. Lots were printed, so it's easy to find, but every Pokémon counts in a collection! This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv2a_ja-126"
     },
     {
       "id": "jp-terastal-festival-44",
@@ -4245,7 +4260,8 @@
       "fun": "A common card. Lots were printed, so it's easy to find, but every Pokémon counts in a collection! This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv8a_ja-44"
     },
     {
       "id": "jp-super-electric-breaker-99",
@@ -4271,7 +4287,8 @@
       "fun": "An uncommon card. Look for the little diamond ◆ at the bottom. This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv8_ja-99"
     },
     {
       "id": "jp-shiny-treasure-184",
@@ -4297,7 +4314,8 @@
       "fun": "An uncommon card. Look for the little diamond ◆ at the bottom. This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv4a_ja-184"
     },
     {
       "id": "jp-shiny-treasure-101",
@@ -4323,7 +4341,8 @@
       "fun": "An uncommon card. Look for the little diamond ◆ at the bottom. This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv4a_ja-101"
     },
     {
       "id": "jp-super-electric-breaker-7",
@@ -4349,7 +4368,8 @@
       "fun": "A common card. Lots were printed, so it's easy to find, but every Pokémon counts in a collection! This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv8_ja-7"
     },
     {
       "id": "jp-super-electric-breaker-53",
@@ -4375,7 +4395,8 @@
       "fun": "A common card. Lots were printed, so it's easy to find, but every Pokémon counts in a collection! This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv8_ja-53"
     },
     {
       "id": "jp-shiny-treasure-95",
@@ -4401,7 +4422,8 @@
       "fun": "An uncommon card. Look for the little diamond ◆ at the bottom. This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv4a_ja-95"
     },
     {
       "id": "jp-super-electric-breaker-77",
@@ -4427,7 +4449,8 @@
       "fun": "An uncommon card. Look for the little diamond ◆ at the bottom. This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv8_ja-77"
     },
     {
       "id": "jp-super-electric-breaker-11",
@@ -4453,7 +4476,8 @@
       "fun": "An uncommon card. Look for the little diamond ◆ at the bottom. This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv8_ja-11"
     },
     {
       "id": "jp-super-electric-breaker-24",
@@ -4479,13 +4503,14 @@
       "fun": "An uncommon card. Look for the little diamond ◆ at the bottom. This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv8_ja-24"
     },
     {
       "id": "jp-super-electric-breaker-6",
       "name": "Rellor",
       "set": "Super Electric Breaker (Japan)",
-      "number": "006/106",
+      "number": "008/106",
       "year": 2024,
       "type": "Grass",
       "rarity": "Common",
@@ -4494,19 +4519,19 @@
       "photo": "photos/jp-super-electric-breaker-6.jpg",
       "value": null,
       "source": "",
-      "sourceUrl": "https://www.pricecharting.com/game/pokemon-japanese-super-electric-breaker/rellor-6",
-      "checked": "",
+      "sourceUrl": "",
       "history": [],
       "fun": "A common card. Lots were printed, so it's easy to find, but every Pokémon counts in a collection! This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "No price found yet. The Card Agent will keep looking.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv8_ja-8"
     },
     {
       "id": "jp-terastal-festival-rellor",
       "name": "Rellor",
       "set": "Terastal Festival ex (Japan)",
-      "number": "",
+      "number": "013",
       "year": 2024,
       "type": "Grass",
       "rarity": "Common",
@@ -4519,8 +4544,9 @@
       "history": [],
       "fun": "A common card. Lots were printed, so it's easy to find, but every Pokémon counts in a collection! This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
-      "note": "Needs a check: the card number.",
-      "lang": "Japanese"
+      "note": "",
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv8a_ja-13"
     },
     {
       "id": "jp-shiny-star-v-304",
@@ -4572,7 +4598,8 @@
       "fun": "A common card. Lots were printed, so it's easy to find, but every Pokémon counts in a collection! This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv7a_ja-2"
     },
     {
       "id": "jp-super-electric-breaker-49",
@@ -4598,7 +4625,8 @@
       "fun": "A rare card! Look for the star ★ at the bottom. This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv8_ja-49"
     },
     {
       "id": "jp-151-60",
@@ -4619,13 +4647,14 @@
       "fun": "A common card. Lots were printed, so it's easy to find, but every Pokémon counts in a collection! This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "No price found yet. The Card Agent will keep looking.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv2a_ja-60"
     },
     {
       "id": "jp-terastal-festival-gible",
       "name": "Gible",
       "set": "Terastal Festival ex (Japan)",
-      "number": "",
+      "number": "081",
       "year": 2024,
       "type": "Fighting",
       "rarity": "Common",
@@ -4638,14 +4667,15 @@
       "history": [],
       "fun": "A common card. Lots were printed, so it's easy to find, but every Pokémon counts in a collection! This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
-      "note": "Needs a check: the card number.",
-      "lang": "Japanese"
+      "note": "",
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv8a_ja-81"
     },
     {
       "id": "jp-super-electric-breaker-72",
       "name": "Shroodle",
       "set": "Super Electric Breaker (Japan)",
-      "number": "072/106",
+      "number": "073/106",
       "year": 2024,
       "type": "Darkness",
       "rarity": "Common",
@@ -4654,13 +4684,13 @@
       "photo": "photos/jp-super-electric-breaker-72.jpg",
       "value": null,
       "source": "",
-      "sourceUrl": "https://www.pricecharting.com/game/pokemon-japanese-super-electric-breaker/shroodle-72",
-      "checked": "",
+      "sourceUrl": "",
       "history": [],
       "fun": "A common card. Lots were printed, so it's easy to find, but every Pokémon counts in a collection! This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "No price found yet. The Card Agent will keep looking.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv8_ja-73"
     },
     {
       "id": "jp-shiny-treasure-179",
@@ -4681,7 +4711,8 @@
       "fun": "An uncommon card. Look for the little diamond ◆ at the bottom. This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "No price found yet. The Card Agent will keep looking.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv4a_ja-179"
     },
     {
       "id": "jp-super-electric-breaker-13",
@@ -4707,7 +4738,8 @@
       "fun": "A common card. Lots were printed, so it's easy to find, but every Pokémon counts in a collection! This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv8_ja-13"
     },
     {
       "id": "jp-151-52",
@@ -4733,7 +4765,8 @@
       "fun": "A common card. Lots were printed, so it's easy to find, but every Pokémon counts in a collection! This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv2a_ja-52"
     },
     {
       "id": "jp-terastal-festival-34",
@@ -4759,7 +4792,8 @@
       "fun": "A rare card! Look for the star ★ at the bottom. This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv8a_ja-34"
     },
     {
       "id": "jp-super-electric-breaker-53-2",
@@ -4785,7 +4819,8 @@
       "fun": "A common card. Lots were printed, so it's easy to find, but every Pokémon counts in a collection! This card came from Japan, where Pokémon was invented!",
       "added": "2026-12-05",
       "note": "Japanese card. Prices for Japanese cards come from fewer sales, so they can jump around.",
-      "lang": "Japanese"
+      "lang": "Japanese",
+      "art": "https://images.scrydex.com/pokemon/sv8_ja-53"
     },
     {
       "id": "mcdonalds-2026-2",
@@ -4810,7 +4845,8 @@
       ],
       "fun": "Chandelure has a flame on its head that looks like a lantern. It stays cozy and bright!",
       "added": "2026-12-16",
-      "note": ""
+      "note": "",
+      "art": "https://images.scrydex.com/pokemon/mcd26-2"
     },
     {
       "id": "mcdonalds-2026-14",
@@ -4835,7 +4871,8 @@
       ],
       "fun": "Snorlax loves to eat and nap. This card says it heals itself after a snack!",
       "added": "2026-12-16",
-      "note": ""
+      "note": "",
+      "art": "https://images.scrydex.com/pokemon/mcd26-14"
     },
     {
       "id": "mcdonalds-2026-11",
@@ -4860,7 +4897,8 @@
       ],
       "fun": "Metagross has four brains, so it is super smart. Its Luster Blast hits for 200!",
       "added": "2026-12-16",
-      "note": ""
+      "note": "",
+      "art": "https://images.scrydex.com/pokemon/mcd26-11"
     },
     {
       "id": "mcdonalds-2026-4",
@@ -4885,7 +4923,8 @@
       ],
       "fun": "Pikachu is the most famous Pokémon ever. This one has a sparkly shiny foil at the bottom!",
       "added": "2026-12-16",
-      "note": ""
+      "note": "",
+      "art": "https://images.scrydex.com/pokemon/mcd26-4"
     },
     {
       "id": "30th-celebration-72",
@@ -5186,8 +5225,9 @@
       "history": [],
       "fun": "This shiny energy has a rainbow Pikachu stamp for Pokémon's 30th birthday!",
       "added": "2026-12-25",
-      "note": "Needs a check: the tiny card number was too small to read.",
-      "noPrice": true
+      "note": "",
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-12"
     },
     {
       "id": "perfect-order-50-2",
@@ -5233,8 +5273,9 @@
       "history": [],
       "fun": "Grass Energy helps your Grass Pokémon use their attacks!",
       "added": "2026-12-25",
-      "note": "Needs a check: the tiny card number was too small to read.",
-      "noPrice": true
+      "note": "",
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-1"
     },
     {
       "id": "perfect-order-19-2",
@@ -5280,8 +5321,9 @@
       "history": [],
       "fun": "Zap! Lightning Energy powers up your Lightning Pokémon.",
       "added": "2026-12-25",
-      "note": "Needs a check: the tiny card number was too small to read.",
-      "noPrice": true
+      "note": "",
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-4"
     },
     {
       "id": "perfect-order-75",
@@ -5898,8 +5940,9 @@
       "history": [],
       "fun": "Fire Energy powers up your Fire Pokémon!",
       "added": "2026-12-25",
-      "note": "Needs a check: which Energy set this is from.",
-      "noPrice": true
+      "note": "",
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-2"
     },
     {
       "id": "perfect-order-14",
@@ -6283,7 +6326,8 @@
       "fun": "Metal Energy powers up your shiny steel Pokémon!",
       "added": "2026-12-25",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-8"
     },
     {
       "id": "perfect-order-61-4",
@@ -6433,7 +6477,8 @@
       "fun": "Fire Energy helps your fiery Pokémon blaze!",
       "added": "2026-12-25",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-2"
     },
     {
       "id": "perfect-order-84-3",
@@ -6714,7 +6759,8 @@
       "fun": "A shiny Lightning Energy with a rainbow Pikachu on it!",
       "added": "2026-12-25",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-12"
     },
     {
       "id": "30th-celebration-53",
@@ -6892,7 +6938,8 @@
       "fun": "A dark moon Energy with a rainbow Pikachu on it!",
       "added": "2026-12-25",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-15"
     },
     {
       "id": "30th-celebration-32",
@@ -7173,7 +7220,8 @@
       "fun": "A bright green Grass Energy with a rainbow Pikachu!",
       "added": "2026-12-25",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-9"
     },
     {
       "id": "30th-celebration-49-2",
@@ -7220,7 +7268,8 @@
       "fun": "A cool blue Water Energy with a rainbow Pikachu!",
       "added": "2026-12-25",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-11"
     },
     {
       "id": "30th-celebration-85",
@@ -7622,8 +7671,8 @@
     {
       "id": "30th-celebration-energy-grass",
       "name": "Basic Grass Energy",
-      "set": "30th Celebration",
-      "number": "",
+      "set": "Mega Evolution Energy",
+      "number": "009",
       "year": 2026,
       "type": "Energy",
       "rarity": "Common",
@@ -7638,7 +7687,8 @@
       "fun": "A sparkly Grass Energy with a Pikachu party stamp!",
       "added": "2026-12-25",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-9"
     },
     {
       "id": "30th-celebration-12",
@@ -7684,8 +7734,9 @@
       "history": [],
       "fun": "Fighting Energy gives your Pokémon punching power!",
       "added": "2026-12-25",
-      "note": "Needs a check: the set and number were too small to read.",
-      "noPrice": true
+      "note": "",
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-6"
     },
     {
       "id": "perfect-order-7-2",
@@ -7905,7 +7956,7 @@
       "id": "mega-energy-12-3",
       "name": "Basic Lightning Energy",
       "set": "Mega Evolution Energy",
-      "number": "012",
+      "number": "004",
       "year": 2025,
       "type": "Energy",
       "rarity": "Basic Energy",
@@ -7920,7 +7971,8 @@
       "fun": "Zap! This card gives your Lightning Pokémon power.",
       "added": "2026-12-25",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-4"
     },
     {
       "id": "perfect-order-24",
@@ -8186,7 +8238,7 @@
       "id": "mega-energy-10",
       "name": "Basic Fire Energy",
       "set": "Mega Evolution Energy",
-      "number": "010",
+      "number": "002",
       "year": 2026,
       "type": "Energy",
       "rarity": "Basic Energy",
@@ -8199,8 +8251,9 @@
       "history": [],
       "fun": "This fiery card powers up your Fire Pokémon!",
       "added": "2026-12-25",
-      "note": "Needs a check: the tiny card number was too small to read.",
-      "noPrice": true
+      "note": "",
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-2"
     },
     {
       "id": "perfect-order-86",
@@ -8897,7 +8950,8 @@
       "fun": "Darkness Energy helps your Pokémon use their attacks!",
       "added": "2026-12-25",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-7"
     },
     {
       "id": "perfect-order-84-5",
@@ -8996,7 +9050,8 @@
       "fun": "Psychic Energy helps your Pokémon use their attacks!",
       "added": "2026-12-25",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-5"
     },
     {
       "id": "perfect-order-73-2",
@@ -9043,7 +9098,8 @@
       "fun": "Psychic Energy helps your Pokémon use their attacks!",
       "added": "2026-12-25",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-5"
     },
     {
       "id": "perfect-order-48-2",
@@ -9116,7 +9172,8 @@
       "fun": "Darkness Energy helps your Pokémon use their attacks!",
       "added": "2026-12-25",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-7"
     },
     {
       "id": "perfect-order-37-2",
@@ -9444,7 +9501,8 @@
       "fun": "Shiny Metal Energy powers up Metal Pokémon!",
       "added": "2026-12-25",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-8"
     },
     {
       "id": "perfect-order-82-3",
@@ -9543,7 +9601,8 @@
       "fun": "This is a Fire Energy. Pokémon use Energy to power up their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-2"
     },
     {
       "id": "mega-energy-1-2",
@@ -9564,7 +9623,8 @@
       "fun": "This is a Grass Energy. Pokémon use Energy to power up their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-1"
     },
     {
       "id": "mega-energy-8-5",
@@ -9585,7 +9645,8 @@
       "fun": "This is a Metal Energy. Pokémon use Energy to power up their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-8"
     },
     {
       "id": "mega-energy-4-2",
@@ -9606,7 +9667,8 @@
       "fun": "This is a Lightning Energy. Pokémon use Energy to power up their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-4"
     },
     {
       "id": "mega-energy-3",
@@ -9627,7 +9689,8 @@
       "fun": "This is a Water Energy. Pokémon use Energy to power up their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-3"
     },
     {
       "id": "mega-energy-4-3",
@@ -9648,7 +9711,8 @@
       "fun": "This is a Lightning Energy. Pokémon use Energy to power up their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-4"
     },
     {
       "id": "mega-energy-5-3",
@@ -9669,7 +9733,8 @@
       "fun": "This is a Psychic Energy. Pokémon use Energy to power up their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-5"
     },
     {
       "id": "mega-energy-6-2",
@@ -9690,7 +9755,8 @@
       "fun": "This is a Fighting Energy. Pokémon use Energy to power up their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-6"
     },
     {
       "id": "mega-energy-7-3",
@@ -9711,7 +9777,8 @@
       "fun": "This is a Darkness Energy. Pokémon use Energy to power up their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-7"
     },
     {
       "id": "mega-energy-8-6",
@@ -9732,7 +9799,8 @@
       "fun": "This is a Metal Energy. Pokémon use Energy to power up their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-8"
     },
     {
       "id": "mega-energy-1-3",
@@ -9753,7 +9821,8 @@
       "fun": "This is a Grass Energy. Pokémon use Energy to power up their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-1"
     },
     {
       "id": "mega-energy-2-4",
@@ -9774,7 +9843,8 @@
       "fun": "This is a Fire Energy. Pokémon use Energy to power up their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-2"
     },
     {
       "id": "mega-energy-3-2",
@@ -9795,7 +9865,8 @@
       "fun": "This water drop energy helps Water Pokémon use their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-3"
     },
     {
       "id": "mega-energy-4-4",
@@ -9816,7 +9887,8 @@
       "fun": "This zappy energy helps Lightning Pokémon use their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-4"
     },
     {
       "id": "mega-energy-5-4",
@@ -9837,7 +9909,8 @@
       "fun": "This eye energy helps Psychic Pokémon use their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-5"
     },
     {
       "id": "mega-energy-6-3",
@@ -9858,7 +9931,8 @@
       "fun": "This fist energy helps Fighting Pokémon use their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-6"
     },
     {
       "id": "mega-energy-7-4",
@@ -9879,7 +9953,8 @@
       "fun": "This moon energy helps Darkness Pokémon use their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-7"
     },
     {
       "id": "mega-energy-8-7",
@@ -9900,7 +9975,8 @@
       "fun": "This shiny energy helps Metal Pokémon use their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-8"
     },
     {
       "id": "mega-energy-1-4",
@@ -9921,7 +9997,8 @@
       "fun": "This leaf energy helps Grass Pokémon use their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-1"
     },
     {
       "id": "mega-energy-2-5",
@@ -9942,7 +10019,8 @@
       "fun": "This flame energy helps Fire Pokémon use their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-2"
     },
     {
       "id": "mega-energy-4-5",
@@ -9963,7 +10041,8 @@
       "fun": "This zappy energy helps Lightning Pokémon use their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-4"
     },
     {
       "id": "mega-energy-5-5",
@@ -9984,7 +10063,8 @@
       "fun": "This eye energy helps Psychic Pokémon use their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-5"
     },
     {
       "id": "mega-energy-6-4",
@@ -10005,7 +10085,8 @@
       "fun": "This fist energy helps Fighting Pokémon use their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-6"
     },
     {
       "id": "mega-energy-3-3",
@@ -10026,7 +10107,8 @@
       "fun": "This water drop energy helps Water Pokémon use their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-3"
     },
     {
       "id": "mega-energy-7-5",
@@ -10047,7 +10129,8 @@
       "fun": "This Darkness Energy helps your Pokémon power up their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-7"
     },
     {
       "id": "mega-energy-8-8",
@@ -10068,7 +10151,8 @@
       "fun": "This Metal Energy helps your Pokémon power up their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-8"
     },
     {
       "id": "mega-energy-1-5",
@@ -10089,7 +10173,8 @@
       "fun": "This Grass Energy helps your Pokémon power up their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-1"
     },
     {
       "id": "mega-energy-2-6",
@@ -10110,7 +10195,8 @@
       "fun": "This Fire Energy helps your Pokémon power up their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-2"
     },
     {
       "id": "mega-energy-3-4",
@@ -10131,7 +10217,8 @@
       "fun": "This Water Energy helps your Pokémon power up their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-3"
     },
     {
       "id": "mega-energy-4-6",
@@ -10152,7 +10239,8 @@
       "fun": "This Lightning Energy helps your Pokémon power up their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-4"
     },
     {
       "id": "mega-energy-5-6",
@@ -10173,7 +10261,8 @@
       "fun": "This Psychic Energy helps your Pokémon power up their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-5"
     },
     {
       "id": "mega-energy-6-5",
@@ -10194,7 +10283,8 @@
       "fun": "This Fighting Energy helps your Pokémon power up their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-6"
     },
     {
       "id": "mega-energy-7-6",
@@ -10215,7 +10305,8 @@
       "fun": "This Darkness Energy helps your Pokémon power up their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-7"
     },
     {
       "id": "mega-energy-8-9",
@@ -10236,7 +10327,8 @@
       "fun": "This Metal Energy helps your Pokémon power up their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-8"
     },
     {
       "id": "mega-energy-1-6",
@@ -10257,7 +10349,8 @@
       "fun": "This Grass Energy helps your Pokémon power up their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-1"
     },
     {
       "id": "mega-energy-2-7",
@@ -10278,7 +10371,8 @@
       "fun": "This Fire Energy helps your Pokémon power up their attacks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-2"
     },
     {
       "id": "mega-energy-4-7",
@@ -10299,7 +10393,8 @@
       "fun": "Lightning Energy gives Electric Pokémon their zap!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-4"
     },
     {
       "id": "mega-energy-5-7",
@@ -10320,7 +10415,8 @@
       "fun": "Psychic Energy has a cool eye on it. It powers up mind tricks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-5"
     },
     {
       "id": "mega-energy-7-7",
@@ -10341,7 +10437,8 @@
       "fun": "Darkness Energy has a moon shape for sneaky Pokémon.",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-7"
     },
     {
       "id": "mega-energy-8-10",
@@ -10362,7 +10459,8 @@
       "fun": "Metal Energy helps super tough steel Pokémon.",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-8"
     },
     {
       "id": "mega-energy-3-5",
@@ -10383,7 +10481,8 @@
       "fun": "Water Energy helps Water Pokémon make a big splash.",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-3"
     },
     {
       "id": "mega-energy-2-8",
@@ -10404,7 +10503,8 @@
       "fun": "Fire Energy powers up Fire Pokémon. So hot!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-2"
     },
     {
       "id": "mega-energy-6-6",
@@ -10425,7 +10525,8 @@
       "fun": "Fighting Energy has a strong fist. Pow!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-6"
     },
     {
       "id": "mega-energy-3-6",
@@ -10446,7 +10547,8 @@
       "fun": "Water Energy helps Water Pokémon make a big splash.",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-3"
     },
     {
       "id": "mega-energy-1-7",
@@ -10467,7 +10569,8 @@
       "fun": "Grass Energy helps Grass Pokémon use their attacks. Look for the leaf!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-1"
     },
     {
       "id": "mega-energy-4-8",
@@ -10488,7 +10591,8 @@
       "fun": "Lightning Energy gives Electric Pokémon their zap!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-4"
     },
     {
       "id": "mega-energy-5-8",
@@ -10509,7 +10613,8 @@
       "fun": "Psychic Energy has a cool eye on it. It powers up mind tricks!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-5"
     },
     {
       "id": "mega-energy-6-7",
@@ -10530,7 +10635,8 @@
       "fun": "Fighting Energy has a strong fist. Pow!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-6"
     },
     {
       "id": "mega-energy-8-11",
@@ -10551,7 +10657,8 @@
       "fun": "This shiny silver Energy powers up your Metal Pokémon!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-8"
     },
     {
       "id": "mega-energy-4-9",
@@ -10572,7 +10679,8 @@
       "fun": "Zap! This yellow Energy powers up your Lightning Pokémon!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-4"
     },
     {
       "id": "mega-energy-6-8",
@@ -10593,7 +10701,8 @@
       "fun": "This fist Energy powers up your Fighting Pokémon!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-6"
     },
     {
       "id": "mega-energy-5-9",
@@ -10614,7 +10723,8 @@
       "fun": "This purple eye Energy powers up your Psychic Pokémon!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-5"
     },
     {
       "id": "mega-energy-1-8",
@@ -10635,7 +10745,8 @@
       "fun": "This green leaf Energy powers up your Grass Pokémon!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-1"
     },
     {
       "id": "mega-energy-2-9",
@@ -10656,7 +10767,8 @@
       "fun": "This fiery red Energy powers up your Fire Pokémon!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-2"
     },
     {
       "id": "mega-energy-4-10",
@@ -10677,7 +10789,8 @@
       "fun": "Zap! This yellow Energy powers up your Lightning Pokémon!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-4"
     },
     {
       "id": "mega-energy-3-7",
@@ -10698,7 +10811,8 @@
       "fun": "This splashy blue Energy powers up your Water Pokémon!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-3"
     },
     {
       "id": "mega-energy-7-8",
@@ -10719,7 +10833,8 @@
       "fun": "This moon Energy powers up your Darkness Pokémon!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-7"
     },
     {
       "id": "mega-energy-8-12",
@@ -10740,7 +10855,8 @@
       "fun": "This shiny silver Energy powers up your Metal Pokémon!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-8"
     },
     {
       "id": "mega-energy-2-10",
@@ -10761,7 +10877,8 @@
       "fun": "This fiery red Energy powers up your Fire Pokémon!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-2"
     },
     {
       "id": "mega-energy-1-9",
@@ -10782,7 +10899,8 @@
       "fun": "This green leaf Energy powers up your Grass Pokémon!",
       "added": "2026-12-27",
       "note": "",
-      "noPrice": true
+      "noPrice": true,
+      "art": "https://images.scrydex.com/pokemon/mee-1"
     }
   ]
 }

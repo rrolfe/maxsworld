@@ -621,7 +621,7 @@ function won(){mode='day';ntT=0;const b=20+S.night*8;coins.forEach(c=>S.coins+=c
 function lose(){mode='over';sfx('boom');shake=.8;puff(0,4,0,'#8fd14f',60,12,2.4,1.3,5);setTimeout(()=>panel('The tree fell down',`You keep your acorns and everything you bought. Make the tree stronger and try night ${S.night} again.`,[['Try again',()=>{closeP();coins.length=0;treeHP=hpMax();heroes.forEach(place);day(1)}]]),900)}
 function panel(t,p,bs,html=''){paused=true;const b=$('pbody');b.innerHTML='<h2></h2><p></p>'+html;b.children[0].textContent=t;b.children[1].textContent=p;b.children[1].hidden=!p;bs.forEach(([l,f,alt])=>{const e=document.createElement('button');e.className='big'+(alt?' alt':'');e.textContent=l;e.onclick=f;b.append(e)});$('panel').hidden=false}
 const closeP=()=>{$('panel').hidden=true;paused=!$('shop').hidden;inp.atk=false};
-function pauseMenu(){if(mode==='title'||mode==='over')return;const ctl=touch?'<li><b>Left thumb</b> walk</li><li><b>Right thumb</b> look around</li><li><b>Camera</b> six different views</li><li><b>Faces on the left</b> play as that teammate</li><li><b>Smash</b> fills up as you beat monsters</li>':'<li><b>W A S D</b> walk, <b>space</b> jump</li><li><b>Drag or arrows</b> look around</li><li><b>Click or F</b> attack, <b>Q</b> change weapon</li><li><b>C</b> camera, <b>B</b> shop, <b>E</b> climb</li><li><b>R</b> tree smash, <b>1–6</b> switch player</li>';
+function pauseMenu(){if(mode==='title'||mode==='over')return;letGo();const ctl=touch?'<li><b>Left thumb</b> walk</li><li><b>Right thumb</b> look around</li><li><b>Camera</b> six different views</li><li><b>Faces on the left</b> play as that teammate</li><li><b>Smash</b> fills up as you beat monsters</li>':'<li><b>W A S D</b> walk, <b>space</b> jump</li><li><b>Drag or arrows</b> look around</li><li><b>Click or F</b> attack, <b>Q</b> change weapon</li><li><b>C</b> camera, <b>B</b> shop, <b>E</b> climb</li><li><b>R</b> tree smash, <b>1–6</b> switch player</li>';
  panel('Paused','',[['Keep playing',closeP],['Back to the arcade',()=>{store();location.href='../'},1],[mute?'Turn sound on':'Turn sound off',()=>{mute=!mute;try{localStorage.setItem('thh-mute',mute?1:0)}catch(e){}pauseMenu()},1]],`<ul>${ctl}</ul>`)}
 
 /* ---------- shop ---------- */
@@ -719,13 +719,19 @@ function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000;last=t;if(r
 
 /* ---------- input ---------- */
 const stick=$('stick'),knob=stick.children[0],cv=$('c');let sid=null,lid=null,sx=0,sy=0,lx=0,ly=0,dn=0,moved=0;
+// The stick's ring follows the thumb, so pulling back the other way always works right away.
+const putStick=()=>{stick.style.left=sx-58+'px';stick.style.top=sy-58+'px';stick.style.bottom='auto'};
+// Let go of everything. Tablets sometimes never report that a finger lifted, which used to leave the stick stuck to one side.
+const letGo=()=>{sid=lid=null;inp.x=inp.y=0;inp.look=inp.atk=false;knob.style.transform='';stick.style.cssText=''};
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.isPrimary)letGo()},true); // first finger down: any older one is gone
+for(const n of['touchend','touchcancel'])addEventListener(n,e=>{if(!e.touches.length)letGo()},{capture:true,passive:true}); // no fingers left
 cv.addEventListener('pointerdown',e=>{audio();if(mode==='title'||paused)return;cv.setPointerCapture?.(e.pointerId);
- if(e.pointerType!=='mouse'&&sid===null&&e.clientX<innerWidth*.48&&e.clientY>innerHeight*.35){sid=e.pointerId;sx=e.clientX;sy=e.clientY;stick.style.left=sx-58+'px';stick.style.top=sy-58+'px';stick.style.bottom='auto'}
+ if(e.pointerType!=='mouse'&&sid===null&&e.clientX<innerWidth*.48&&e.clientY>innerHeight*.35){sid=e.pointerId;sx=e.clientX;sy=e.clientY;putStick()}
  else if(lid===null){lid=e.pointerId;lx=e.clientX;ly=e.clientY;inp.look=true;dn=performance.now();moved=0}});
-cv.addEventListener('pointermove',e=>{if(e.pointerId===sid){let dx=e.clientX-sx,dy=e.clientY-sy;const d=hypot(dx,dy),m=48;if(d>m){dx*=m/d;dy*=m/d}inp.x=dx/m;inp.y=-dy/m;knob.style.transform=`translate(${dx}px,${dy}px)`}
+cv.addEventListener('pointermove',e=>{if(e.pointerId===sid){let dx=e.clientX-sx,dy=e.clientY-sy;const d=hypot(dx,dy),m=48;if(d>m){dx*=m/d;dy*=m/d;sx=e.clientX-dx;sy=e.clientY-dy;putStick()}inp.x=dx/m;inp.y=-dy/m;knob.style.transform=`translate(${dx}px,${dy}px)`}
  else if(e.pointerId===lid){const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;moved+=abs(dx)+abs(dy);yaw-=dx*.0072;pitch=clamp(pitch+dy*.005,-.15,1.05)}});
 const up=e=>{if(e.pointerId===sid){sid=null;inp.x=inp.y=0;knob.style.transform='';stick.style.cssText=''}else if(e.pointerId===lid){lid=null;inp.look=false;if(e.pointerType==='mouse'&&moved<8&&performance.now()-dn<350&&me&&!paused){inp.atk=true;setTimeout(()=>inp.atk=false,60)}}};
-cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('lostpointercapture',up);cv.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('gesturestart',e=>e.preventDefault());
 const press=(id,f)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();audio();f()});
 const ab=$('atk');ab.addEventListener('pointerdown',e=>{e.preventDefault();ab.setPointerCapture?.(e.pointerId);audio();inp.atk=true});for(const n of['pointerup','pointercancel','lostpointercapture'])ab.addEventListener(n,()=>inp.atk=false);
@@ -735,7 +741,7 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(['Spa
  if(mode==='title')return;if(e.code==='Escape'){if(!$('shop').hidden)shop(false);else if(!$('panel').hidden&&mode!=='over')closeP();else pauseMenu();return}
  if(e.code==='KeyB'&&$('panel').hidden){shop($('shop').hidden);return}if(paused)return;audio();inp.keys[e.code]=true;
  ({Space:()=>jump(me),KeyC:()=>setCam((camMode+1)%6),KeyQ:swapW,KeyE:climb,KeyR:smash,Enter:()=>{if(document.activeElement===document.body||document.activeElement===cv)night()}})[e.code]?.();const n=/^Digit([1-6])$/.exec(e.code);if(n&&heroes[n[1]-1])setMe(heroes[n[1]-1])});
-addEventListener('keyup',e=>inp.keys[e.code]=false);addEventListener('blur',()=>{inp.keys={};inp.atk=false});
+addEventListener('keyup',e=>inp.keys[e.code]=false);addEventListener('blur',()=>{inp.keys={};letGo()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){store();if(mode==='night'&&!paused)pauseMenu()}});
 new ResizeObserver(size).observe(cv);
 

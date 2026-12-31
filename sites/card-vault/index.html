@@ -61,6 +61,20 @@
   .tchip{font:800 14px var(--f);color:#fff;border:3px solid var(--ink);border-radius:99px;padding:6px 12px;cursor:pointer;box-shadow:0 4px 0 var(--ink);background:var(--tc);text-shadow:0 1px 2px #0008}
   .tchip.off{opacity:.45}
   .search{flex:1;min-width:200px;font:700 17px var(--f);color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:14px;padding:9px 14px}
+  /* Big card finder at the top of the page */
+  .finder{max-width:680px;margin:16px auto 20px;text-align:left}
+  .finder input{display:block;width:100%;font:800 20px var(--f);color:var(--ink);background:#fff;border:4px solid var(--ink);border-radius:20px;padding:14px 18px;box-shadow:0 6px 0 var(--ink);-webkit-appearance:none;appearance:none}
+  .finder input:focus{outline:none;border-color:#1d4ed8;box-shadow:0 6px 0 #1d4ed8}
+  .fres{background:#fff;border:3px solid var(--ink);border-radius:20px;box-shadow:0 6px 0 var(--ink);margin-top:14px;padding:12px}
+  .fres p{margin:2px 6px 8px;font:800 16px/1.4 var(--f)}
+  .fhit{display:flex;align-items:center;width:100%;background:#fff;border:0;border-top:2px solid #dbe4f3;padding:8px 6px;cursor:pointer;text-align:left;color:var(--ink);font-family:var(--f)}
+  .fhit img,.fhit .back-art{width:54px;height:75px;object-fit:contain;flex:none;border-radius:5px}
+  .fhit .t{flex:1;min-width:0;margin:0 12px}
+  .fhit b{display:block;font:20px/1.2 var(--h)}
+  .fhit small{display:block;font:700 14px/1.35 var(--f);color:var(--soft)}
+  .fhit .m{font:18px var(--h);color:#b45309}
+  .fhit .back-art{position:static;font-size:24px}
+  .fres .btn{margin:10px 6px 4px}
   .binder{position:relative;background:linear-gradient(90deg,#1e3a8a 0,#1e40af 40px,#2563eb 41px,#1d4ed8);border:4px solid var(--ink);border-radius:26px;padding:18px 18px 18px 58px;box-shadow:0 8px 0 var(--ink)}
   .binder:before{content:'';position:absolute;left:14px;top:40px;bottom:40px;width:22px;background:radial-gradient(circle at 11px 11px,#dbeafe 7px,#0f172a 8px,#0f172a 10px,transparent 11px) 0 0/22px 33% repeat-y}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));grid-gap:16px;gap:16px}
@@ -179,6 +193,7 @@ nav.jump a.fr:after{content:'NEW';position:absolute;top:-12px;right:-10px;backgr
   <a class="back" href="../../">◀ Max's World</a>
   <div class="hero">
     <h1 id="title">MAX'S CARD VAULT<span class="sub">MY CARD COLLECTION</span></h1>
+    <div class="finder" role="search"><input id="find" type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="🔍 Find a Pokémon..." aria-label="Find a Pokémon in this binder"><div class="fres hidden" id="fres" aria-live="polite"></div></div>
     <div class="tag" id="tagline">See which cards are the rarest, how much they're worth, and learn to read every symbol on a card!</div>
     <nav class="jump" id="jump"><a href="#friends" class="fr">👫 Friends' Binders</a><a href="#binder">🃏 My Binder</a><a href="#school">🎓 Card School</a><a href="#add">📸 Add Cards</a><a href="#" id="editBtn">✏️ Change my binder</a><a href="friends/">📚 Binder shelf</a></nav>
   </div>
@@ -360,6 +375,7 @@ function render(){const all=kept(),byVal=all.slice().sort((x,y)=>(y.value||0)-(x
  $('sCount').textContent=all.length;const rare=all.filter(c=>rar(c).lvl>=4).length;const fk=all.filter(c=>c.fake).length;$('sRare').textContent=all.length?`${rare} shiny or rarer`+(fk?` · 🚩 ${fk} look fake`:''):'';
  if(byVal[0]){$('sTopN').textContent=byVal[0].name;$('sTopV').textContent=money(byVal[0].value)+' · '+(byVal[0].set||'');}
  $('sDate').textContent=fmtDate(DATA.updated);
+ if($('find').value)finder();
  renderTypes();const list=sorted();$('empty').classList.toggle('hidden',all.length>0);
  $('grid').innerHTML=list.map(c=>{const r=rank.get(c),out=EDIT&&EDIT.out.has(c.id);return `<button class="pocket${c.fake?' fake':''}${out?' out':''}" style="--tc:${c.fake?'#ef4444':tinfo(c.type)[1]}" data-id="${esc(c.id)}"><span class="top"><span class="nm">${esc(c.name)}</span><span class="val">${money(c.value)}</span></span><span class="ph">${EDIT?`<span class="tk">${out?'↩ Put back':'✕ Take out'}</span>`:''}${c.fake||!r?'':`<span class="rank${r<=3?' r'+r:''}">#${r}</span>`}${photo(c)}</span>
   <span class="bot"><span class="st">${flag(c)}${esc(c.set||'')}${c.number?' · '+esc(c.number):''}</span><span class="row">${tbadge(c)}${chgHtml(change(c))}</span>${badge(c)}</span></button>`;}).join('')||(all.length?`<div class="nomatch"><div class="big">🔍</div><h3>No cards match "${esc(query)}"</h3><p>Check the spelling, or try a Pokémon name like Pikachu.</p><button type="button" class="btn" onclick="var q=document.getElementById('q');q.value='';q.dispatchEvent(new Event('input'));q.focus()">Show all cards</button></div>`:'');}
@@ -420,6 +436,20 @@ $('grid').addEventListener('click',e=>{const b=e.target.closest('.pocket');if(!b
 $('sTop').addEventListener('click',()=>{const t=kept().sort((x,y)=>(y.value||0)-(x.value||0))[0];if(t)open(t.id);});
 document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));sortK=b.dataset.s;render();}));
 $('q').addEventListener('input',e=>{query=e.target.value;render();});
+// Big finder at the top: shows matching cards right under the box. Forgives accents and small spelling mistakes.
+const plain=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,'').trim();
+function typos(a,b){let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(p[j]+1,n[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=n;}return p[b.length];}
+function finder(){const raw=$('find').value.trim(),q=plain(raw),el=$('fres');el.classList.toggle('hidden',!raw);if(!raw){el.innerHTML='';return;}
+ const cards=kept().sort((x,y)=>(y.value||0)-(x.value||0));let hits=q?cards.filter(c=>plain(c.name).includes(q)):[],close=false;
+ if(!hits.length&&q.length>3){hits=cards.filter(c=>plain(c.name).split(' ').some(w=>w.length>3&&typos(q,w)<=(q.length>5?2:1)));close=hits.length>0;}
+ const n=hits.length,who=esc(OWNER);
+ el.innerHTML=`<p>${!DATA.cards.length?'Looking through the binder...':!n?`🔍 No "${esc(raw)}" in ${who}'s binder yet.`:close?`🤔 No "${esc(raw)}". Did you mean...`:`✅ Found ${n} card${n===1?'':'s'} in ${who}'s binder!`}</p>`+
+ hits.slice(0,6).map(c=>`<button type="button" class="fhit" data-id="${esc(c.id)}">${c.photo?pic(c,'small'):'<span class="back-art">★</span>'}<span class="t"><b>${esc(c.name)}</b><small>${flag(c)}${esc(c.set||'')}${c.number?' · '+esc(c.number):''}</small></span><span class="m">${money(c.value)}</span></button>`).join('')+
+ (n>6&&!close?`<button type="button" class="btn" id="fall">See all ${n} in the binder</button>`:'');}
+function findAll(){const q=$('q');q.value=$('find').value.trim();typeF='';q.dispatchEvent(new Event('input'));$('binder').scrollIntoView({behavior:'smooth'});}
+$('find').addEventListener('input',finder);
+$('find').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur();});
+$('fres').addEventListener('click',e=>{if(e.target.closest('#fall'))return findAll();const b=e.target.closest('.fhit');if(b)open(b.dataset.id);});
 $('types').addEventListener('click',e=>{const b=e.target.closest('.tchip');if(!b)return;typeF=b.dataset.t===typeF?'':b.dataset.t;render();});
 $('rarityTable').innerHTML=Object.entries(RAR).filter(([k])=>!['secret','shiny','promo','ace','fake'].includes(k)).map(([k,r])=>`<tr><td><span class="rb"><span style="color:${r.c}">${r.sym}</span> ${r.n}</span></td><td>${r.d}</td></tr>`).join('')+
  `<tr><td><span class="rb"><span style="color:#fb7185">ACE</span></span></td><td>${RAR.ace.d}</td></tr><tr><td><span class="rb"><span style="color:#f472b6">PROMO</span></span></td><td>${RAR.promo.d}</td></tr>`;
